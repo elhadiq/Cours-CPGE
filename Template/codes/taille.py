@@ -1,0 +1,1 @@
+nblignes,nbcolones,canals=img.shape
