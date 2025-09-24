@@ -3,12 +3,11 @@ Encodage des entiers naturels. L'encodage le plus simple est celui des nombres e
 Il consiste simplement à interpréter un octet ou un mot machine
 comme un entier écrit en base 2. Dans cette base, les chiffres (0 ou 1) d'une séquence sont associés à un poids $2^i$ d'une puissance de 2 qui dépend de la position i des chiffres dans la séquence, de manière similaire à l'encodage en base 10. 
 Par exemple, l'octet 01001101 peut être représenté en colonnes de la manière suivante.
-\begin{figure}
-    \centering
+  \begin{center}
     \includegraphics[width=0.5\linewidth]{binary.png}
-    \caption{Enter Caption}
-    \label{fig:placeholder}
-\end{figure}
+    \\[1ex]
+    \small{\textit{Représentation binaire d'un octet}}
+  \end{center}
 \[
 \begin{aligned}
 N &= 0 \times 2^{7} + 1 \times 2^{6} + 0 \times 2^{5} + 0 \times 2^{4} + 1 \times 2^{3} + 1 \times 2^{2} + 0 \times 2^{1} + 1 \times 2^{0} \\

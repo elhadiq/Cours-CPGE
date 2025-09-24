@@ -6,9 +6,20 @@ pdflatex main.tex
 
 mkdir -p log
 for ext in aux log nav out snm toc; do
-    if [ -f "main.$ext" ]; then
-        mv "main.$ext" log/
-    fi
+    # Move files from root
+    for f in *.$ext; do
+        if [ -f "$f" ]; then
+            mv "$f" log/
+        fi
+    done
+    # Move files from Tex/
+    for f in Tex/*.$ext; do
+        if [ -f "$f" ]; then
+            mv "$f" log/
+        fi
+    done
 done
 
 echo "Compilation complete. Intermediate files moved to ./log. Only main.pdf remains in the main folder."
+# Open main.pdf with evince
+evince main.pdf &
