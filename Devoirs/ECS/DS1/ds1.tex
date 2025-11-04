@@ -1,4 +1,4 @@
-\documentclass[11pt]{article}
+\documentclass[12pt]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[francais]{babel}
 \usepackage[T1]{fontenc}
@@ -7,12 +7,13 @@
 \usepackage{amssymb}
 \usepackage{graphicx}
 \usepackage{fancyhdr}
+\usepackage[a4paper,margin=2cm]{geometry}
 
-\setlength{\headheight}{14pt}
+\setlength{\headheight}{15pt}
 \pagestyle{fancy}
 \fancyhf{}
 \rhead{Prof: Zouhair El Hadiq}
-\lhead{CPGE Bab Sahra Guelmim}
+\lhead{CPGE Bab Sahra Guelmim    Classe :ECS-1}
 \rfoot{Page \thepage}
 
 \begin{document}
@@ -25,34 +26,91 @@
 \hrule
 \vspace{0.5cm}
 
-\section*{Exercice 1 : Notions de base}
-\addcontentsline{toc}{section}{Notions de base}
+\section*{Exercice 1 : Variables, affectations et types (5 points)}
+\addcontentsline{toc}{section}{Variables, affectations et types}
 
-% Espace pour les questions sur les notions de base
+\begin{enumerate}
+    \item Écrivez un programme qui échange les valeurs de deux variables a et b sans utiliser de variable temporaire. (1,5 pt)
+    \begin{verbatim}
+    # Exemple : si a = 5 et b = 3
+    # Après l'échange : a = 3 et b = 5
+    \end{verbatim}
+    
+    \item Considérez le code suivant et donnez les valeurs finales des variables :
+    \begin{verbatim}
+    x = 10
+    y = x + 5
+    x = y * 2
+    y = x - y
+    \end{verbatim}
+    Écrivez les valeurs de x et y à chaque étape. (1,5 pt)
+    
+    \item Donnez le type de chacune des variables Python définies ci-dessous. (2 pts)
+    \begin{verbatim}
+    a = 12
+    b = 12.0
+    c = " 12 "
+    d = a * b
+    e = 13 // 5
+    f = a < e
+    g = a + b * 1j
+    \end{verbatim}
+\end{enumerate}
 
-\section*{Exercice 2 : Types et variables}
-\addcontentsline{toc}{section}{Types et variables}
+\section*{Exercice 2 : Manipulations et traitements de données (7 points)}
+\addcontentsline{toc}{section}{Manipulations et traitements de données}
 
-% Espace pour les questions sur les types et variables
+\begin{enumerate}
+    \item Écrivez un programme qui calcule le périmètre et l'aire d'un rectangle dont la longueur et la largeur sont saisies par l'utilisateur. (2 pts)
+    
+    \item Écrivez un programme qui calcule et affiche la moyenne de trois nombres. (2 pts)
+    
+    \item Écrivez un programme qui :
+    \begin{itemize}
+        \item Demande à l'utilisateur de saisir 5 notes
+        \item Calcule et affiche la moyenne
+        \item Affiche la meilleure et la plus mauvaise note
+    \end{itemize}
+    (1,5 pt)
+    
+    \item Écrivez un programme qui convertit un temps donné en secondes en heures, minutes et secondes.
+    \begin{verbatim}
+    # Exemple : 3665 secondes = 1 heure 1 minute 5 secondes
+    \end{verbatim}
+    (1,5 pt)
+\end{enumerate}
 
-\section*{Exercice 3 : Opérations}
-\addcontentsline{toc}{section}{Opérations}
+\section*{Exercice 3 : Opérations et conversions numériques (6 points)}
+\addcontentsline{toc}{section}{Opérations et conversions numériques}
 
-% Espace pour les questions sur les opérations
+\begin{enumerate}
+    \item Écrivez un programme qui :
+    \begin{itemize}
+        \item Demande un nombre entier à l'utilisateur
+        \item Affiche son quotient et son reste par 4
+        \item Indique si ce nombre est pair ou impair
+    \end{itemize}
+    (3 pts)
 
-\section*{Exercice 4 : Entrées / Sorties}
-\addcontentsline{toc}{section}{Entrées / Sorties}
+    \item Écrivez un programme qui effectue les conversions de température suivantes :
+    \begin{itemize}
+        \item De Celsius vers Fahrenheit : F = (C × 9/5) + 32
+        \item De Fahrenheit vers Celsius : C = (F - 32) × 5/9
+    \end{itemize}
+    Le programme doit demander à l'utilisateur le type de conversion souhaitée et afficher un exemple de calcul pour chaque conversion (par exemple 25°C -> 77°F et 77°F -> 25°C). (3 pts)
+\end{enumerate}
 
-% Espace pour les questions sur les entrées/sorties
+\section*{Exercice 4 : Structures conditionnelles avancées (2 points)}
+\addcontentsline{toc}{section}{Structures conditionnelles avancées}
 
-\section*{Exercice 5 : Conversions}
-\addcontentsline{toc}{section}{Conversions}
-
-% Espace pour les questions sur les conversions
-
-\section*{Exercice 6 : Structures conditionnelles}
-\addcontentsline{toc}{section}{Structures conditionnelles}
-
-% Espace pour les questions sur les structures conditionnelles (if / elif / else)
+\begin{enumerate}
+    \item Écrivez un programme qui détermine si une année saisie par l'utilisateur est bissextile.
+    Une année est bissextile si :
+    \begin{itemize}
+        \item Elle est divisible par 4 mais pas par 100, ou
+        \item Elle est divisible par 400
+    \end{itemize}
+    (2 pts)
+\end{enumerate}
 
 \end{document}
