@@ -1,0 +1,177 @@
+\chapter{Bibliothèque Matplotlib}
+
+\section{Tracer une courbe avec pyplot}
+
+Matplotlib est la bibliothèque de tracé scientifique de Python. On utilise son module \texttt{pyplot}, avec la convention d'import :
+
+\begin{lstlisting}
+import matplotlib.pyplot as plt
+import numpy as np
+\end{lstlisting}
+
+\subsection*{Premier tracé}
+
+La fonction \texttt{plt.plot(x, y)} relie les points $(x_i, y_i)$ par des segments. Avec suffisamment de points, on obtient une courbe lisse :
+
+\begin{lstlisting}
+x = np.linspace(0, 2 * np.pi, 200)   # 200 abscisses régulières
+y = np.sin(x)                         # ordonnées (calcul vectorisé)
+
+plt.plot(x, y)
+plt.show()                            # affiche la fenêtre graphique
+\end{lstlisting}
+
+\subsection*{Habiller le graphique}
+
+\begin{lstlisting}
+plt.plot(x, np.sin(x), label="sin(x)")
+plt.plot(x, np.cos(x), label="cos(x)")
+plt.title("Fonctions trigonométriques")
+plt.xlabel("x (radians)")
+plt.ylabel("y")
+plt.legend()          # affiche la légende (nécessite les label=)
+plt.grid(True)        # quadrillage
+plt.show()
+\end{lstlisting}
+
+\subsection*{Style des courbes}
+
+\begin{lstlisting}
+plt.plot(x, y, color="red", linestyle="--", linewidth=2)
+plt.plot(x, y, "r--")        # raccourci équivalent
+plt.plot(x, y, "bo")         # points bleus non reliés (nuage)
+plt.plot(x, y, "g-+")        # ligne verte avec marqueurs +
+\end{lstlisting}
+
+\begin{remarquebox}
+À retenir. Le schéma type d'un tracé : calculer x avec np.linspace, calculer y par vectorisation, appeler plt.plot, habiller (titre, axes, légende), puis plt.show().
+\end{remarquebox}
+
+\section{Autres types de graphiques}
+
+\subsection*{Nuage de points : scatter}
+
+\begin{lstlisting}
+plt.scatter(xs, ys)            # points isolés (données expérimentales)
+\end{lstlisting}
+
+\subsection*{Histogramme : hist}
+
+\begin{lstlisting}
+valeurs = np.random.normal(0, 1, 10000)
+plt.hist(valeurs, bins=50)     # répartition en 50 classes
+plt.show()
+\end{lstlisting}
+
+\subsection*{Diagramme en bâtons : bar}
+
+\begin{lstlisting}
+plt.bar(["A", "B", "C"], [12, 7, 19])
+\end{lstlisting}
+
+\subsection*{Plusieurs graphiques côte à côte : subplot}
+
+\begin{lstlisting}
+plt.subplot(1, 2, 1)           # grille 1x2, case 1
+plt.plot(x, np.sin(x))
+plt.title("sin")
+
+plt.subplot(1, 2, 2)           # grille 1x2, case 2
+plt.plot(x, np.cos(x))
+plt.title("cos")
+
+plt.show()
+\end{lstlisting}
+
+\subsection*{Contrôler les axes et sauvegarder}
+
+\begin{lstlisting}
+plt.axis("equal")              # repère orthonormé (cercles ronds !)
+plt.xlim(0, 10)                # bornes de l'axe des x
+plt.ylim(-1.5, 1.5)            # bornes de l'axe des y
+plt.savefig("figure.png")      # sauvegarde AVANT plt.show()
+\end{lstlisting}
+
+\section{Exemples types en CPGE}
+
+\subsection*{1. Courbe paramétrée}
+
+\begin{lstlisting}
+t = np.linspace(0, 2 * np.pi, 500)
+x = np.cos(3 * t)
+y = np.sin(2 * t)
+plt.plot(x, y)
+plt.axis("equal")
+plt.show()
+\end{lstlisting}
+
+\subsection*{2. Suite récurrente}
+
+Pour une suite $u_{n+1} = f(u_n)$, on collecte les termes dans une liste puis on les trace :
+
+\begin{lstlisting}
+u = 0.1
+termes = [u]
+for n in range(30):
+    u = 3.5 * u * (1 - u)      # suite logistique
+    termes.append(u)
+
+plt.plot(range(len(termes)), termes, "o-")
+plt.xlabel("n")
+plt.ylabel("u_n")
+plt.show()
+\end{lstlisting}
+
+\subsection*{3. Comparaison méthode approchée / solution exacte}
+
+\begin{lstlisting}
+# Solution approchée (Euler) vs exacte pour y' = y, y(0) = 1
+h, T = 0.1, 2
+t_euler = np.arange(0, T + h, h)
+y_euler = np.zeros(len(t_euler))
+y_euler[0] = 1
+for k in range(len(t_euler) - 1):
+    y_euler[k+1] = y_euler[k] + h * y_euler[k]
+
+t_exact = np.linspace(0, T, 200)
+plt.plot(t_exact, np.exp(t_exact), label="exacte")
+plt.plot(t_euler, y_euler, "o--", label="Euler h=0.1")
+plt.legend()
+plt.show()
+\end{lstlisting}
+
+\section{Exercices}
+
+\subsection*{Exercice 1 — Premières courbes}
+
+Tracer sur $[-3, 3]$ les courbes de $f(x) = x^2$, $g(x) = x^3$ et $h(x) = e^x$ sur un même graphique, avec légende, titre et quadrillage.
+
+\subsection*{Exercice 2 — Famille de courbes}
+
+Tracer sur un même graphique les courbes de $f_a(x) = \sin(a x)$ pour $a \in \{1, 2, 3, 4\}$ sur $[0, 2\pi]$, chaque courbe étant légendée \texttt{"a = ..."}. (Utiliser une boucle.)
+
+\subsection*{Exercice 3 — Cercle et spirale}
+
+\begin{enumerate}
+  \item Tracer le cercle unité à l'aide d'une courbe paramétrée. Pourquoi \texttt{plt.axis("equal")} est-il indispensable ?
+  \item Tracer la spirale d'Archimède $x = t\cos t,\ y = t\sin t$ pour $t \in [0, 6\pi]$.
+\end{enumerate}
+
+\subsection*{Exercice 4 — Histogramme de dés}
+
+Simuler 10 000 lancers de la somme de deux dés (module \texttt{random} ou \texttt{np.random.randint}) et tracer l'histogramme des sommes obtenues avec \texttt{bins=range(2, 14)}. Le résultat est-il conforme aux probabilités théoriques ?
+
+\subsection*{Exercice 5 — Convergence d'une suite}
+
+On pose $u_0 = 1$ et $u_{n+1} = \frac{1}{2}\left(u_n + \frac{2}{u_n}\right)$ (méthode de Héron). Tracer les 10 premiers termes ainsi que la droite horizontale $y = \sqrt{2}$ (fonction \texttt{plt.axhline}). Que constate-t-on ?
+
+\subsection*{Exercice 6 — Données expérimentales}
+
+On a mesuré : \texttt{T = [10, 20, 30, 40, 50]} (température en °C) et \texttt{R = [102, 108, 115, 121, 128]} (résistance en $\Omega$). Représenter ces mesures par un nuage de points, puis superposer la droite d'ajustement obtenue avec \texttt{np.polyfit(T, R, 1)}.
+
+\section*{Ressources et activit\'es associ\'ees}
+\begin{itemize}
+  \item Livre - Matplotlib cours Complet
+  \item Quiz - Exercices d'application Matplotlib
+  \item Devoir - Notebook à Envoyer
+\end{itemize}

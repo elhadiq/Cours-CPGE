@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>8. Utilisation des Listes (Matrices) - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="https://elhadiq.github.io/sup/lecons/08-utilisation-des-listes-matrices.html" rel="canonical"/><meta content="Utilisation des Listes (Matrices) — Partie II - Structures de donnees · Chapitre 8. 3 sections de cours · fiche d'exercices corrigee." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="8. Utilisation des Listes (Matrices) - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Utilisation des Listes (Matrices) — Partie II - Structures de donnees · Chapitre 8. 3 sections de cours · fiche d'exercices corrigee." property="og:description"/><meta content="https://elhadiq.github.io/sup/lecons/08-utilisation-des-listes-matrices.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Manuel</div><span class="course-code">Programme officiel</span></div></header><section class="lesson-hero"><div class="container"><div class="lesson-label">Partie II - Structures de donnees · Chapitre 8</div><h1>Utilisation des Listes (Matrices)</h1><div class="lesson-sub">3 sections de cours · fiche d'exercices corrigee</div></div></section><main class="lesson-content"><section class="lesson-page"><h2 class="lesson-page-title"><span class="num">1</span><span>Representer une matrice par une liste de listes</span></h2>
+<p>Python n'a pas de type « matrice » natif : on represente une matrice par une
+<strong>liste de listes</strong>, chaque sous-liste etant une ligne. Cette representation est
+simple, mais elle a des pieges qu'il faut connaitre avant d'ecrire la moindre ligne de code.</p>
+<div class="box def"><span class="box-title">Convention</span>
+<p>Une matrice \(A \in \mathcal{M}_{n,p}(\mathbb{R})\) est codee par une liste
+<code>A</code> de \(n\) listes de \(p\) nombres. Le coefficient \(a_{i,j}\) (ligne \(i\), colonne
+\(j\), <strong>indices a partir de 0</strong>) est <code>A[i][j]</code>.</p>
+<pre><code class="language-python">A = [[1, 2, 3],
+     [4, 5, 6]]        # matrice 2 x 3
+
+n = len(A)             # 2 : nombre de lignes
+p = len(A[0])          # 3 : nombre de colonnes
+A[1][2]                # 6</code></pre></div>
+<div class="box warn"><span class="box-title">Le piege de la construction</span>
+<pre><code class="language-python">A = [[0] * 3] * 2         # PIEGE : une seule ligne, referencee deux fois
+A[0][0] = 9
+print(A)                  # [[9, 0, 0], [9, 0, 0]]
+
+A = [[0] * 3 for _ in range(2)]     # CORRECT
+A[0][0] = 9
+print(A)                  # [[9, 0, 0], [0, 0, 0]]</code></pre>
+<p><code>liste * n</code> repete la <em>reference</em>. La comprehension, elle, evalue
+<code>[0]*3</code> a chaque tour et cree donc \(n\) listes distinctes. <strong>Toujours utiliser
+la comprehension.</strong></p></div>
+<h3>Constructions usuelles</h3>
+<pre><code class="language-python">def matrice_nulle(n, p):
+    """Matrice n x p remplie de zeros."""
+    return [[0] * p for _ in range(n)]
+
+def identite(n):
+    """Matrice identite d'ordre n."""
+    return [[1 if i == j else 0 for j in range(n)] for i in range(n)]
+
+def matrice_depuis(f, n, p):
+    """Matrice de terme general a[i][j] = f(i, j)."""
+    return [[f(i, j) for j in range(p)] for i in range(n)]
+
+H = matrice_depuis(lambda i, j: 1 / (i + j + 1), 3, 3)     # matrice de Hilbert
+assert identite(2) == [[1, 0], [0, 1]]</code></pre>
+<h3>Parcours</h3>
+<pre><code class="language-python">A = [[1, 2, 3], [4, 5, 6]]
+n, p = len(A), len(A[0])
+
+# par indices : indispensable des qu'on modifie
+for i in range(n):
+    for j in range(p):
+        A[i][j] *= 2
+
+# par valeurs : quand on ne fait que lire
+for ligne in A:
+    for x in ligne:
+        print(x, end=" ")
+
+# une colonne
+colonne_1 = [A[i][1] for i in range(n)]
+
+# la diagonale d'une matrice carree
+diagonale = [A[i][i] for i in range(min(n, p))]</code></pre>
+<div class="box tip"><span class="box-title">Copie d'une matrice</span>
+<pre><code class="language-python">B = A                              # alias : aucune copie
+B = A[:]                           # copie SUPERFICIELLE : les lignes sont partagees !
+B = [ligne[:] for ligne in A]      # copie correcte
+import copy; B = copy.deepcopy(A)  # equivalent, plus general</code></pre></div>
+<h3>Affichage lisible</h3>
+<pre><code class="language-python">def affiche(A, largeur=7, decimales=2):
+    """Affiche une matrice en colonnes alignees."""
+    for ligne in A:
+        print(" ".join(f"{x:{largeur}.{decimales}f}" if isinstance(x, float)
+                       else f"{x:{largeur}d}" for x in ligne))
+
+affiche([[1, 20, 300], [4000, 5, 6]])</code></pre>
+<pre><code>      1      20     300
+   4000       5       6</code></pre>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">2</span><span>Operations matricielles et pivot de Gauss</span></h2>
+<h3>Operations matricielles</h3>
+<pre><code class="language-python">def dimensions(A):
+    """(nombre de lignes, nombre de colonnes)."""
+    return len(A), (len(A[0]) if A else 0)
+
+def somme(A, B):
+    """A + B. Precondition : memes dimensions. Theta(np)."""
+    n, p = dimensions(A)
+    return [[A[i][j] + B[i][j] for j in range(p)] for i in range(n)]
+
+def scalaire(k, A):
+    """k.A"""
+    n, p = dimensions(A)
+    return [[k * A[i][j] for j in range(p)] for i in range(n)]
+
+def transposee(A):
+    """A^T : la ligne i devient la colonne i. Theta(np)."""
+    n, p = dimensions(A)
+    return [[A[i][j] for i in range(n)] for j in range(p)]
+
+def produit(A, B):
+    """A x B. Precondition : colonnes(A) = lignes(B). Theta(n m p)."""
+    n, m = dimensions(A)
+    m2, p = dimensions(B)
+    assert m == m2, "dimensions incompatibles"
+    C = [[0] * p for _ in range(n)]
+    for i in range(n):
+        for j in range(p):
+            s = 0
+            for k in range(m):
+                s += A[i][k] * B[k][j]
+            C[i][j] = s
+    return C
+
+A = [[1, 2], [3, 4]]
+I = [[1, 0], [0, 1]]
+assert produit(A, I) == A
+assert transposee(transposee(A)) == A
+assert produit([[1, 2, 3]], [[1], [2], [3]]) == [[14]]</code></pre>
+<div class="box prop"><span class="box-title">Complexite du produit</span>
+<p>Le produit de deux matrices \(n\times n\) par la definition
+\(c_{i,j} = \sum_{k} a_{i,k} b_{k,j}\) demande \(n^3\) multiplications et \(n^2(n-1)\) additions,
+soit \(\Theta(n^3)\). Doubler \(n\) multiplie le temps par 8.</p>
+<p>L'algorithme de <strong>Strassen</strong> (1969) abaisse ce cout a
+\(\Theta(n^{\log_2 7}) \approx \Theta(n^{2{,}807})\) en remplacant 8 multiplications de blocs par
+7, au prix d'additions supplementaires. Le meilleur exposant connu a ce jour est d'environ
+\(2{,}37\), mais ces algorithmes ne sont pas utilises en pratique avant des tailles enormes.</p></div>
+<h3>Puissance rapide d'une matrice</h3>
+<pre><code class="language-python">def puissance(A, k):
+    """A^k par exponentiation rapide. Theta(n^3 log k) au lieu de Theta(n^3 k)."""
+    n = len(A)
+    R = identite(n)
+    P = [ligne[:] for ligne in A]
+    while k &gt; 0:
+        if k % 2 == 1:
+            R = produit(R, P)
+        P = produit(P, P)
+        k //= 2
+    return R
+
+# suite de Fibonacci par puissance de matrice
+F = [[1, 1], [1, 0]]
+assert puissance(F, 10)[0][1] == 55        # F(10) = 55</code></pre>
+<div class="box prop"><span class="box-title">Pourquoi cela marche</span>
+<p>On ecrit \(k\) en base 2 : \(k = \sum_i b_i 2^i\). Alors
+\(A^k = \prod_{i\,:\,b_i=1} A^{2^i}\). Les carres successifs \(A, A^2, A^4, \dots\) s'obtiennent
+en elevant au carre le precedent : il y en a \(\lfloor\log_2 k\rfloor + 1\). Le nombre total de
+produits matriciels est donc \(O(\log k)\) au lieu de \(k-1\). Pour \(k = 10^6\), on passe d'un
+million de produits a une vingtaine.</p>
+<p>Appliquee a \(F = \begin{pmatrix}1&amp;1\\1&amp;0\end{pmatrix}\), la relation
+\(F^k = \begin{pmatrix}F_{k+1}&amp;F_k\\F_k&amp;F_{k-1}\end{pmatrix}\) donne le \(k\)-ieme terme de
+Fibonacci en \(O(\log k)\) operations.</p></div>
+<h3>Systemes lineaires : le pivot de Gauss</h3>
+<pre><code class="language-python">def gauss(A, b):
+    """Resout A x = b par elimination de Gauss avec pivot partiel.
+
+    A : matrice carree n x n (non modifiee), b : liste de n reels.
+    Renvoie la liste solution, ou None si la matrice est singuliere.
+    """
+    n = len(A)
+    # matrice augmentee, copiee pour ne pas modifier les arguments
+    M = [A[i][:] + [b[i]] for i in range(n)]
+
+    for k in range(n):
+        # 1. recherche du pivot de plus grande valeur absolue (stabilite numerique)
+        imax = max(range(k, n), key=lambda i: abs(M[i][k]))
+        if abs(M[imax][k]) &lt; 1e-12:
+            return None                      # colonne nulle : pas de solution unique
+        M[k], M[imax] = M[imax], M[k]
+
+        # 2. elimination sous le pivot
+        for i in range(k + 1, n):
+            f = M[i][k] / M[k][k]
+            for j in range(k, n + 1):
+                M[i][j] -= f * M[k][j]
+
+    # 3. remontee (substitution arriere)
+    x = [0.0] * n
+    for i in range(n - 1, -1, -1):
+        s = M[i][n] - sum(M[i][j] * x[j] for j in range(i + 1, n))
+        x[i] = s / M[i][i]
+    return x
+
+A = [[2, 1, -1], [-3, -1, 2], [-2, 1, 2]]
+b = [8, -11, -3]
+x = gauss(A, b)
+print([round(v, 10) for v in x])       # [2.0, 3.0, -1.0]</code></pre>
+<div class="box method"><span class="box-title">Pourquoi le pivot partiel ?</span>
+<p>Diviser par un pivot tres petit amplifie les erreurs d'arrondi. Choisir a chaque etape le
+coefficient de plus grande valeur absolue dans la colonne garantit que tous les facteurs
+\(f = M_{i,k}/M_{k,k}\) sont de module \(\le 1\) : l'algorithme devient <strong>numeriquement
+stable</strong>. Sans ce choix, un systeme parfaitement bien conditionne peut donner un resultat
+faux.</p>
+<p><strong>Complexite</strong> : l'elimination demande \(\sum_{k}(n-k)(n-k+2) \sim \frac{2n^3}{3}\)
+operations, soit \(\Theta(n^3)\) ; la remontee \(\Theta(n^2)\).</p></div>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">3</span><span>Produit interactif, images et grilles</span></h2>
+<div class="viz" id="viz-mat">
+<div class="viz-title">Produit matriciel : le coefficient \(c_{i,j}\) pas a pas</div>
+<div class="viz-stage" id="mx-stage" style="min-height:150px;align-items:center"></div>
+<div class="viz-controls">
+<button class="primary" id="mx-step">Coefficient suivant</button>
+<button id="mx-all">Tout calculer</button>
+<button id="mx-reset">Recommencer</button>
+<span class="viz-step-counter" id="mx-count"></span>
+</div>
+<div class="viz-status" id="mx-msg">Cliquer pour calculer les coefficients de C = A x B un par un.</div>
+</div>
+<script>
+(function () {
+  var A = [[1, 2, 3], [4, 5, 6]];
+  var B = [[7, 8], [9, 10], [11, 12]];
+  var n = 2, m = 3, p = 2;
+  var C, k;
+  var stage = document.getElementById("mx-stage");
+  var msg = document.getElementById("mx-msg");
+  var cnt = document.getElementById("mx-count");
+
+  function grille(M, titre, hi, hj, mode) {
+    var h = '<div style="text-align:center"><div style="font-size:.75rem;color:var(--color-muted);' +
+            'letter-spacing:.08em;margin-bottom:6px">' + titre + "</div>";
+    for (var i = 0; i < M.length; i++) {
+      h += '<div style="display:flex;gap:4px;justify-content:center;margin-bottom:4px">';
+      for (var j = 0; j < M[i].length; j++) {
+        var c = "cell";
+        if (mode === "ligne" && i === hi) c += " active";
+        if (mode === "colonne" && j === hj) c += " active";
+        if (mode === "cible") c += (i === hi && j === hj) ? " found"
+                                 : (i * p + j < k ? " bound" : " excluded");
+        h += '<div class="' + c + '">' + (M[i][j] === null ? "?" : M[i][j]) + "</div>";
+      }
+      h += "</div>";
+    }
+    return h + "</div>";
+  }
+
+  function render() {
+    var i = Math.floor(k / p), j = k % p;
+    var fini = k >= n * p;
+    stage.innerHTML =
+      '<div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap;justify-content:center">' +
+      grille(A, "A (2x3)", fini ? -1 : i, -1, "ligne") +
+      '<div style="font-size:1.4rem;color:var(--primary)">&times;</div>' +
+      grille(B, "B (3x2)", -1, fini ? -1 : j, "colonne") +
+      '<div style="font-size:1.4rem;color:var(--primary)">=</div>' +
+      grille(C, "C (2x2)", fini ? -1 : i, fini ? -1 : j, "cible") +
+      "</div>";
+    cnt.textContent = Math.min(k, n * p) + " / " + (n * p) + " coefficients";
+  }
+
+  function reset() {
+    C = [[null, null], [null, null]];
+    k = 0;
+    render();
+    msg.textContent = "C est vide. Chaque coefficient c(i,j) est le produit scalaire " +
+                      "de la ligne i de A par la colonne j de B.";
+  }
+
+  function step() {
+    if (k >= n * p) {
+      msg.textContent = "Termine : " + (n * m * p) +
+        " multiplications ont ete effectuees, soit n x m x p. Pour des matrices n x n, c'est Theta(n^3).";
+      return;
+    }
+    var i = Math.floor(k / p), j = k % p, s = 0, det = [];
+    for (var q = 0; q < m; q++) {
+      s += A[i][q] * B[q][j];
+      det.push(A[i][q] + "x" + B[q][j]);
+    }
+    C[i][j] = s;
+    k++;
+    render();
+    msg.textContent = "c(" + i + "," + j + ") = " + det.join(" + ") + " = " + s +
+                      "   (" + m + " multiplications)";
+  }
+
+  document.getElementById("mx-step").onclick = step;
+  document.getElementById("mx-reset").onclick = reset;
+  document.getElementById("mx-all").onclick = function () {
+    while (k < n * p) step();
+    step();
+  };
+  reset();
+})();
+</script>
+<h3>Matrices et images</h3>
+<p>Une image en niveaux de gris est exactement une matrice d'entiers de 0 (noir) a 255 (blanc).
+Les traitements du chapitre 19 sont donc des operations matricielles.</p>
+<pre><code class="language-python">def negatif(img):
+    """Inverse les niveaux de gris."""
+    return [[255 - x for x in ligne] for ligne in img]
+
+def rotation_90(A):
+    """Rotation d'un quart de tour dans le sens horaire."""
+    n, p = len(A), len(A[0])
+    return [[A[n-1-i][j] for i in range(n)] for j in range(p)]
+
+def symetrie_horizontale(A):
+    return [ligne[::-1] for ligne in A]
+
+A = [[1, 2], [3, 4]]
+assert rotation_90(A) == [[3, 1], [4, 2]]
+assert symetrie_horizontale(A) == [[2, 1], [4, 3]]</code></pre>
+<div class="box tip"><span class="box-title">A retenir</span>
+<p>La rotation de 90 degres est la composee de la transposition et d'une symetrie :
+<code>rotation_90(A) == symetrie_horizontale(transposee(A))</code>. Verifier cette identite est
+un bon exercice.</p></div>
+<h3>Grilles et voisinages</h3>
+<p>De nombreux problemes (jeu de la vie, labyrinthes, plus court chemin) manipulent une grille et
+les voisins d'une case. Le motif standard :</p>
+<pre><code class="language-python">def voisins(A, i, j, diagonales=False):
+    """Liste des coordonnees des voisins valides de la case (i, j)."""
+    n, p = len(A), len(A[0])
+    if diagonales:
+        deplacements = [(-1,-1), (-1,0), (-1,1), (0,-1),
+                        (0,1), (1,-1), (1,0), (1,1)]
+    else:
+        deplacements = [(-1,0), (1,0), (0,-1), (0,1)]
+    res = []
+    for di, dj in deplacements:
+        i2, j2 = i + di, j + dj
+        if 0 &lt;= i2 &lt; n and 0 &lt;= j2 &lt; p:       # test de bord INDISPENSABLE
+            res.append((i2, j2))
+    return res</code></pre>
+<div class="box warn"><span class="box-title">Le piege des indices negatifs</span>
+<p>Oublier le test <code>0 &lt;= i2</code> ne provoque pas d'<code>IndexError</code> :
+<code>A[-1]</code> designe la <em>derniere</em> ligne. La grille se comporte alors comme un tore
+et le resultat est silencieusement faux. C'est un bug tres difficile a reperer.</p></div>
+<div class="keypoints">
+<h3>L'essentiel du chapitre</h3>
+<ul>
+<li>Construire une matrice avec <code>[[0]*p for _ in range(n)]</code>, jamais avec
+<code>[[0]*p]*n</code>.</li>
+<li><code>A[i][j]</code> : \(i\) est la ligne, \(j\) la colonne, indices a partir de 0.</li>
+<li>Copier une matrice : <code>[ligne[:] for ligne in A]</code>.</li>
+<li>Le produit matriciel naif coute \(\Theta(n^3)\) ; l'exponentiation rapide, \(\Theta(n^3\log k)\).</li>
+<li>Le pivot de Gauss coute \(\Theta(n^3)\) ; le pivot partiel est indispensable a la stabilite
+numerique.</li>
+<li>Toujours tester les bornes avant d'acceder a un voisin dans une grille.</li>
+</ul>
+</div>
+</section><div class="exo-banner"><div><strong>Fiche d'exercices — chapitre 8</strong><span>Enonces gradues, du calcul d'application au niveau concours, avec corriges detailles.</span></div><a href="../exercices/08-utilisation-des-listes-matrices.html">Ouvrir la fiche →</a></div></main><nav class="lesson-nav"><a class="" href="07-chaines-de-caracteres.html"><span class="dir">&lt;- Chapitre 7</span><span class="ttl">Chaînes de caractères</span></a><a class="next" href="09-tuples-dictionnaires-et-ensembles.html"><span class="dir">Chapitre 9 -&gt;</span><span class="ttl">Tuples, Dictionnaires Et Ensembles</span></a></nav><footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

@@ -1,0 +1,177 @@
+\chapter{Bibliothèques mathématiques}
+
+\section{Importer et utiliser un module}
+
+Python fournit des \textbf{modules} (ou bibliothèques) : des collections de fonctions et de constantes prêtes à l'emploi. Pour le calcul scientifique en CPGE, les principaux sont \texttt{math}, \texttt{random}, \texttt{numpy} (chapitre 17) et \texttt{matplotlib} (chapitre 18).
+
+\subsection*{Les trois formes d'importation}
+
+\begin{lstlisting}
+# 1. Import du module entier : on préfixe par le nom du module
+import math
+math.sqrt(2)         # 1.4142135623730951
+
+# 2. Import avec alias : préfixe raccourci (usage standard pour numpy)
+import numpy as np
+np.sqrt(2)
+
+# 3. Import de fonctions précises : pas de préfixe
+from math import sqrt, pi
+sqrt(2) + pi
+\end{lstlisting}
+
+\begin{remarquebox}
+Bonne pratique. Préférer import math ou import numpy as np : le préfixe indique clairement d'où vient chaque fonction et évite les conflits de noms (par exemple entre math.sqrt, qui travaille sur un nombre, et np.sqrt, qui travaille aussi sur des tableaux).
+\end{remarquebox}
+
+\subsection*{Explorer un module}
+
+\begin{lstlisting}
+import math
+help(math.floor)   # documentation d'une fonction
+dir(math)          # liste des fonctions et constantes du module
+\end{lstlisting}
+
+\section{Le module math}
+
+\subsection*{Constantes}
+
+\begin{lstlisting}
+import math
+math.pi      # 3.141592653589793
+math.e       # 2.718281828459045
+math.inf     # l'infini flottant
+\end{lstlisting}
+
+\subsection*{Fonctions usuelles}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Fonction} & \textbf{Signification} & \textbf{Exemple} \\
+\midrule
+\texttt{math.sqrt(x)} & $\sqrt{x}$ & \texttt{math.sqrt(16)} $\rightarrow$ \texttt{4.0} \\
+\texttt{math.exp(x)} & $e^x$ & \texttt{math.exp(1)} $\rightarrow$ \texttt{2.718...} \\
+\texttt{math.log(x)} & $\ln x$ (logarithme népérien) & \texttt{math.log(math.e)} $\rightarrow$ \texttt{1.0} \\
+\texttt{math.log(x, b)} / \texttt{math.log10(x)} & $\log_b x$, $\log_{10} x$ & \texttt{math.log(8, 2)} $\rightarrow$ \texttt{3.0} \\
+\texttt{math.cos, math.sin, math.tan} & trigonométrie (en \textbf{radians}) & \texttt{math.cos(math.pi)} $\rightarrow$ \texttt{-1.0} \\
+\texttt{math.acos, math.asin, math.atan} & fonctions réciproques & \texttt{math.atan(1)} $\rightarrow$ \texttt{0.785...} \\
+\texttt{math.floor(x)} / \texttt{math.ceil(x)} & partie entière inférieure / supérieure & \texttt{math.floor(2.7)} $\rightarrow$ \texttt{2} \\
+\texttt{math.factorial(n)} & $n!$ & \texttt{math.factorial(5)} $\rightarrow$ \texttt{120} \\
+\texttt{math.gcd(a, b)} & PGCD & \texttt{math.gcd(12, 18)} $\rightarrow$ \texttt{6} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Attention aux flottants}
+
+Les calculs sur les flottants sont \textbf{approchés} (voir aussi le chapitre 20) :
+
+\begin{lstlisting}
+0.1 + 0.2 == 0.3          # False !
+abs((0.1 + 0.2) - 0.3) < 1e-12   # True : on compare à epsilon près
+math.isclose(0.1 + 0.2, 0.3)     # True : fonction dédiée
+\end{lstlisting}
+
+\begin{remarquebox}
+Règle d'or. Ne jamais tester l'égalité stricte de deux flottants : toujours comparer $|a - b|$ à une tolérance.
+\end{remarquebox}
+
+\section{Le module random}
+
+Le module \texttt{random} produit des nombres \textbf{pseudo-aléatoires}, utiles pour les simulations (méthode de Monte-Carlo, marches aléatoires...).
+
+\subsection*{Fonctions principales}
+
+\begin{lstlisting}
+import random
+
+random.random()            # flottant uniforme dans [0, 1[
+random.uniform(a, b)       # flottant uniforme dans [a, b]
+random.randint(a, b)       # entier uniforme dans [a, b] (b INCLUS)
+random.choice(L)           # un élément au hasard de la liste L
+random.shuffle(L)          # mélange L en place
+random.sample(L, k)        # k éléments distincts tirés de L
+\end{lstlisting}
+
+\subsection*{Exemple : lancer de deux dés}
+
+\begin{lstlisting}
+import random
+
+def deux_des():
+    return random.randint(1, 6) + random.randint(1, 6)
+
+# Estimation de la probabilité d'obtenir 7
+N = 100000
+compteur = 0
+for _ in range(N):
+    if deux_des() == 7:
+        compteur += 1
+print(compteur / N)        # proche de 6/36 = 0.1667
+\end{lstlisting}
+
+\subsection*{Exemple : estimation de $\pi$ par Monte-Carlo}
+
+On tire des points uniformes dans le carré $[0,1]^2$ ; la proportion de points dans le quart de disque unité tend vers $\pi/4$.
+
+\begin{lstlisting}
+import random
+
+def approx_pi(N):
+    dans_disque = 0
+    for _ in range(N):
+        x, y = random.random(), random.random()
+        if x**2 + y**2 <= 1:
+            dans_disque += 1
+    return 4 * dans_disque / N
+\end{lstlisting}
+
+\subsection*{Reproductibilité}
+
+\texttt{random.seed(42)} fixe la « graine » du générateur : la même séquence de tirages est alors reproduite à chaque exécution, ce qui facilite la mise au point des programmes.
+
+\section{Exercices}
+
+\subsection*{Exercice 1 — Lecture d'expressions}
+
+Donner (sans machine) la valeur ou le type du résultat de chaque expression :
+
+\begin{lstlisting}
+math.floor(-2.5)
+math.ceil(3.1)
+math.sqrt(2)**2 == 2
+math.log(100, 10)
+math.cos(math.pi / 3)
+random.randint(1, 3)   # valeurs possibles ?
+\end{lstlisting}
+
+\subsection*{Exercice 2 — Distance entre deux points}
+
+Écrire une fonction \texttt{distance(p, q)} qui calcule la distance euclidienne entre deux points du plan représentés par des tuples \texttt{(x, y)}, à l'aide de \texttt{math.sqrt}.
+
+\subsection*{Exercice 3 — Équation du second degré}
+
+Écrire une fonction \texttt{racines(a, b, c)} qui renvoie la liste des racines réelles de $ax^2 + bx + c = 0$ (liste vide, un ou deux éléments selon le signe du discriminant).
+
+\subsection*{Exercice 4 — Pile ou face}
+
+Écrire une fonction \texttt{serie\_pile(N)} qui simule $N$ lancers d'une pièce équilibrée et renvoie la longueur de la plus longue série consécutive de « pile ».
+
+\subsection*{Exercice 5 — Loi des grands nombres}
+
+Écrire une fonction \texttt{moyenne\_des(N)} qui simule $N$ lancers d'un dé à 6 faces et renvoie la moyenne obtenue. Tester pour $N = 10, 1000, 100000$. Vers quelle valeur la moyenne semble-t-elle converger ?
+
+\subsection*{Exercice 6 — Monte-Carlo}
+
+\begin{enumerate}
+  \item Tester la fonction \texttt{approx\_pi} du cours pour $N = 10^3, 10^5, 10^6$ et commenter la précision obtenue.
+  \item Adapter la méthode pour estimer l'aire sous la courbe de $f(x) = e^{-x^2}$ sur $[0, 1]$.
+\end{enumerate}
+
+\section*{Ressources et activit\'es associ\'ees}
+\begin{itemize}
+  \item Sous-section - Bibliothèque Numpy
+  \item Sous-section - Bibliothèque matplotlib
+  \item Quiz - Révision 1er DS Trim 3
+\end{itemize}

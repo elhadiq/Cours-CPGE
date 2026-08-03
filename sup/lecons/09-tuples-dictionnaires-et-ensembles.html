@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>9. Tuples, Dictionnaires Et Ensembles - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="https://elhadiq.github.io/sup/lecons/09-tuples-dictionnaires-et-ensembles.html" rel="canonical"/><meta content="Tuples, Dictionnaires Et Ensembles — Partie II - Structures de donnees · Chapitre 9. 3 sections de cours · fiche d'exercices corrigee." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="9. Tuples, Dictionnaires Et Ensembles - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Tuples, Dictionnaires Et Ensembles — Partie II - Structures de donnees · Chapitre 9. 3 sections de cours · fiche d'exercices corrigee." property="og:description"/><meta content="https://elhadiq.github.io/sup/lecons/09-tuples-dictionnaires-et-ensembles.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Manuel</div><span class="course-code">Programme officiel</span></div></header><section class="lesson-hero"><div class="container"><div class="lesson-label">Partie II - Structures de donnees · Chapitre 9</div><h1>Tuples, Dictionnaires Et Ensembles</h1><div class="lesson-sub">3 sections de cours · fiche d'exercices corrigee</div></div></section><main class="lesson-content"><section class="lesson-page"><h2 class="lesson-page-title"><span class="num">1</span><span>Les tuples : sequences immuables</span></h2>
+<div class="box def"><span class="box-title">Definition</span>
+<p>Un <strong>tuple</strong> (ou \(n\)-uplet) est une sequence <strong>ordonnee</strong> et
+<strong>immuable</strong>. Il se note entre parentheses, mais ce sont en realite les
+<em>virgules</em> qui le creent.</p></div>
+<pre><code class="language-python">t = (1, 2, 3)
+t = 1, 2, 3            # les parentheses sont facultatives
+t = ()                 # tuple vide
+t = (5,)               # tuple a UN element : la virgule est obligatoire
+t = (5)                # ce n'est PAS un tuple, c'est l'entier 5
+len((5,)), len((5))    # TypeError sur le second : un int n'a pas de longueur</code></pre>
+<pre><code class="language-python">t = (10, 20, 30)
+t[0]           # 10        indexation comme une liste
+t[1:]          # (20, 30)  tranche
+len(t)         # 3
+20 in t        # True
+t[0] = 99      # TypeError : les tuples sont immuables
+t = t + (40,)  # on construit un NOUVEAU tuple</code></pre>
+<h3>Pourquoi des tuples ?</h3>
+<table>
+<thead><tr><th>Raison</th><th>Explication</th></tr></thead>
+<tbody>
+<tr><td><strong>Hachabilite</strong></td><td>un tuple d'objets immuables peut servir de cle de
+dictionnaire ou d'element d'ensemble ; une liste ne le peut pas</td></tr>
+<tr><td><strong>Securite</strong></td><td>l'immuabilite garantit qu'aucune fonction ne modifiera
+la donnee par effet de bord</td></tr>
+<tr><td><strong>Semantique</strong></td><td>on l'utilise pour un enregistrement heterogene
+(<code>(nom, age, ville)</code>) plutot que pour une collection homogene</td></tr>
+<tr><td><strong>Retours multiples</strong></td><td><code>return a, b</code> construit un tuple
+implicite</td></tr>
+</tbody></table>
+<pre><code class="language-python">grille = {}
+grille[(0, 0)] = "depart"            # cle-tuple : coordonnees
+grille[(3, 4)] = "arrivee"
+grille[[0, 0]]                       # TypeError: unhashable type: 'list'</code></pre>
+<h3>Deballage (unpacking)</h3>
+<pre><code class="language-python">a, b = (1, 2)                  # deballage
+a, b = b, a                    # echange (le membre droit est un tuple)
+q, r = divmod(17, 5)           # une fonction renvoyant deux valeurs
+x, *reste = (1, 2, 3, 4)       # x = 1, reste = [2, 3, 4]
+*debut, z = (1, 2, 3)          # debut = [1, 2], z = 3
+(a, b), c = (1, 2), 3          # deballage imbrique
+
+for i, (nom, note) in enumerate([("Sara", 18), ("Amine", 15)]):
+    print(i, nom, note)</code></pre>
+<div class="box warn"><span class="box-title">Immuable ne veut pas dire constant</span>
+<pre><code class="language-python">t = (1, [2, 3])
+t[1].append(4)         # AUTORISE : on modifie la LISTE, pas le tuple
+print(t)               # (1, [2, 3, 4])
+hash(t)                # TypeError : le tuple n'est pas hachable</code></pre>
+<p>Un tuple garantit que ses <em>references</em> ne changent pas. Il n'est hachable que si tous
+ses elements le sont.</p></div>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">2</span><span>Les dictionnaires : associer une valeur a une cle</span></h2>
+<div class="box def"><span class="box-title">Definition — Dictionnaire</span>
+<p>Un <strong>dictionnaire</strong> associe a des <em>cles</em> (hachables, donc immuables et
+distinctes) des <em>valeurs</em> quelconques. C'est une <strong>table de hachage</strong> :
+l'acces, l'ajout et la suppression coutent \(\Theta(1)\) en moyenne, quelle que soit la
+taille.</p></div>
+<pre><code class="language-python">d = {}                                    # vide
+d = {"a": 1, "b": 2}                      # en extension
+d = dict(a=1, b=2)                        # par mots-cles
+d = dict([("a", 1), ("b", 2)])            # depuis une liste de couples
+d = {c: ord(c) for c in "abc"}            # en comprehension</code></pre>
+<h3>Operations</h3>
+<pre><code class="language-python">d = {"a": 1, "b": 2}
+
+d["a"]              # 1
+d["z"]              # KeyError !
+d.get("z")          # None       : pas d'exception
+d.get("z", 0)       # 0          : valeur par defaut
+d["c"] = 3          # ajout
+d["a"] = 10         # modification
+del d["b"]          # suppression   (KeyError si absente)
+d.pop("b", None)    # suppression sans risque
+"a" in d            # True        : le test porte sur les CLES
+len(d)              # nombre de couples</code></pre>
+<h3>Parcours</h3>
+<pre><code class="language-python">d = {"a": 1, "b": 2, "c": 3}
+
+for cle in d:                       # par defaut : les CLES
+    print(cle, d[cle])
+
+for cle in d.keys():                # explicite
+    ...
+for valeur in d.values():
+    ...
+for cle, valeur in d.items():       # la forme la plus utile
+    print(f"{cle} -&gt; {valeur}")
+
+sorted(d)                           # ['a', 'b', 'c'] : les cles triees
+sorted(d.items(), key=lambda c: -c[1])   # par valeur decroissante</code></pre>
+<p>Depuis Python 3.7, un dictionnaire conserve l'<strong>ordre d'insertion</strong> des cles.
+C'est une garantie du langage, mais il ne faut pas confondre cela avec un ordre <em>trie</em>.</p>
+<h3>Motifs indispensables</h3>
+<div class="box method"><span class="box-title">Comptage</span>
+<pre><code class="language-python">def frequences(sequence):
+    """Dictionnaire element -&gt; nombre d'occurrences. Theta(n)."""
+    f = {}
+    for x in sequence:
+        f[x] = f.get(x, 0) + 1      # get evite le KeyError au premier passage
+    return f
+
+assert frequences("abracadabra")["a"] == 5</code></pre></div>
+<div class="box method"><span class="box-title">Regroupement</span>
+<pre><code class="language-python">def regroupe(couples):
+    """[(cle, val), ...] -&gt; {cle: [val, ...]}"""
+    d = {}
+    for cle, val in couples:
+        d.setdefault(cle, []).append(val)
+    return d
+
+assert regroupe([("a", 1), ("b", 2), ("a", 3)]) == {"a": [1, 3], "b": [2]}</code></pre>
+<p><code>d.setdefault(k, v)</code> renvoie <code>d[k]</code> si la cle existe, sinon l'insere avec
+la valeur <code>v</code> et la renvoie. C'est l'idiome standard pour construire un dictionnaire de
+listes.</p></div>
+<div class="box method"><span class="box-title">Memoisation</span>
+<pre><code class="language-python">cache = {}
+def fib(n):
+    """Fibonacci memoise : Theta(n) au lieu de Theta(phi^n)."""
+    if n &lt; 2:
+        return n
+    if n not in cache:
+        cache[n] = fib(n-1) + fib(n-2)
+    return cache[n]
+
+assert fib(100) == 354224848179261915075</code></pre></div>
+<h3>Inversion et indexation</h3>
+<pre><code class="language-python">d = {"a": 1, "b": 2}
+inverse = {v: k for k, v in d.items()}        # {1: 'a', 2: 'b'}</code></pre>
+<div class="box warn"><span class="box-title">Attention</span>
+<p>L'inversion n'est correcte que si les valeurs sont deux a deux distinctes ; sinon des cles
+sont ecrasees silencieusement. Pour le cas general, il faut inverser vers un dictionnaire de
+listes.</p></div>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">3</span><span>Les ensembles et synthese des structures</span></h2>
+<div class="box def"><span class="box-title">Definition — Ensemble</span>
+<p>Un <strong>ensemble</strong> (<code>set</code>) est une collection <strong>non ordonnee</strong>,
+<strong>sans doublon</strong>, d'objets hachables. C'est un dictionnaire sans les valeurs : le
+test d'appartenance coute \(\Theta(1)\) en moyenne.</p></div>
+<pre><code class="language-python">e = set()                    # ensemble VIDE ({} donnerait un dictionnaire !)
+e = {1, 2, 3}
+e = set([1, 2, 2, 3])        # {1, 2, 3} : les doublons disparaissent
+e = {c for c in "abracadabra"}   # {'a', 'b', 'r', 'c', 'd'}
+
+e.add(4)                     # ajout
+e.discard(9)                 # suppression sans erreur si absent
+e.remove(9)                  # KeyError si absent
+3 in e                       # Theta(1)
+len(e)</code></pre>
+<h3>Operations ensemblistes</h3>
+<table>
+<thead><tr><th>Notation</th><th>Methode</th><th>Sens</th></tr></thead>
+<tbody>
+<tr><td><code>A | B</code></td><td><code>union</code></td><td>\(A \cup B\)</td></tr>
+<tr><td><code>A &amp; B</code></td><td><code>intersection</code></td><td>\(A \cap B\)</td></tr>
+<tr><td><code>A - B</code></td><td><code>difference</code></td><td>\(A \setminus B\)</td></tr>
+<tr><td><code>A ^ B</code></td><td><code>symmetric_difference</code></td><td>\(A \Delta B\)</td></tr>
+<tr><td><code>A &lt;= B</code></td><td><code>issubset</code></td><td>\(A \subset B\)</td></tr>
+<tr><td><code>A &gt;= B</code></td><td><code>issuperset</code></td><td>\(A \supset B\)</td></tr>
+</tbody></table>
+<pre><code class="language-python">A = {1, 2, 3, 4}
+B = {3, 4, 5}
+A | B      # {1, 2, 3, 4, 5}
+A &amp; B      # {3, 4}
+A - B      # {1, 2}
+A ^ B      # {1, 2, 5}
+{1, 2} &lt;= A    # True</code></pre>
+<p>Ces operations coutent \(\Theta(|A| + |B|)\) : elles sont bien plus rapides que les boucles
+imbriquees equivalentes, en \(\Theta(|A|\cdot|B|)\).</p>
+<div class="viz" id="viz-ens">
+<div class="viz-title">Operations ensemblistes : diagramme interactif</div>
+<div class="viz-controls" style="border-top:none;padding-top:0;margin-top:0">
+<label style="font-size:.9rem">A = <input id="es-a" size="14" type="text" value="1,2,3,4"/></label>
+<label style="font-size:.9rem">B = <input id="es-b" size="14" type="text" value="3,4,5"/></label>
+<button id="es-u">A | B</button>
+<button id="es-i">A &amp; B</button>
+<button id="es-d">A - B</button>
+<button id="es-s">A ^ B</button>
+</div>
+<div class="viz-stage" id="es-stage" style="min-height:150px;align-items:center"></div>
+<div class="viz-status" id="es-msg">Choisir une operation.</div>
+</div>
+<script>
+(function () {
+  var stage = document.getElementById("es-stage");
+  var msg = document.getElementById("es-msg");
+
+  function lire(id) {
+    var v = document.getElementById(id).value.split(",")
+              .map(function (s) { return s.trim(); })
+              .filter(function (s) { return s.length; });
+    return v.filter(function (x, i) { return v.indexOf(x) === i; });
+  }
+
+  function dessine(A, B, res, nom, formule) {
+    var dedans = function (x) { return res.indexOf(x) >= 0; };
+    var seulA = A.filter(function (x) { return B.indexOf(x) < 0; });
+    var inter = A.filter(function (x) { return B.indexOf(x) >= 0; });
+    var seulB = B.filter(function (x) { return A.indexOf(x) < 0; });
+
+    function zone(titre, elems, couleur) {
+      var h = '<div style="text-align:center;min-width:110px"><div style="font-size:.72rem;' +
+              'color:var(--color-muted);letter-spacing:.06em;margin-bottom:6px">' + titre +
+              '</div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;' +
+              'min-height:44px;padding:8px;border-radius:10px;background:' + couleur + '">';
+      if (!elems.length) h += '<span style="color:var(--color-muted);font-size:.8rem">&empty;</span>';
+      elems.forEach(function (x) {
+        h += '<div class="cell' + (dedans(x) ? " found" : " excluded") + '">' + x + "</div>";
+      });
+      return h + "</div></div>";
+    }
+
+    stage.innerHTML =
+      '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center">' +
+      zone("A seul", seulA, "var(--prop-bg)") +
+      zone("A &cap; B", inter, "var(--method-bg)") +
+      zone("B seul", seulB, "var(--d2-bg)") + "</div>";
+    msg.textContent = nom + " = {" + res.join(", ") + "}   (" + res.length +
+      " element(s)).  " + formule;
+  }
+
+  function op(f, nom, formule) {
+    return function () {
+      var A = lire("es-a"), B = lire("es-b");
+      dessine(A, B, f(A, B), nom, formule);
+    };
+  }
+  document.getElementById("es-u").onclick = op(
+    function (A, B) { return A.concat(B.filter(function (x) { return A.indexOf(x) < 0; })); },
+    "A | B", "L'union contient les elements d'au moins un des deux ensembles.");
+  document.getElementById("es-i").onclick = op(
+    function (A, B) { return A.filter(function (x) { return B.indexOf(x) >= 0; }); },
+    "A & B", "L'intersection contient les elements communs aux deux.");
+  document.getElementById("es-d").onclick = op(
+    function (A, B) { return A.filter(function (x) { return B.indexOf(x) < 0; }); },
+    "A - B", "La difference contient les elements de A qui ne sont pas dans B.");
+  document.getElementById("es-s").onclick = op(
+    function (A, B) {
+      return A.filter(function (x) { return B.indexOf(x) < 0; })
+        .concat(B.filter(function (x) { return A.indexOf(x) < 0; }));
+    },
+    "A ^ B", "La difference symetrique : les elements d'exactement un des deux ensembles.");
+})();
+</script>
+<h3>Tableau de synthese</h3>
+<table>
+<thead><tr><th></th><th><code>list</code></th><th><code>tuple</code></th>
+<th><code>dict</code></th><th><code>set</code></th></tr></thead>
+<tbody>
+<tr><td>Ordonne</td><td>oui</td><td>oui</td><td>ordre d'insertion</td><td>non</td></tr>
+<tr><td>Mutable</td><td>oui</td><td>non</td><td>oui</td><td>oui</td></tr>
+<tr><td>Doublons</td><td>oui</td><td>oui</td><td>cles distinctes</td><td>non</td></tr>
+<tr><td>Hachable</td><td>non</td><td>oui*</td><td>non</td><td>non**</td></tr>
+<tr><td>Acces</td><td>indice</td><td>indice</td><td>cle</td><td>appartenance</td></tr>
+<tr><td>Cout de <code>in</code></td><td>\(\Theta(n)\)</td><td>\(\Theta(n)\)</td>
+<td>\(\Theta(1)\)</td><td>\(\Theta(1)\)</td></tr>
+</tbody></table>
+<p style="font-size:.9em;color:var(--color-muted)">* si tous ses elements le sont —
+** un <code>frozenset</code>, lui, est hachable.</p>
+<div class="keypoints">
+<h3>L'essentiel du chapitre</h3>
+<ul>
+<li>Un tuple a un element s'ecrit <code>(x,)</code> : c'est la virgule qui compte.</li>
+<li>Seuls les objets hachables (donc immuables) peuvent etre cles ou elements d'ensemble.</li>
+<li><code>d.get(k, defaut)</code> evite les <code>KeyError</code> ;
+<code>d.setdefault(k, [])</code> construit un dictionnaire de listes.</li>
+<li><code>set()</code> cree un ensemble vide ; <code>{}</code> cree un dictionnaire vide.</li>
+<li>Les operations <code>|</code>, <code>&amp;</code>, <code>-</code>, <code>^</code> remplacent
+des boucles imbriquees et font gagner un ordre de grandeur.</li>
+<li>Comptage, regroupement, memoisation : les trois motifs a maitriser.</li>
+</ul>
+</div>
+</section><div class="exo-banner"><div><strong>Fiche d'exercices — chapitre 9</strong><span>Enonces gradues, du calcul d'application au niveau concours, avec corriges detailles.</span></div><a href="../exercices/09-tuples-dictionnaires-et-ensembles.html">Ouvrir la fiche →</a></div></main><nav class="lesson-nav"><a class="" href="08-utilisation-des-listes-matrices.html"><span class="dir">&lt;- Chapitre 8</span><span class="ttl">Utilisation des Listes (Matrices)</span></a><a class="next" href="10-piles-et-files.html"><span class="dir">Chapitre 10 -&gt;</span><span class="ttl">Piles Et Files</span></a></nav><footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

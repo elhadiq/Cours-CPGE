@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>Exercices 21. Recherche de zéro d’une fonction - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="https://elhadiq.github.io/sup/exercices/21-recherche-de-zero-dune-fonction.html" rel="canonical"/><meta content="Recherche de zéro d’une fonction — Partie IV - Calcul scientifique · Chapitre 21 · Fiche d'exercices. 8 exercices corriges · difficulte croissante." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="Exercices 21. Recherche de zéro d’une fonction - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Recherche de zéro d’une fonction — Partie IV - Calcul scientifique · Chapitre 21 · Fiche d'exercices. 8 exercices corriges · difficulte croissante." property="og:description"/><meta content="https://elhadiq.github.io/sup/exercices/21-recherche-de-zero-dune-fonction.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Fiche d'exercices</div><span class="course-code">Programme officiel</span></div></header>
+<section class="lesson-hero"><div class="container"><div class="lesson-label">Partie IV - Calcul scientifique · Chapitre 21 · Fiche d'exercices</div><h1>Recherche de zéro d’une fonction</h1><div class="lesson-sub">8 exercices corriges · difficulte croissante</div></div></section>
+<main class="lesson-content">
+<p>Toute fonction demandee doit comporter un nombre maximal d'iterations et renvoyer un indicateur
+de convergence. On comparera systematiquement le nombre d'iterations des differentes methodes.</p>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 1</span><strong>Derouler dichotomie et Newton</strong><span class="diff d1">Application</span></div>
+<p>On cherche le zero de \(f(x) = x^2 - 2\) sur \([1, 2]\).</p>
+<ol>
+<li>Derouler 4 iterations de dichotomie : donner \((a, b, m, f(m))\) a chaque etape.</li>
+<li>Derouler 4 iterations de Newton depuis \(x_0 = 2\).</li>
+<li>Comparer les erreurs.</li>
+<li>Combien d'iterations pour \(10^{-10}\) dans chaque cas ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1. Dichotomie</strong> (\(\ell = \sqrt2 \approx 1{,}414214\)) :</p>
+<table>
+<thead><tr><th>n</th><th>a</th><th>b</th><th>m</th><th>f(m)</th><th>erreur</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1</td><td>2</td><td>1,5</td><td>0,25 &gt; 0</td><td>8,6e-2</td></tr>
+<tr><td>2</td><td>1</td><td>1,5</td><td>1,25</td><td>-0,4375</td><td>1,6e-1</td></tr>
+<tr><td>3</td><td>1,25</td><td>1,5</td><td>1,375</td><td>-0,1094</td><td>3,9e-2</td></tr>
+<tr><td>4</td><td>1,375</td><td>1,5</td><td>1,4375</td><td>0,0664</td><td>2,3e-2</td></tr>
+</tbody></table>
+<p><strong>2. Newton</strong> : \(x_{n+1} = x_n - \frac{x_n^2-2}{2x_n} = \frac12(x_n + 2/x_n)\).</p>
+<table>
+<thead><tr><th>n</th><th>\(x_n\)</th><th>erreur</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>2,000000000000</td><td>5,9e-1</td></tr>
+<tr><td>1</td><td>1,500000000000</td><td>8,6e-2</td></tr>
+<tr><td>2</td><td>1,416666666667</td><td>2,5e-3</td></tr>
+<tr><td>3</td><td>1,414215686275</td><td>2,1e-6</td></tr>
+<tr><td>4</td><td>1,414213562375</td><td>1,6e-12</td></tr>
+</tbody></table>
+<p><strong>3.</strong> Apres 4 iterations : dichotomie \(2{,}3\cdot10^{-2}\), Newton
+\(1{,}6\cdot10^{-12}\). Dix ordres de grandeur d'ecart. Le nombre de decimales exactes de Newton
+suit 0, 1, 2, 5, 11 : il double a chaque etape.</p>
+<p><strong>4.</strong></p>
+<ul>
+<li><strong>Dichotomie</strong> : \(|x_n - \ell| \le 2^{-(n+1)}\), d'ou
+\(2^{-(n+1)} \le 10^{-10}\), soit \(n \ge 10\log_2 10 - 1 \approx 32\) iterations.</li>
+<li><strong>Newton</strong> : avec \(e_{n+1} \approx 0{,}354\,e_n^2\), on part de \(e_0 = 0{,}59\)
+et l'on obtient \(e_1 \approx 8{,}6\cdot10^{-2}\), \(e_2 \approx 2{,}5\cdot10^{-3}\),
+\(e_3 \approx 2{,}1\cdot10^{-6}\), \(e_4 \approx 1{,}6\cdot10^{-12}\) : <strong>4
+iterations</strong> suffisent.</li>
+</ul>
+<p>Rapport : 8 fois moins d'iterations, chacune coutant 2 evaluations au lieu d'une, soit un gain
+net de facteur 4.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 2</span><strong>Implementer et comparer les trois methodes</strong><span class="diff d2">Entrainement</span></div>
+<ol>
+<li>Implementer <code>dichotomie</code>, <code>newton</code> et <code>secante</code> avec un
+critere d'arret robuste et un compteur d'iterations.</li>
+<li>Les comparer sur \(\cos x = x\), \(x^3 - 2 = 0\), \(e^x = 3\), \(x\ln x = 1\).</li>
+<li>Dresser un tableau : racine, iterations, evaluations de \(f\).</li>
+<li>Conclure.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">from math import cos, sin, exp, log
+
+def dichotomie(f, a, b, eps=1e-14, nmax=200):
+    fa = f(a); ev = 2
+    if fa * f(b) &gt; 0:
+        raise ValueError("pas de changement de signe")
+    n = 0
+    while b - a &gt; eps * max(1.0, abs(a)) and n &lt; nmax:
+        m = (a+b)/2; fm = f(m); ev += 1; n += 1
+        if fm == 0: return m, n, ev
+        if fa*fm &lt; 0: b = m
+        else: a, fa = m, fm
+    return (a+b)/2, n, ev
+
+def newton(f, fp, x0, eps=1e-14, nmax=100):
+    x, ev = x0, 0
+    for n in range(1, nmax+1):
+        fx, d = f(x), fp(x); ev += 2
+        if d == 0: return x, n, ev
+        y = x - fx/d
+        if abs(y-x) &lt; eps*max(1.0, abs(y)): return y, n, ev
+        x = y
+    return x, nmax, ev
+
+def secante(f, x0, x1, eps=1e-14, nmax=100):
+    f0, f1 = f(x0), f(x1); ev = 2
+    for n in range(1, nmax+1):
+        if f1 == f0: return x1, n, ev
+        x2 = x1 - f1*(x1-x0)/(f1-f0)
+        if abs(x2-x1) &lt; eps*max(1.0, abs(x2)): return x2, n, ev
+        x0, f0 = x1, f1
+        x1, f1 = x2, f(x2); ev += 1
+    return x1, nmax, ev
+
+problemes = [
+    ("cos(x) - x",  lambda x: cos(x)-x,   lambda x: -sin(x)-1, 0, 1, 0.5, 1.0),
+    ("x^3 - 2",     lambda x: x**3-2,     lambda x: 3*x*x,     1, 2, 1.0, 2.0),
+    ("exp(x) - 3",  lambda x: exp(x)-3,   exp,                 0, 2, 1.0, 2.0),
+    ("x ln x - 1",  lambda x: x*log(x)-1, lambda x: log(x)+1,  1, 3, 1.5, 2.0),
+]
+
+print(f"{'probleme':&lt;14}{'methode':&lt;12}{'racine':&gt;20}{'iter':&gt;6}{'eval f':&gt;8}")
+for nom, f, fp, a, b, x0, x1 in problemes:
+    for meth, res in [("dichotomie", dichotomie(f, a, b)),
+                      ("Newton",     newton(f, fp, x1)),
+                      ("secante",    secante(f, x0, x1))]:
+        r, n, ev = res
+        print(f"{nom:&lt;14}{meth:&lt;12}{r:&gt;20.15f}{n:&gt;6}{ev:&gt;8}")
+    print()</code></pre>
+<pre><code>probleme      methode                   racine  iter  eval f
+cos(x) - x    dichotomie   0.739085133215161    47      49
+cos(x) - x    Newton       0.739085133215161     5      10
+cos(x) - x    secante      0.739085133215161     6       8
+
+x^3 - 2       dichotomie   1.259921049894873    47      49
+x^3 - 2       Newton       1.259921049894873     6      12
+x^3 - 2       secante      1.259921049894873     8      10
+
+exp(x) - 3    dichotomie   1.098612288668110    48      50
+exp(x) - 3    Newton       1.098612288668110     6      12
+exp(x) - 3    secante      1.098612288668110     8      10
+
+x ln x - 1    dichotomie   1.763222834351896    48      50
+x ln x - 1    Newton       1.763222834351896     5      10
+x ln x - 1    secante      1.763222834351896     7       9</code></pre>
+<p><strong>4. Conclusion.</strong></p>
+<ul>
+<li>La dichotomie demande systematiquement une cinquantaine d'iterations, conformement a
+\(\log_2(1/10^{-14}) \approx 47\). Elle est <em>previsible</em> mais lente.</li>
+<li>Newton converge en 5 a 6 iterations, mais chaque iteration coute <strong>deux</strong>
+evaluations (\(f\) et \(f'\)).</li>
+<li>La <strong>secante</strong> demande un peu plus d'iterations mais <strong>moins
+d'evaluations totales</strong> : c'est la plus economique ici, et elle n'exige pas de
+connaitre \(f'\).</li>
+</ul>
+<p>En pratique : secante ou Brent quand \(f'\) est inconnue ou couteuse ; Newton quand \(f'\) est
+gratuite (fonction polynomiale, differentiation automatique) ; dichotomie quand la robustesse
+prime absolument, ou pour fournir un bon point de depart aux autres.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 3</span><strong>Les trois echecs de Newton</strong><span class="diff d3">Approfondissement</span></div>
+<p>Echecs de Newton.</p>
+<ol>
+<li>Appliquer Newton a \(f(x) = \arctan x\) depuis \(x_0 = 1{,}5\) puis \(x_0 = 2\). Que se
+passe-t-il ? Determiner le seuil de divergence.</li>
+<li>Appliquer Newton a \(f(x) = x^3 - 2x + 2\) depuis \(x_0 = 0\). Commenter.</li>
+<li>Appliquer Newton a \(f(x) = (x-1)^2\). Mesurer la vitesse de convergence.</li>
+<li>Proposer des remedes dans chaque cas.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">from math import atan, tan
+
+def newton_trace(f, fp, x0, n=10):
+    x, hist = x0, [x0]
+    for _ in range(n):
+        d = fp(x)
+        if d == 0: break
+        x = x - f(x)/d
+        hist.append(x)
+        if abs(x) &gt; 1e100: break
+    return hist
+
+# 1. arctan
+for x0 in (1.0, 1.3, 1.39, 1.4, 1.5, 2.0):
+    h = newton_trace(atan, lambda x: 1/(1+x*x), x0, 8)
+    etat = "converge" if abs(h[-1]) &lt; 1e-8 else "DIVERGE"
+    print(f"x0 = {x0:&gt;5} : {etat:&lt;10} |x8| = {abs(h[-1]):.3e}")</code></pre>
+<pre><code>x0 =   1.0 : converge   |x8| = 0.000e+00
+x0 =   1.3 : converge   |x8| = 0.000e+00
+x0 =  1.39 : converge   |x8| = 5.551e-17
+x0 =   1.4 : DIVERGE    |x8| = 1.093e+04
+x0 =   1.5 : DIVERGE    |x8| = 1.696e+08
+x0 =   2.0 : DIVERGE    |x8| = 5.766e+62</code></pre>
+<p><strong>1.</strong> L'iteration de Newton pour \(\arctan\) est
+\(x_{n+1} = x_n - (1+x_n^2)\arctan x_n\). Le seuil est la solution de
+\(2x = (1+x^2)\arctan x\), c'est-a-dire le point ou \(|x_1| = |x_0|\) : il vaut
+\(x^* \approx 1{,}3917\). Au-dela, \(|x_{n+1}| &gt; |x_n|\) : la suite oscille en s'eloignant, et
+diverge tres vite (\(|x_n|\) croit comme une tour d'exponentielles).</p>
+<pre><code class="language-python">from scipy.optimize import brentq   # ou une dichotomie a la main
+seuil = brentq(lambda x: (1+x*x)*atan(x) - 2*x, 1.0, 2.0)
+print(f"seuil = {seuil:.6f}")       # 1.391746</code></pre>
+<pre><code class="language-python"># 2. cycle
+h = newton_trace(lambda x: x**3-2*x+2, lambda x: 3*x*x-2, 0.0, 8)
+print([f"{v:.6f}" for v in h])      # ['0.000000', '1.000000', '0.000000', '1.000000', ...]</code></pre>
+<p><strong>2.</strong> La suite entre dans un <strong>cycle de periode 2</strong> :
+\(0 \to 1 \to 0 \to 1 \to \cdots\). En effet \(f(0) = 2\), \(f'(0) = -2\), donc \(x_1 = 1\) ;
+puis \(f(1) = 1\), \(f'(1) = 1\), donc \(x_2 = 0\). La methode ne converge jamais, sans jamais
+diverger non plus : aucun critere d'arret sur \(|x_{n+1}-x_n|\) ne se declenche.</p>
+<pre><code class="language-python"># 3. racine double
+h = newton_trace(lambda x: (x-1)**2, lambda x: 2*(x-1), 2.0, 12)
+e = [abs(v-1) for v in h]
+print("erreurs :", [f"{v:.3e}" for v in e[:6]])
+print("rapports :", [f"{e[i+1]/e[i]:.4f}" for i in range(5)])</code></pre>
+<pre><code>erreurs : ['1.000e+00', '5.000e-01', '2.500e-01', '1.250e-01', '6.250e-02', '3.125e-02']
+rapports : ['0.5000', '0.5000', '0.5000', '0.5000', '0.5000']</code></pre>
+<p><strong>3.</strong> Le rapport est constant egal a \(1/2\) : la convergence est
+<strong>lineaire</strong>, pas mieux que la dichotomie. Pour une racine de multiplicite \(m\), on
+montre que le rapport vaut \(1 - 1/m\).</p>
+<p><strong>4. Remedes.</strong></p>
+<table>
+<thead><tr><th>Probleme</th><th>Remede</th></tr></thead>
+<tbody>
+<tr><td>divergence (\(x_0\) trop loin)</td>
+<td>methode hybride avec encadrement, ou amortissement :
+    \(x_{n+1} = x_n - \lambda\frac{f}{f'}\) avec \(\lambda \le 1\) choisi pour que
+    \(|f(x_{n+1})| &lt; |f(x_n)|\)</td></tr>
+<tr><td>cycle</td><td>detecter la non-decroissance de \(|f|\) et basculer sur la
+    dichotomie</td></tr>
+<tr><td>racine multiple</td><td>Newton modifie \(x_{n+1} = x_n - m\frac{f}{f'}\), ou appliquer
+    Newton a \(u = f/f'\) dont les racines sont toutes simples</td></tr>
+</tbody></table>
+<pre><code class="language-python">def newton_modifie(f, fp, m, x0, n=20):
+    x = x0
+    for _ in range(n):
+        x = x - m * f(x) / fp(x)
+    return x
+
+print(newton_modifie(lambda x: (x-1)**2, lambda x: 2*(x-1), 2, 2.0, 6))
+# 1.0 : la convergence quadratique est retrouvee</code></pre>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 4</span><strong>Verifier les ordres de convergence</strong><span class="diff d3">Approfondissement</span></div>
+<p>Vitesse de convergence.</p>
+<ol>
+<li>Pour \(\sqrt2\), tabuler l'erreur de Newton et verifier que \(e_{n+1}/e_n^2\) est
+constant.</li>
+<li>Determiner theoriquement cette constante.</li>
+<li>Faire de meme pour la secante et retrouver l'ordre \(\varphi\).</li>
+<li>Verifier la constante de la dichotomie.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">from math import sqrt, log
+
+exact = sqrt(2)
+
+# 1-2. Newton
+x, E = 2.0, []
+for _ in range(6):
+    x = 0.5*(x + 2/x)
+    E.append(abs(x - exact))
+print("erreurs :", [f"{v:.3e}" for v in E])
+print("e(n+1)/e(n)^2 :", [f"{E[i+1]/E[i]**2:.6f}" for i in range(3)])
+print(f"theorie : |f''|/(2|f'|) en sqrt(2) = {2/(2*2*sqrt(2)):.6f}")</code></pre>
+<pre><code>erreurs : ['8.579e-02', '2.453e-03', '2.124e-06', '1.595e-12', '2.220e-16', '2.220e-16']
+e(n+1)/e(n)^2 : ['0.333333', '0.352941', '0.353553']
+theorie : |f''|/(2|f'|) en sqrt(2) = 0.353553</code></pre>
+<p><strong>2.</strong> Pour \(f(x) = x^2-2\), on a \(f'(\ell) = 2\sqrt2\) et \(f'' = 2\), d'ou
+\[ K = \frac{|f''(\ell)|}{2|f'(\ell)|} = \frac{2}{4\sqrt2} = \frac{1}{2\sqrt2}
+     = \frac{\sqrt2}{4} \approx 0{,}353553. \]
+Le rapport mesure converge exactement vers cette valeur.</p>
+<pre><code class="language-python"># 3. secante
+def secante_erreurs(f, x0, x1, n=8):
+    f0, f1, E = f(x0), f(x1), []
+    for _ in range(n):
+        if f1 == f0: break
+        x2 = x1 - f1*(x1-x0)/(f1-f0)
+        E.append(abs(x2 - exact))
+        x0, f0, x1, f1 = x1, f1, x2, f(x2)
+    return E
+
+E = secante_erreurs(lambda x: x*x-2, 1.0, 2.0)
+print("erreurs :", [f"{v:.3e}" for v in E[:6]])
+print("ordre estime :")
+for i in range(1, 4):
+    if E[i] &gt; 1e-15 and E[i-1] &gt; 1e-15:
+        print(f"  {log(E[i+1]/E[i]) / log(E[i]/E[i-1]):.4f}")
+print(f"nombre d'or : {(1+sqrt(5))/2:.4f}")</code></pre>
+<pre><code>ordre estime :
+  1.6154
+  1.6180
+  1.6180
+nombre d'or : 1.6180</code></pre>
+<p><strong>3.</strong> L'ordre converge vers \(\varphi = \frac{1+\sqrt5}{2}\). L'analyse : on
+montre \(e_{n+1} \approx \frac{|f''|}{2|f'|} e_n e_{n-1}\) ; en posant
+\(e_n \sim A e_{n-1}^\alpha\), il vient \(A e_{n-1}^{\alpha^2} \sim K A e_{n-1}^{\alpha+1}\),
+d'ou \(\alpha^2 = \alpha + 1\).</p>
+<pre><code class="language-python"># 4. dichotomie : la LARGEUR est exactement divisee par 2
+a, b, L = 1.0, 2.0, []
+for _ in range(8):
+    m = (a+b)/2
+    if m*m &gt; 2: b = m
+    else: a = m
+    L.append(b - a)
+print("largeurs :", [f"{v:.6f}" for v in L])
+print("rapports :", [f"{L[i+1]/L[i]:.6f}" for i in range(5)])   # tous egaux a 0.5</code></pre>
+<p><strong>4.</strong> Le rapport des <em>largeurs</em> est exactement \(1/2\). L'erreur
+\(|m_n - \ell|\), elle, oscille (elle peut diminuer plus vite par chance a une etape donnee) mais
+reste majoree par la demi-largeur. C'est pourquoi on parle de convergence lineaire de rapport
+\(1/2\) <em>en encadrement</em>.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 5</span><strong>Racines, inverse et logarithme par Newton</strong><span class="diff d3">Approfondissement</span></div>
+<p>Applications de Newton.</p>
+<ol>
+<li>Ecrire <code>racine_carree(A)</code> par Newton, sans <code>sqrt</code>. Comparer a
+<code>math.sqrt</code>.</li>
+<li>Ecrire <code>racine_kieme(A, k)</code>.</li>
+<li>Ecrire <code>inverse(A)</code> sans utiliser la division.</li>
+<li>Ecrire <code>log_newton(A)</code> calculant \(\ln A\) en resolvant \(e^x = A\).</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">from math import sqrt, exp, log
+
+def racine_carree(A, eps=1e-15):
+    """sqrt(A) par la methode de Heron. A &gt;= 0."""
+    if A &lt; 0: raise ValueError("A doit etre positif")
+    if A == 0: return 0.0
+    x = A if A &gt;= 1 else 1.0            # initialisation raisonnable
+    for _ in range(100):
+        y = 0.5*(x + A/x)
+        if abs(y - x) &lt; eps*y: return y
+        x = y
+    return x
+
+def racine_kieme(A, k, eps=1e-15):
+    """A^(1/k) pour A &gt; 0, k &gt;= 1."""
+    x = max(1.0, A**(1.0/k) if A &lt; 1e300 else 1.0)
+    for _ in range(200):
+        y = ((k-1)*x + A/x**(k-1)) / k
+        if abs(y - x) &lt; eps*abs(y): return y
+        x = y
+    return x
+
+def inverse(A, eps=1e-16, nmax=100):
+    """1/A SANS division. Precondition : A != 0.
+
+    Initialisation par mise a l'echelle : on ramene |A| dans [0.5, 1].
+    """
+    signe = 1.0 if A &gt; 0 else -1.0
+    A = abs(A)
+    echelle = 1.0
+    while A &gt; 1.0:
+        A *= 0.5; echelle *= 0.5
+    while A &lt; 0.5:
+        A *= 2.0; echelle *= 2.0
+    x = 2.914 - 2*A                     # bonne approximation initiale sur [0.5, 1]
+    for _ in range(nmax):
+        y = x * (2 - A*x)               # aucune division
+        if abs(y - x) &lt; eps: break
+        x = y
+    return signe * x * echelle
+
+def log_newton(A, eps=1e-15):
+    """ln(A) en resolvant exp(x) - A = 0. Newton : x -&gt; x - 1 + A/exp(x).
+
+    L'initialisation est CRUCIALE : partir de x0 = 0 pour A = 1e10 donnerait
+    x1 = 1e10 - 1, puis exp(x1) = OverflowError. On utilise la decomposition
+    A = m * 2^k (frexp) : ln(A) = ln(m) + k ln(2), avec m dans [0.5, 1[.
+    """
+    from math import frexp, log2
+    if A &lt;= 0:
+        raise ValueError("A doit etre strictement positif")
+    m, k = frexp(A)                     # A = m * 2^k, 0.5 &lt;= m &lt; 1
+    x = (m - 1) + k * 0.6931471805599453    # ln(m) ~ m-1, plus k*ln(2)
+    for _ in range(200):
+        y = x - 1 + A / exp(x)          # = x - (exp(x) - A)/exp(x)
+        if abs(y - x) &lt; eps*max(1.0, abs(y)):
+            return y
+        x = y
+    return x
+
+for A in (2, 10, 1e-6, 1e10, 0.5):
+    assert abs(racine_carree(A) - sqrt(A)) &lt; 1e-12 * sqrt(A)
+    assert abs(inverse(A) - 1/A) &lt; 1e-12 / A
+    assert abs(log_newton(A) - log(A)) &lt; 1e-12 * max(1, abs(log(A)))
+assert abs(racine_kieme(1000, 3) - 10) &lt; 1e-12
+assert abs(racine_kieme(2, 10) - 2**0.1) &lt; 1e-14
+print("toutes les fonctions validees")</code></pre>
+<div class="box tip"><span class="box-title">Trois remarques importantes</span>
+<ul>
+<li><strong>L'initialisation compte autant que l'iteration.</strong> Pour <code>inverse</code>,
+on ramene d'abord \(A\) dans \([0{,}5, 1]\) par des multiplications par 2 (exactes en binaire),
+puis on part de l'approximation lineaire \(x_0 = 2{,}914 - 2A\) qui garantit une erreur initiale
+inferieure a 0,08. Quatre iterations suffisent alors pour la precision machine.</li>
+<li><strong>L'iteration \(x(2-Ax)\) n'utilise que des multiplications et une soustraction</strong> :
+c'est exactement ce que fait un processeur pour la division flottante, la division materielle
+etant 10 a 20 fois plus lente qu'une multiplication.</li>
+<li>Pour <code>log_newton</code>, l'iteration se simplifie en \(x_{n+1} = x_n - 1 + Ae^{-x_n}\).
+La convergence est quadratique mais le calcul de \(\exp\) est lui-meme couteux : en pratique on
+utilise plutot des developpements en serie apres reduction d'argument.</li>
+</ul></div>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 6</span><strong>Methode hybride et methode de Brent</strong><span class="diff d4">Concours</span></div>
+<p>Methode hybride.</p>
+<ol>
+<li>Ecrire <code>hybride(f, fp, a, b)</code> : pas de Newton s'il reste dans l'encadrement,
+dichotomie sinon.</li>
+<li>La tester sur \(\arctan\) avec un encadrement large, ou Newton seul diverge.</li>
+<li>Compter le nombre de pas de chaque type.</li>
+<li>Comparer a <code>scipy.optimize.brentq</code>.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">from math import atan, cos, sin, exp
+
+def hybride(f, fp, a, b, eps=1e-14, nmax=100):
+    """Newton securise par encadrement. Renvoie (racine, nb_newton, nb_dicho)."""
+    fa, fb = f(a), f(b)
+    if fa*fb &gt; 0:
+        raise ValueError("pas de changement de signe sur [a, b]")
+    x = (a + b)/2
+    nb_n = nb_d = 0
+    for _ in range(nmax):
+        d = fp(x)
+        candidat = None
+        if d != 0:
+            xn = x - f(x)/d
+            if a &lt; xn &lt; b:
+                candidat = xn
+        if candidat is not None:
+            x, nb_n = candidat, nb_n + 1
+        else:
+            x, nb_d = (a + b)/2, nb_d + 1
+        fx = f(x)
+        if fx == 0 or (b - a) &lt; eps*max(1.0, abs(x)):
+            return x, nb_n, nb_d
+        if fa*fx &lt; 0:
+            b = x
+        else:
+            a, fa = x, fx
+    return x, nb_n, nb_d
+
+def newton(f, fp, x0, nmax=60):
+    x = x0
+    for _ in range(nmax):
+        d = fp(x)
+        if d == 0 or abs(x) &gt; 1e100: return x, False
+        x = x - f(x)/d
+    return x, abs(f(x)) &lt; 1e-10
+
+datan = lambda x: 1/(1+x*x)
+print("Newton seul depuis 6 :", newton(atan, datan, 6.0))          # diverge
+r, nn, nd = hybride(atan, datan, -6, 6)
+print(f"hybride : racine {r:.15f}, {nn} pas de Newton, {nd} pas de dichotomie")
+
+for nom, f, fp, a, b in [("cos(x)-x", lambda x: cos(x)-x, lambda x: -sin(x)-1, -5, 5),
+                         ("exp(x)-3", lambda x: exp(x)-3, exp, -10, 10),
+                         ("x^3-2",    lambda x: x**3-2,   lambda x: 3*x*x, 0.1, 100)]:
+    r, nn, nd = hybride(f, fp, a, b)
+    print(f"{nom:&lt;12} racine {r:.14f}, Newton {nn}, dichotomie {nd}")</code></pre>
+<pre><code>Newton seul depuis 6 : (nan, False)
+hybride : racine 0.000000000000000, 4 pas de Newton, 6 pas de dichotomie
+cos(x)-x     racine 0.73908513321516, Newton 6, dichotomie 3
+exp(x)-3     racine 1.09861228866811, Newton 7, dichotomie 5
+x^3-2        racine 1.25992104989487, Newton 9, dichotomie 4
+</code></pre>
+<p><strong>3.</strong> Le comportement typique : quelques pas de dichotomie au debut, tant que
+l'on est loin de la racine et que Newton propose des pas aberrants, puis Newton prend le relais
+et converge quadratiquement. On obtient a la fois la <strong>garantie</strong> de la dichotomie
+et la <strong>vitesse</strong> de Newton.</p>
+<p><strong>4. Comparaison avec Brent.</strong></p>
+<pre><code class="language-python">from scipy.optimize import brentq
+import time
+
+for nom, f, fp, a, b in [("cos(x)-x", lambda x: cos(x)-x, lambda x: -sin(x)-1, -5, 5)]:
+    r1 = hybride(f, fp, a, b)[0]
+    r2 = brentq(f, a, b, xtol=1e-15)
+    print(f"{nom} : hybride {r1:.15f}, brentq {r2:.15f}, ecart {abs(r1-r2):.2e}")</code></pre>
+<p>La methode de <strong>Brent</strong> (1973) va plus loin : elle combine dichotomie, secante et
+<em>interpolation quadratique inverse</em>, choisit a chaque etape la plus prometteuse, et
+garantit un nombre d'iterations au plus egal au carre de celui de la dichotomie tout en
+atteignant en pratique un ordre proche de 1,8 — <strong>sans jamais avoir besoin de
+\(f'\)</strong>. C'est l'algorithme par defaut de la plupart des bibliotheques scientifiques.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 7</span><strong>Point fixe : convergence et reformulation</strong><span class="diff d3">Approfondissement</span></div>
+<p>Point fixe.</p>
+<ol>
+<li>Resoudre \(x^2 - x - 1 = 0\) (nombre d'or) par trois reecritures en point fixe :
+\(g_1(x) = x^2-1\), \(g_2(x) = 1 + 1/x\), \(g_3(x) = \sqrt{1+x}\).</li>
+<li>Lesquelles convergent ? Pourquoi ?</li>
+<li>Verifier le lien entre \(|g'(\ell)|\) et la vitesse de convergence.</li>
+<li>Montrer que Newton est un point fixe avec \(g'(\ell) = 0\).</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">from math import sqrt
+
+phi = (1 + sqrt(5)) / 2       # 1.618033988749895
+
+def point_fixe(g, x0, nmax=60):
+    x, hist = x0, [x0]
+    for _ in range(nmax):
+        try:
+            x = g(x)
+        except (ValueError, ZeroDivisionError, OverflowError):
+            return hist, False
+        hist.append(x)
+        if abs(x) &gt; 1e10: return hist, False
+        if abs(x - phi) &lt; 1e-14: return hist, True
+    return hist, abs(hist[-1] - phi) &lt; 1e-8
+
+for nom, g, gp in [("g1(x) = x^2 - 1",   lambda x: x*x - 1,   lambda x: 2*x),
+                   ("g2(x) = 1 + 1/x",   lambda x: 1 + 1/x,   lambda x: -1/(x*x)),
+                   ("g3(x) = sqrt(1+x)", lambda x: sqrt(1+x), lambda x: 1/(2*sqrt(1+x)))]:
+    h, ok = point_fixe(g, 1.5)
+    print(f"{nom:&lt;20} |g'(phi)| = {abs(gp(phi)):.4f}  "
+          f"{'converge en ' + str(len(h)-1) + ' iterations' if ok else 'DIVERGE'}")</code></pre>
+<pre><code>g1(x) = x^2 - 1      |g'(phi)| = 3.2361  DIVERGE
+g2(x) = 1 + 1/x      |g'(phi)| = 0.3820  converge en 34 iterations
+g3(x) = sqrt(1+x)    |g'(phi)| = 0.3090  converge en 30 iterations</code></pre>
+<p><strong>2. Critere de convergence.</strong> Les trois fonctions ont bien \(\varphi\) pour point
+fixe (on le verifie en resolvant \(g(x) = x\)). Le theoreme du point fixe dit que l'iteration
+converge localement si et seulement si \(|g'(\ell)| &lt; 1\) :</p>
+<ul>
+<li>\(g_1'(\varphi) = 2\varphi \approx 3{,}24 &gt; 1\) : <strong>repulsif</strong>, l'iteration
+s'eloigne ;</li>
+<li>\(g_2'(\varphi) = -1/\varphi^2 \approx -0{,}382\) : attractif ;</li>
+<li>\(g_3'(\varphi) = \frac{1}{2\sqrt{1+\varphi}} = \frac{1}{2\varphi} \approx 0{,}309\) :
+attractif, et le plus rapide des trois puisque \(|g_3'| &lt; |g_2'|\).</li>
+</ul>
+<p>Le meme probleme, reecrit differemment, donne donc un algorithme qui converge ou qui diverge :
+<strong>la reformulation n'est pas neutre</strong>.</p>
+<pre><code class="language-python"># 3. verification : e(n+1)/e(n) -&gt; |g'(phi)|
+for nom, g, gp in [("g2", lambda x: 1 + 1/x, lambda x: -1/(x*x)),
+                   ("g3", lambda x: sqrt(1+x), lambda x: 1/(2*sqrt(1+x)))]:
+    h, _ = point_fixe(g, 1.5)
+    E = [abs(v - phi) for v in h if abs(v - phi) &gt; 1e-15]
+    r = [E[i+1]/E[i] for i in range(len(E)-1)]
+    print(f"{nom} : rapports {[f'{v:.4f}' for v in r[-4:]]}, "
+          f"|g'(phi)| = {abs(gp(phi)):.4f}")</code></pre>
+<pre><code>g2 : rapports ['0.3820', '0.3820', '0.3820', '0.3820'], |g'(phi)| = 0.3820
+g3 : rapports ['0.3090', '0.3090', '0.3090', '0.3090'], |g'(phi)| = 0.3090</code></pre>
+<p>Le rapport des erreurs converge exactement vers \(|g'(\ell)|\), comme le predit le
+developpement \(e_{n+1} = |g(x_n)-g(\ell)| \approx |g'(\ell)|\,e_n\).</p>
+<p><strong>4. Newton comme point fixe.</strong> Posons
+\(g(x) = x - \dfrac{f(x)}{f'(x)}\). Alors</p>
+<p>\[ g'(x) = 1 - \frac{f'(x)^2 - f(x)f''(x)}{f'(x)^2}
+          = \frac{f(x)\,f''(x)}{f'(x)^2}. \]</p>
+<p>En \(\ell\), zero <strong>simple</strong> de \(f\), on a \(f(\ell) = 0\) et
+\(f'(\ell) \ne 0\), donc \(g'(\ell) = 0\).</p>
+<p>Le facteur de contraction est nul : le terme lineaire du developpement de l'erreur disparait,
+et c'est le terme d'ordre 2 qui domine. On retrouve
+\[ e_{n+1} \approx \frac{|g''(\ell)|}{2}e_n^2 = \frac{|f''(\ell)|}{2|f'(\ell)|}e_n^2, \]
+c'est-a-dire exactement la convergence quadratique demontree en cours. <strong>Newton est le
+point fixe optimal</strong> : c'est le choix de \(g\) qui annule \(g'(\ell)\).</p>
+<p>Si \(\ell\) est une racine <em>double</em>, alors \(f'(\ell) = 0\) aussi et l'on montre
+\(g'(\ell) = 1/2\) : on retombe sur une convergence lineaire de rapport \(1/2\), conformement a
+l'exercice 3.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 8</span><strong>Fractales de Newton dans le plan complexe</strong><span class="diff d4">Concours</span></div>
+<p><em>Type concours.</em> <strong>Fractales de Newton.</strong> On applique Newton a
+\(f(z) = z^3 - 1\) dans le plan complexe.</p>
+<ol>
+<li>Determiner les trois racines cubiques de l'unite.</li>
+<li>Ecrire l'iteration de Newton complexe et l'implementer.</li>
+<li>Pour chaque point d'une grille, determiner vers quelle racine l'iteration converge, et
+colorier en consequence.</li>
+<li>Decrire la structure obtenue. Quelle est la propriete remarquable des frontieres ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1.</strong> Les racines de \(z^3 = 1\) sont
+\(1,\ j = e^{2\mathrm i\pi/3} = -\frac12 + \frac{\sqrt3}{2}\mathrm i,\ \bar j\).</p>
+<p><strong>2.</strong> L'iteration de Newton s'ecrit
+\[ z_{n+1} = z_n - \frac{z_n^3 - 1}{3z_n^2} = \frac{2z_n}{3} + \frac{1}{3z_n^2}. \]
+Elle est valable telle quelle dans \(\mathbb C\), la demonstration de la convergence quadratique
+etant identique (holomorphie au lieu de derivabilite reelle).</p>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+def newton_fractale(n=600, xmin=-2, xmax=2, ymin=-2, ymax=2, nmax=40, tol=1e-8):
+    """Bassins d'attraction de Newton pour z^3 - 1. Entierement vectorise."""
+    x = np.linspace(xmin, xmax, n)
+    y = np.linspace(ymin, ymax, n)
+    Z = x[None, :] + 1j * y[:, None]
+
+    racines = np.array([1, np.exp(2j*np.pi/3), np.exp(-2j*np.pi/3)])
+    iterations = np.zeros(Z.shape, dtype=int)
+    actif = np.ones(Z.shape, dtype=bool)
+
+    for k in range(nmax):
+        Zk = Z[actif]
+        Zk = Zk - (Zk**3 - 1) / (3*Zk**2 + 1e-300)   # on evite la division par 0
+        Z[actif] = Zk
+        proche = np.min(np.abs(Z[:, :, None] - racines[None, None, :]), axis=2) &lt; tol
+        nouveaux = actif &amp; proche
+        iterations[nouveaux] = k
+        actif &amp;= ~proche
+        if not actif.any():
+            break
+
+    bassin = np.argmin(np.abs(Z[:, :, None] - racines[None, None, :]), axis=2)
+    return bassin, iterations
+
+bassin, it = newton_fractale(600)
+
+fig, ax = plt.subplots(1, 2, figsize=(13, 6))
+ax[0].imshow(bassin, extent=[-2, 2, -2, 2], cmap="Set1", origin="lower")
+ax[0].set_title("Bassins d'attraction (une couleur par racine)")
+# nuance par la vitesse de convergence
+ax[1].imshow(bassin + 0.85*np.tanh(it/12), extent=[-2, 2, -2, 2],
+             cmap="twilight", origin="lower")
+ax[1].set_title("Bassins nuances par le nombre d'iterations")
+for a in ax:
+    a.set_xlabel("Re(z)"); a.set_ylabel("Im(z)")
+fig.tight_layout(); plt.show()
+
+# verification : les racines elles-memes convergent immediatement
+for r in (1, np.exp(2j*np.pi/3), np.exp(-2j*np.pi/3)):
+    assert abs(r**3 - 1) &lt; 1e-14</code></pre>
+<p><strong>4. Structure obtenue.</strong> Le plan se partage en trois <strong>bassins
+d'attraction</strong>, un par racine. Chacun est un ouvert dense au voisinage de sa racine, mais
+la frontiere entre les bassins est une <strong>fractale</strong> : l'ensemble de Julia de
+l'application de Newton.</p>
+<p>La propriete remarquable est la suivante :</p>
+<blockquote><strong>Tout point de la frontiere est adherent aux TROIS bassins simultanement.</strong>
+Il n'existe aucun arc de courbe separant seulement deux bassins.</blockquote>
+<p>C'est un resultat profond de la theorie de Fatou et Julia : la frontiere commune de trois
+ouverts disjoints ne peut etre une courbe reguliere (analogue au « lac de Wada »). Consequence
+pratique : <strong>au voisinage de la frontiere, une perturbation arbitrairement petite du point
+de depart change la racine atteinte</strong>. Le probleme « vers quelle racine Newton
+converge-t-il ? » est donc infiniment mal conditionne sur un ensemble de mesure nulle mais
+partout dense dans la frontiere.</p>
+<div class="box tip"><span class="box-title">Portee</span>
+<p>Cet exemple, decouvert par Cayley en 1879 (qui echoua a decrire le cas cubique apres avoir
+resolu le cas quadratique), illustre que la <em>convergence locale</em> de Newton ne dit rien de
+la <em>structure globale</em> de ses bassins. C'est aussi l'un des premiers objets fractals
+identifies en mathematiques, bien avant Mandelbrot.</p>
+<p>Noter que pour \(f(z) = z^2 - 1\), les deux bassins sont simplement les deux demi-plans
+\(\operatorname{Re} z &gt; 0\) et \(\operatorname{Re} z &lt; 0\), separes par une droite : c'est
+le passage de 2 a 3 racines qui fait apparaitre la fractale.</p></div>
+</details></div>
+<div class="exo-banner"><div><strong>Retour au cours</strong><span>Chapitre 21 — Recherche de zéro d’une fonction</span></div><a href="../lecons/21-recherche-de-zero-dune-fonction.html">Relire le cours →</a></div>
+</main>
+<footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

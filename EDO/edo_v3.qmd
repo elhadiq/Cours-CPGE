@@ -1,0 +1,335 @@
+---
+title: "Méthodes numériques pour les équations différentielles"
+subtitle: "De la physique au code Python — Informatique commune, CPGE Bab Essahra Guelmim"
+author: "Zouhair"
+date: today
+lang: fr
+jupyter: python3
+format:
+  revealjs:
+    theme: moon
+    slide-number: true
+    chalkboard:
+      theme: whiteboard
+      boardmarker-width: 4
+      buttons: true
+    katex: true
+    transition: slide
+    code-line-numbers: true
+    fig-align: center
+execute:
+  echo: true
+  warning: false
+---
+
+## Le fil rouge du cours
+
+Une **méthode numérique** par **problème de concours** :
+
+| Méthode | Problème phare | Domaine |
+|---------|----------------|---------|
+| Euler explicite | Circuit RC | Électricité |
+| Point milieu (RK2) | Chute avec frottement | Mécanique |
+| Heun (RK2) | Circuit RLC série | Électricité |
+| RK4 | Pendule pesant | Mécanique |
+| `odeint` | Orbite d'un satellite | Astronomie |
+
+::: {.notes}
+On n'aborde pas l'ordre ni la convergence : objectif = établir l'équation et la coder.
+:::
+
+# La démarche : 3 étapes
+
+## Toujours les mêmes 3 étapes
+
+::: {.callout-note}
+**① Écrire la loi physique** → loi des mailles, PFD, gravitation… donne une EDO.
+:::
+
+::: {.callout-note}
+**② Mettre sous forme résolvable** : un système du **premier ordre**
+$$X'(t) = F\bigl(X(t), t\bigr), \qquad X(t_0) = X_0$$
+où $X$ empile la grandeur **et ses dérivées**.
+:::
+
+::: {.callout-note}
+**③ Coder $F$**, puis itérer (Euler, RK4…) ou appeler `odeint`.
+:::
+
+## L'astuce de l'étape ② : abaisser l'ordre
+
+Une équation d'ordre 2, $x'' = f(x, x', t)$, devient un système d'ordre 1 en posant $y = x'$ :
+
+$$X = \begin{pmatrix} x \\ y \end{pmatrix} \quad\Longrightarrow\quad X' = F(X,t) = \begin{pmatrix} y \\ f(x, y, t) \end{pmatrix}$$
+
+::: {.callout-tip}
+La fonction $F$ est le **seul** ingrédient : une fois codée, toutes les méthodes s'appliquent sans rien changer d'autre.
+:::
+
+```{python}
+#| echo: true
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import odeint
+```
+
+## Les recettes (un pas, pas $h$)
+
+$$\text{Euler} : \quad X_{k+1} = X_k + h\,F(X_k, t_k)$$
+
+$$\text{Point milieu} : \quad X_{k+1} = X_k + h\,F\!\Bigl(X_k + \tfrac{h}{2}F(X_k,t_k),\ t_k+\tfrac{h}{2}\Bigr)$$
+
+$$\text{Heun} : \quad X_{k+1} = X_k + \tfrac{h}{2}\bigl(K_1 + K_2\bigr),\quad K_2 = F(X_k+hK_1, t_k+h)$$
+
+$$\text{RK4} : \quad X_{k+1} = X_k + \tfrac{h}{6}\bigl(K_1 + 2K_2 + 2K_3 + K_4\bigr)$$
+
+# Euler explicite — Circuit RC {background-color="#2a3a5e"}
+
+## RC — ① la loi physique
+
+Loi des mailles : $e = Ri + s$, avec $i = C\dfrac{ds}{dt}$ :
+
+$$RC\,\frac{ds}{dt} + s = e(t)$$
+
+**② Forme résolvable** ($\tau = RC$, constante de temps) :
+
+$$\frac{ds}{dt} = \frac{1}{\tau}\bigl(e(t) - s\bigr),\qquad s(0)=\frac{q_0}{C}$$
+
+::: {.callout-note}
+Inconnue scalaire $s$, avec $f(s,t) = \tfrac{1}{\tau}(e(t)-s)$.
+:::
+
+## RC — ③ code Euler explicite
+
+```{python}
+#| code-fold: false
+R, C = 1e3, 1e-6; tau = R*C; E = 5.0
+e = lambda t: E
+def f(s, t):
+    return (e(t) - s) / tau
+
+def euler(f, y0, t):
+    y = np.zeros(len(t)); y[0] = y0
+    for k in range(len(t)-1):
+        h = t[k+1]-t[k]
+        y[k+1] = y[k] + h*f(y[k], t[k])
+    return y
+
+t = np.linspace(0, 5e-3, 200)
+s = euler(f, 0.0, t)
+```
+
+```{python}
+#| code-fold: true
+fig, ax = plt.subplots(figsize=(7,3))
+ax.plot(t*1e3, s, color="#34d399", lw=2.4)
+ax.axhline(E, ls="--", color="#94a3b8")
+ax.set(xlabel="t (ms)", ylabel="s (V)", title="Charge du condensateur"); ax.grid(alpha=.3)
+plt.show()
+```
+
+## RC — variante Euler implicite
+
+Rectangle droit : $s_{k+1} = s_k + h\,f(s_{k+1}, t_{k+1})$ — inconnue des deux côtés.
+
+Cas linéaire : on isole à la main
+$$s_{k+1} = \frac{s_k + \tfrac{h}{\tau}e(t_{k+1})}{1 + \tfrac{h}{\tau}}$$
+
+::: {.callout-tip}
+Reste **stable même à grand pas** $h$ : argument décisif pour les systèmes raides.
+:::
+
+# Point milieu — Chute avec frottement {background-color="#2a3a5e"}
+
+## Chute — ① et ② l'équation
+
+PFD sur une masse $m$ en chute, frottement quadratique $-kv^2$ :
+
+$$m\,\frac{dv}{dt} = mg - k\,v^2 \quad\Longrightarrow\quad \boxed{\dfrac{dv}{dt} = g - \dfrac{k}{m}\,v^2}, \quad v(0)=0$$
+
+::: {.callout-warning}
+Équation **non linéaire** (terme $v^2$) : pas de solution analytique simple.
+Vitesse limite : $v_\infty = \sqrt{mg/k}$ (en posant $dv/dt = 0$).
+:::
+
+## Chute — ③ code point milieu
+
+```{python}
+#| code-fold: false
+g, m, k = 9.81, 80.0, 0.25          # parachutiste (SI)
+def f(v, t):
+    return g - (k/m)*v**2
+
+def point_milieu(f, y0, t):
+    y = np.zeros(len(t)); y[0] = y0
+    for n in range(len(t)-1):
+        h   = t[n+1]-t[n]
+        mil = y[n] + h/2*f(y[n], t[n])          # pente au milieu
+        y[n+1] = y[n] + h*f(mil, t[n]+h/2)
+    return y
+
+t = np.linspace(0, 30, 300)
+v = point_milieu(f, 0.0, t)
+vlim = np.sqrt(m*g/k)
+```
+
+```{python}
+#| code-fold: true
+fig, ax = plt.subplots(figsize=(7,2.9))
+ax.plot(t, v, color="#34d399", lw=2.4, label="v(t)")
+ax.axhline(vlim, ls="--", color="#f87171", label=f"v∞ = {vlim:.1f} m/s")
+ax.set(xlabel="t (s)", ylabel="v (m/s)"); ax.legend(fontsize=9); ax.grid(alpha=.3)
+plt.show()
+```
+
+# Heun — Circuit RLC série {background-color="#2a3a5e"}
+
+## RLC — passage au système
+
+Loi des mailles : $e = Ri + L\dfrac{di}{dt} + s$, avec $i = C\dfrac{ds}{dt}$.
+
+État $X = (i, s)$ :
+
+$$X' = F(X,t) = \begin{pmatrix} \dfrac{1}{L}\bigl(e(t) - Ri - s\bigr) \\[6pt] \dfrac{i}{C} \end{pmatrix}$$
+
+::: {.callout-note}
+On **garde le système d'ordre 1** plutôt que de combiner en une équation d'ordre 2.
+:::
+
+## RLC — ③ code Heun
+
+```{python}
+#| code-fold: false
+R, L, C = 50.0, 0.1, 1e-4
+E = 5.0; e = lambda t: E
+def F(X, t):
+    i, s = X
+    return [(e(t) - R*i - s)/L,  i/C]
+
+def heun(F, X0, t):
+    X = np.zeros((len(t), len(X0))); X[0] = X0
+    for n in range(len(t)-1):
+        h  = t[n+1]-t[n]
+        K1 = np.array(F(X[n],        t[n]))
+        K2 = np.array(F(X[n]+h*K1,   t[n]+h))   # pente prédite à l'arrivée
+        X[n+1] = X[n] + h/2*(K1+K2)              # moyenne des deux pentes
+    return X
+
+t = np.linspace(0, 0.05, 1000)
+X = heun(F, [0.0, 0.0], t)
+```
+
+```{python}
+#| code-fold: true
+fig, ax = plt.subplots(figsize=(7,2.7))
+ax.plot(t*1e3, X[:,1], color="#34d399", lw=2.2)
+ax.axhline(E, ls="--", color="#94a3b8")
+ax.set(xlabel="t (ms)", ylabel="s (V)", title="Tension condensateur (RLC)"); ax.grid(alpha=.3)
+plt.show()
+```
+
+# RK4 — Pendule pesant {background-color="#2a3a5e"}
+
+## Pendule — ① et ② l'équation
+
+Théorème du moment cinétique :
+$$\frac{d^2\theta}{dt^2} + \omega^2 \sin\theta = 0, \qquad \omega^2 = \frac{g}{\ell}$$
+
+Ordre 2 → état $X = (\theta, \dot\theta)$ :
+
+$$X' = F(X,t) = \begin{pmatrix} \dot\theta \\ -\omega^2 \sin\theta \end{pmatrix}$$
+
+::: {.callout-warning}
+Terme $\sin\theta$ (et non $\theta$) ⟹ non linéaire : pas de solution exacte hors petites oscillations.
+:::
+
+## Pendule — ③ code RK4
+
+```{python}
+#| code-fold: false
+g, L = 9.81, 1.0; omega2 = g/L
+def F(X, t):
+    theta, dtheta = X
+    return [dtheta, -omega2*np.sin(theta)]
+
+def rk4(F, X0, t):
+    X = np.zeros((len(t), len(X0))); X[0] = X0
+    for n in range(len(t)-1):
+        h, tn, Xn = t[n+1]-t[n], t[n], X[n]
+        K1 = np.array(F(Xn,          tn))
+        K2 = np.array(F(Xn+h/2*K1,   tn+h/2))
+        K3 = np.array(F(Xn+h/2*K2,   tn+h/2))
+        K4 = np.array(F(Xn+h*K3,     tn+h))
+        X[n+1] = Xn + h/6*(K1 + 2*K2 + 2*K3 + K4)
+    return X
+
+t = np.linspace(0, 10, 500)
+X = rk4(F, [np.pi/3, 0.0], t)        # lâché à 60°
+```
+
+```{python}
+#| code-fold: true
+fig,(a1,a2)=plt.subplots(1,2,figsize=(8.5,3));
+a1.plot(t, X[:,0], color="#34d399", lw=2); a1.set(xlabel="t (s)", ylabel="θ (rad)", title="θ(t)"); a1.grid(alpha=.3)
+a2.plot(X[:,0], X[:,1], color="#3aa0ff", lw=1.6); a2.set(xlabel="θ", ylabel="θ'", title="Portrait de phase"); a2.grid(alpha=.3)
+plt.show()
+```
+
+# odeint — Orbite d'un satellite {background-color="#2a3a5e"}
+
+## Orbite — ① et ② l'équation
+
+Gravitation universelle, astre fixe à l'origine, $\vec r = (x,y)$ :
+$$\frac{d^2\vec r}{dt^2} = -\frac{GM}{\|\vec r\|^3}\,\vec r$$
+
+Ordre 2 en dim. 2 → état à 4 composantes $X = (x, y, v_x, v_y)$ :
+
+$$X' = F(X,t) = \bigl(v_x,\ v_y,\ -GM\,x/r^3,\ -GM\,y/r^3\bigr),\quad r=\sqrt{x^2+y^2}$$
+
+## Orbite — ③ code odeint
+
+```{python}
+#| code-fold: false
+GM = 1.0                              # unités réduites
+def F(X, t):
+    x, y, vx, vy = X
+    r3 = (x*x + y*y)**1.5
+    return [vx, vy, -GM*x/r3, -GM*y/r3]
+
+X0 = [1.0, 0.0, 0.0, 0.9]            # position (1,0), vitesse (0, 0.9)
+t  = np.linspace(0, 20, 2000)
+sol = odeint(F, X0, t)              # tableau (2000, 4)
+```
+
+```{python}
+#| code-fold: true
+fig, ax = plt.subplots(figsize=(5.2,4))
+ax.plot(sol[:,0], sol[:,1], color="#34d399", lw=1.8)
+ax.plot(0, 0, "o", color="#fbbf24", ms=12)
+ax.set(title="Orbite elliptique (1ère loi de Kepler)"); ax.axis("equal"); ax.grid(alpha=.3)
+plt.show()
+```
+
+::: {.callout-tip}
+Vitesse plus faible que la libération ⟹ **ellipse fermée**. `odeint` reste précis sur des milliers de pas.
+:::
+
+## Synthèse {.scrollable}
+
+| Méthode | Problème | Domaine | Type d'équation | État $X$ |
+|---------|----------|---------|-----------------|----------|
+| Euler explicite | RC | Électricité | scalaire, ordre 1 | $s$ |
+| Point milieu | Chute frottement | Mécanique | scalaire non linéaire | $v$ |
+| Heun | RLC série | Électricité | système (×2) | $(i,s)$ |
+| RK4 | Pendule pesant | Mécanique | ordre 2 non linéaire | $(\theta,\dot\theta)$ |
+| `odeint` | Orbite | Astronomie | ordre 2, 4 comp. | $(x,y,v_x,v_y)$ |
+
+::: {.callout-note}
+**Réflexe :** ① physique → équation, ② se ramener à $X'=F(X,t)$, ③ coder $F$ une fois pour toutes.
+:::
+
+# Questions ?
+
+::: {.notes}
+Touche B : tableau noir. Touche C : annoter la slide.
+:::

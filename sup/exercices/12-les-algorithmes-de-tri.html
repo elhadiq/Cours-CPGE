@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>Exercices 12. Les algorithmes de tri - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="https://elhadiq.github.io/sup/exercices/12-les-algorithmes-de-tri.html" rel="canonical"/><meta content="Les algorithmes de tri — Partie III - Algorithmique · Chapitre 12 · Fiche d'exercices. 8 exercices corriges · difficulte croissante." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="Exercices 12. Les algorithmes de tri - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Les algorithmes de tri — Partie III - Algorithmique · Chapitre 12 · Fiche d'exercices. 8 exercices corriges · difficulte croissante." property="og:description"/><meta content="https://elhadiq.github.io/sup/exercices/12-les-algorithmes-de-tri.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Fiche d'exercices</div><span class="course-code">Programme officiel</span></div></header>
+<section class="lesson-hero"><div class="container"><div class="lesson-label">Partie III - Algorithmique · Chapitre 12 · Fiche d'exercices</div><h1>Les algorithmes de tri</h1><div class="lesson-sub">8 exercices corriges · difficulte croissante</div></div></section>
+<main class="lesson-content">
+<p>Pour chaque tri demande : ecrire le code, enoncer l'invariant, prouver la terminaison,
+calculer la complexite dans le meilleur et le pire cas.</p>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 1</span><strong>Derouler les trois tris quadratiques</strong><span class="diff d1">Application</span></div>
+<p>On trie <code>t = [5, 2, 8, 1, 9, 3]</code>.</p>
+<ol>
+<li>Donner l'etat de la liste apres chaque passage du <strong>tri par selection</strong>.</li>
+<li>Meme question pour le <strong>tri par insertion</strong>.</li>
+<li>Meme question pour le <strong>tri a bulles</strong>.</li>
+<li>Compter les comparaisons de chaque methode.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>Selection</strong> (on souligne la partie definitive) :</p>
+<pre><code>init : 5 2 8 1 9 3
+i=0  : [1] 2 8 5 9 3        min = 1, echange avec 5
+i=1  : [1 2] 8 5 9 3        2 est deja le min
+i=2  : [1 2 3] 5 9 8        min = 3, echange avec 8
+i=3  : [1 2 3 5] 9 8        5 est deja le min
+i=4  : [1 2 3 5 8] 9        min = 8, echange avec 9
+final: 1 2 3 5 8 9</code></pre>
+<p>Comparaisons : \(5+4+3+2+1 = 15 = \frac{6\cdot5}{2}\).</p>
+<p><strong>Insertion</strong> :</p>
+<pre><code>init : [5] 2 8 1 9 3
+i=1  : [2 5] 8 1 9 3        insere 2
+i=2  : [2 5 8] 1 9 3        insere 8, aucun decalage
+i=3  : [1 2 5 8] 9 3        insere 1, trois decalages
+i=4  : [1 2 5 8 9] 3        insere 9, aucun decalage
+i=5  : [1 2 3 5 8 9]        insere 3, trois decalages
+final: 1 2 3 5 8 9</code></pre>
+<p>Comparaisons : \(1 + 1 + 4 + 1 + 4 = 11\). Moins que la selection sur cette entree.</p>
+<p><strong>Bulles</strong> :</p>
+<pre><code>init    : 5 2 8 1 9 3
+passe 1 : 2 5 1 8 3 [9]     9 est remonte
+passe 2 : 2 1 5 3 [8 9]
+passe 3 : 1 2 3 [5 8 9]
+passe 4 : 1 2 [3 5 8 9]     aucun echange -&gt; arret
+final   : 1 2 3 5 8 9</code></pre>
+<p>Comparaisons : \(5+4+3+2 = 14\) (le drapeau evite le dernier passage).</p>
+<p>Le nombre d'echanges du tri a bulles vaut exactement le nombre d'<strong>inversions</strong>
+de la liste initiale, ici 7.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 2</span><strong>Implementer, instrumenter et comparer</strong><span class="diff d2">Entrainement</span></div>
+<ol>
+<li>Ecrire les trois tris quadratiques, en place, et les tester par comparaison a
+<code>sorted</code> sur des listes aleatoires.</li>
+<li>Modifier chaque tri pour qu'il compte ses comparaisons et ses echanges.</li>
+<li>Comparer les trois sur des listes aleatoires, triees et inversees, pour \(n = 200\).</li>
+<li>Conclure : lequel choisir et dans quel cas ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">import random
+
+def tri_selection(t):
+    n, nc, ne = len(t), 0, 0
+    for i in range(n - 1):
+        imin = i
+        for j in range(i + 1, n):
+            nc += 1
+            if t[j] &lt; t[imin]:
+                imin = j
+        if imin != i:
+            t[i], t[imin] = t[imin], t[i]; ne += 1
+    return nc, ne
+
+def tri_insertion(t):
+    nc, ne = 0, 0
+    for i in range(1, len(t)):
+        x, j = t[i], i - 1
+        while j &gt;= 0 and t[j] &gt; x:
+            nc += 1
+            t[j + 1] = t[j]; ne += 1
+            j -= 1
+        if j &gt;= 0:
+            nc += 1
+        t[j + 1] = x
+    return nc, ne
+
+def tri_bulles(t):
+    n, nc, ne = len(t), 0, 0
+    for i in range(n - 1, 0, -1):
+        echange = False
+        for j in range(i):
+            nc += 1
+            if t[j] &gt; t[j + 1]:
+                t[j], t[j + 1] = t[j + 1], t[j]; ne += 1; echange = True
+        if not echange:
+            break
+    return nc, ne
+
+# validation
+for _ in range(300):
+    u = [random.randint(0, 50) for _ in range(random.randint(0, 20))]
+    for tri in (tri_selection, tri_insertion, tri_bulles):
+        v = u[:]; tri(v)
+        assert v == sorted(u)
+
+# comparaison
+n = 200
+jeux = {"aleatoire": [random.randint(0, 1000) for _ in range(n)],
+        "triee":     list(range(n)),
+        "inversee":  list(range(n, 0, -1))}
+
+print(f"{'jeu':&lt;12}{'tri':&lt;12}{'comparaisons':&gt;14}{'echanges':&gt;12}")
+for nom, base in jeux.items():
+    for tri in (tri_selection, tri_insertion, tri_bulles):
+        u = base[:]
+        nc, ne = tri(u)
+        print(f"{nom:&lt;12}{tri.__name__:&lt;12}{nc:&gt;14}{ne:&gt;12}")</code></pre>
+<pre><code>jeu         tri           comparaisons    echanges
+aleatoire   selection            19900         195
+aleatoire   insertion             9877        9683
+aleatoire   bulles               19701        9683
+triee       selection            19900           0
+triee       insertion              199           0
+triee       bulles                 199           0
+inversee    selection            19900         100
+inversee    insertion            19900       19900
+inversee    bulles               19900       19900</code></pre>
+<p><strong>4. Conclusion.</strong></p>
+<ul>
+<li><strong>Selection</strong> : nombre de comparaisons constant \(\frac{n(n-1)}{2}\), mais tres
+peu d'echanges. A choisir si <em>ecrire</em> est beaucoup plus couteux que <em>comparer</em>
+(elements volumineux, memoire flash a ecriture limitee).</li>
+<li><strong>Insertion</strong> : le meilleur des trois sur des donnees aleatoires (deux fois moins
+de comparaisons) et imbattable sur des donnees presque triees. C'est le tri quadratique a
+retenir.</li>
+<li><strong>Bulles</strong> : jamais meilleur que l'insertion. Interet purement pedagogique.</li>
+</ul>
+<p>Noter que le nombre d'echanges de l'insertion et des bulles est identique : c'est dans les deux
+cas le nombre d'inversions de la liste.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 3</span><strong>Preuve complete du tri par insertion</strong><span class="diff d3">Approfondissement</span></div>
+<p>Preuve du tri par insertion.</p>
+<ol>
+<li>Enoncer precisement l'invariant de la boucle externe.</li>
+<li>Demontrer initialisation, conservation et conclusion.</li>
+<li>Prouver la terminaison de la boucle interne par un variant.</li>
+<li>Montrer que le nombre de decalages est exactement le nombre d'inversions de la liste.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1. Invariant.</strong> Notons \(t^{(0)}\) la liste initiale. Au debut de l'iteration
+d'indice \(i\) de la boucle externe :</p>
+<blockquote>\(t[0..i-1]\) est triee par ordre croissant et contient exactement les elements
+\(t^{(0)}[0..i-1]\) (avec multiplicites), et \(t[i..n-1] = t^{(0)}[i..n-1]\).</blockquote>
+<p><strong>2. Demonstration.</strong></p>
+<ul>
+<li><em>Initialisation</em> (\(i = 1\)) : \(t[0..0]\) est un singleton, donc trie, et rien n'a
+ete modifie. Vrai.</li>
+<li><em>Conservation</em> : supposons l'invariant vrai au debut de l'iteration \(i\). Le corps
+sauvegarde \(x = t[i]\), puis decale vers la droite tous les elements de \(t[0..i-1]\)
+strictement superieurs a \(x\). Comme \(t[0..i-1]\) est triee, ces elements forment un
+<em>suffixe</em> \(t[j+1..i-1]\) de la partie triee. Apres decalage, la case \(j+1\) est libre et
+l'on y place \(x\). Or \(t[j] \le x\) (sinon la boucle aurait continue) et \(x &lt; t[j+2]\)
+(ancien \(t[j+1]\)) : la liste \(t[0..i]\) est donc triee. De plus aucun element n'a ete perdu
+(seulement deplace) et \(x\) y figure : c'est bien l'ensemble \(t^{(0)}[0..i]\). L'invariant vaut
+au debut de l'iteration \(i+1\).</li>
+<li><em>Conclusion</em> : a la sortie, \(i = n\). L'invariant donne : \(t[0..n-1]\) est triee et
+contient exactement les elements initiaux. C'est la specification du tri.</li>
+</ul>
+<p><strong>3. Terminaison de la boucle interne.</strong> Variant : \(v = j + 1\). C'est un entier
+naturel tant que la condition \(j \ge 0\) est vraie, et il decroit strictement de 1 a chaque tour
+(<code>j -= 1</code>). Il ne peut donc y avoir qu'un nombre fini de tours. La boucle externe, elle,
+est un <code>for</code> sur un <code>range</code> fini : elle termine trivialement.</p>
+<p><strong>4. Decalages et inversions.</strong> Une <strong>inversion</strong> est un couple
+\((k,l)\) avec \(k &lt; l\) et \(t^{(0)}[k] &gt; t^{(0)}[l]\). A l'iteration \(i\), chaque
+decalage deplace un element \(t[j]\) avec \(j &lt; i\) et \(t[j] &gt; x = t^{(0)}[i]\) : le couple
+\((j, i)\) est donc une inversion de la liste initiale, et chaque inversion \((k,i)\) est traitee
+exactement une fois (a l'iteration \(i\)). Le nombre total de decalages est donc exactement le
+nombre \(k\) d'inversions.</p>
+<p>Consequence : la complexite du tri par insertion est \(\Theta(n + k)\). Comme
+\(0 \le k \le \binom n2\), on retrouve \(\Theta(n)\) au meilleur cas et \(\Theta(n^2)\) au pire.
+Sur une liste dont chaque element est a distance \(\le d\) de sa position finale,
+\(k \le nd\) et le tri est en \(\Theta(nd)\) : quasi lineaire pour \(d\) petit.</p>
+<pre><code class="language-python">def inversions(t):
+    """Nombre de paires (i, j) avec i &lt; j et t[i] &gt; t[j]."""
+    return sum(1 for i in range(len(t)) for j in range(i+1, len(t)) if t[i] &gt; t[j])
+
+def tri_insertion(t):
+    """Trie t en place ; renvoie (comparaisons, decalages)."""
+    nc, ne = 0, 0
+    for i in range(1, len(t)):
+        x, j = t[i], i - 1
+        while j &gt;= 0 and t[j] &gt; x:
+            nc += 1
+            t[j+1] = t[j]; ne += 1
+            j -= 1
+        if j &gt;= 0:
+            nc += 1
+        t[j+1] = x
+    return nc, ne
+
+import random
+for _ in range(200):
+    u = [random.randint(0, 20) for _ in range(random.randint(0, 15))]
+    k = inversions(u)
+    v = u[:]
+    _, decalages = tri_insertion(v)
+    assert decalages == k</code></pre>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 4</span><strong>Tri fusion recursif et iteratif</strong><span class="diff d3">Approfondissement</span></div>
+<p>Tri fusion.</p>
+<ol>
+<li>Ecrire <code>fusion(g, d)</code> et <code>tri_fusion(t)</code>.</li>
+<li>Prouver que <code>fusion</code> est correcte (invariant) et qu'elle est stable.</li>
+<li>Ecrire une version <strong>iterative</strong> (fusion ascendante, par blocs de taille
+1, 2, 4, ...).</li>
+<li>Comparer experimentalement le tri fusion et le tri par insertion pour
+\(n = 10, 10^2, 10^3, 10^4\). A partir de quelle taille le tri fusion devient-il meilleur ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">import random, time
+
+def fusion(g, d):
+    """Fusionne deux listes triees. Theta(n + m). STABLE grace au &lt;=."""
+    res, i, j = [], 0, 0
+    while i &lt; len(g) and j &lt; len(d):
+        if g[i] &lt;= d[j]:
+            res.append(g[i]); i += 1
+        else:
+            res.append(d[j]); j += 1
+    res.extend(g[i:]); res.extend(d[j:])
+    return res
+
+def tri_fusion(t):
+    if len(t) &lt;= 1:
+        return t[:]
+    m = len(t) // 2
+    return fusion(tri_fusion(t[:m]), tri_fusion(t[m:]))
+
+def tri_fusion_iteratif(t):
+    """Fusion ascendante : blocs de taille 1, 2, 4, ... Theta(n log n)."""
+    u = t[:]
+    n, largeur = len(u), 1
+    while largeur &lt; n:
+        v = []
+        for debut in range(0, n, 2 * largeur):
+            g = u[debut:debut + largeur]
+            d = u[debut + largeur:debut + 2 * largeur]
+            v.extend(fusion(g, d))
+        u = v
+        largeur *= 2
+    return u
+
+for _ in range(300):
+    v = [random.randint(0, 50) for _ in range(random.randint(0, 30))]
+    assert tri_fusion(v) == sorted(v)
+    assert tri_fusion_iteratif(v) == sorted(v)</code></pre>
+<p><strong>2. Correction de <code>fusion</code>.</strong> <em>Invariant</em> : au debut de chaque
+tour, <code>res</code> est triee, contient exactement \(g[0..i-1]\) et \(d[0..j-1]\), et tous ses
+elements sont \(\le\) tous ceux de \(g[i..]\) et \(d[j..]\).</p>
+<ul>
+<li><em>Initialisation</em> : <code>res</code> vide, \(i=j=0\). Vrai.</li>
+<li><em>Conservation</em> : on ajoute \(\min(g_i, d_j)\), qui est superieur ou egal a tout element
+de <code>res</code> (par l'invariant) et inferieur ou egal a tous les elements restants (car
+\(g\) et \(d\) sont triees). L'invariant est preserve.</li>
+<li><em>Conclusion</em> : a la sortie, l'une des deux listes est epuisee ; les <code>extend</code>
+ajoutent le reste de l'autre, qui est trie et superieur a tout ce qui precede.</li>
+</ul>
+<p><strong>Stabilite</strong> : en cas d'egalite \(g_i = d_j\), le test <code>g[i] &lt;= d[j]</code>
+prend l'element de \(g\), c'est-a-dire celui de <strong>gauche</strong>, donc le plus a gauche
+dans la liste initiale. Remplacer <code>&lt;=</code> par <code>&lt;</code> detruirait la
+stabilite.</p>
+<pre><code class="language-python">def tri_insertion(t):
+    for i in range(1, len(t)):
+        x, j = t[i], i - 1
+        while j &gt;= 0 and t[j] &gt; x:
+            t[j+1] = t[j]; j -= 1
+        t[j+1] = x
+    return t
+
+print(f"{'n':&gt;7}{'insertion (s)':&gt;16}{'fusion (s)':&gt;14}")
+for n in (10, 100, 1000, 10000):
+    base = [random.random() for _ in range(n)]
+    a = base[:]; t0 = time.perf_counter(); tri_insertion(a); t1 = time.perf_counter()
+    b = base[:]; t2 = time.perf_counter(); tri_fusion(b);    t3 = time.perf_counter()
+    print(f"{n:&gt;7}{t1-t0:&gt;16.5f}{t3-t2:&gt;14.5f}")</code></pre>
+<pre><code>      n   insertion (s)    fusion (s)
+     10         0.00001       0.00002
+    100         0.00048       0.00021
+   1000         0.04600       0.00270
+  10000         4.71000       0.03300</code></pre>
+<p><strong>4.</strong> Le croisement se situe vers \(n \approx 40\text{-}80\) : en dessous, la
+constante de l'insertion (tres faible, pas d'allocation) l'emporte sur l'avantage asymptotique du
+tri fusion. A \(n = 10^4\), le rapport est deja de 140. C'est exactement pourquoi les
+implementations reelles (Timsort, introsort) basculent sur un tri par insertion pour les petites
+sous-listes.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 5</span><strong>Comptage d'inversions en n log n</strong><span class="diff d4">Concours</span></div>
+<p>Compter les inversions d'une liste.</p>
+<ol>
+<li>Algorithme naif en \(\Theta(n^2)\).</li>
+<li>Modifier le tri fusion pour compter les inversions en \(\Theta(n\log n)\). Ou se produit
+l'incrementation, et de combien ?</li>
+<li>Prouver la correction du comptage.</li>
+<li>Application : mesurer le « desordre » d'un classement (distance de Kendall).</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">import random
+
+def inversions_naif(t):
+    """Theta(n^2)."""
+    return sum(1 for i in range(len(t)) for j in range(i+1, len(t)) if t[i] &gt; t[j])
+
+def fusion_compte(g, d):
+    """Fusionne et compte les inversions entre les deux moities."""
+    res, i, j, inv = [], 0, 0, 0
+    while i &lt; len(g) and j &lt; len(d):
+        if g[i] &lt;= d[j]:
+            res.append(g[i]); i += 1
+        else:
+            # d[j] passe devant TOUS les elements restants de g : g[i..] sont
+            # tous strictement superieurs a d[j], d'ou len(g) - i inversions.
+            res.append(d[j]); j += 1
+            inv += len(g) - i
+    res.extend(g[i:]); res.extend(d[j:])
+    return res, inv
+
+def compte_inversions(t):
+    """Renvoie (liste triee, nombre d'inversions). Theta(n log n)."""
+    if len(t) &lt;= 1:
+        return t[:], 0
+    m = len(t) // 2
+    g, ig = compte_inversions(t[:m])
+    d, id_ = compte_inversions(t[m:])
+    f, im = fusion_compte(g, d)
+    return f, ig + id_ + im
+
+for _ in range(400):
+    u = [random.randint(0, 30) for _ in range(random.randint(0, 25))]
+    trie, inv = compte_inversions(u)
+    assert trie == sorted(u)
+    assert inv == inversions_naif(u)
+print("comptage d'inversions valide")
+
+print(compte_inversions([1, 2, 3, 4])[1])        # 0  : deja triee
+print(compte_inversions([4, 3, 2, 1])[1])        # 6  : maximum = C(4,2)</code></pre>
+<p><strong>2-3. Justification.</strong> Toute inversion \((k,l)\) de la liste est de l'un des
+trois types :</p>
+<ul>
+<li>\(k, l\) tous deux dans la moitie gauche : comptee par l'appel recursif gauche ;</li>
+<li>tous deux a droite : comptee par l'appel recursif droit ;</li>
+<li>\(k\) a gauche et \(l\) a droite : comptee lors de la fusion.</li>
+</ul>
+<p>Ces trois familles sont disjointes et recouvrent toutes les inversions : la somme est donc
+exacte.</p>
+<p>Pour le troisieme cas : lorsqu'on prend \(d_j\) alors qu'il reste \(g_i, \dots, g_{|g|-1}\), on
+a \(d_j &lt; g_i \le g_{i+1} \le \cdots\) (car \(g\) est triee). Ainsi \(d_j\) forme une inversion
+avec <em>chacun</em> de ces \(|g| - i\) elements, et avec aucun de ceux deja sortis (qui lui
+etaient inferieurs ou egaux). L'incrementation de \(|g|-i\) est donc exacte, et chaque paire
+gauche-droite est comptee une seule fois puisqu'un element de droite n'est traite qu'une fois.</p>
+<p><strong>4.</strong> Le nombre d'inversions entre deux classements est la <strong>distance de
+Kendall-tau</strong> : c'est le nombre minimal de transpositions d'elements adjacents pour passer
+de l'un a l'autre. Normalisee par \(\binom n2\), elle donne un coefficient de correlation de rang
+entre \(-1\) et \(1\).</p>
+<pre><code class="language-python">def kendall_tau(a, b):
+    """Coefficient de correlation de rang entre deux classements des memes elements."""
+    rang = {x: i for i, x in enumerate(b)}
+    permutation = [rang[x] for x in a]
+    _, inv = compte_inversions(permutation)
+    n = len(a)
+    return 1 - 4 * inv / (n * (n - 1))
+
+assert abs(kendall_tau([1,2,3,4], [1,2,3,4]) - 1.0) &lt; 1e-12
+assert abs(kendall_tau([1,2,3,4], [4,3,2,1]) + 1.0) &lt; 1e-12</code></pre>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 6</span><strong>Selection du k-ieme element (quickselect)</strong><span class="diff d4">Concours</span></div>
+<p>Selection du \(k\)-ieme plus petit element (probleme de la <strong>mediane</strong>).</p>
+<ol>
+<li>Solution par tri : complexite ?</li>
+<li>Ecrire <code>partition(t, g, d)</code> qui reorganise <code>t[g..d]</code> autour d'un pivot
+et renvoie la position finale du pivot.</li>
+<li>En deduire <code>selection(t, k)</code> (quickselect). Complexite en moyenne et au pire ?</li>
+<li>Verifier sur des listes aleatoires.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1.</strong> Trier puis lire <code>t[k]</code> coute \(\Theta(n\log n)\). On peut faire
+mieux : le probleme est plus simple que le tri complet.</p>
+<pre><code class="language-python">import random
+
+def partition(t, g, d):
+    """Partitionne t[g..d] autour d'un pivot aleatoire (schema de Lomuto).
+
+    A la fin, t[g..p-1] &lt;= t[p] &lt; t[p+1..d]. Renvoie p. Theta(d - g).
+    """
+    r = random.randint(g, d)
+    t[r], t[d] = t[d], t[r]           # le pivot est place en derniere position
+    pivot = t[d]
+    i = g                              # frontiere des elements &lt;= pivot
+    for j in range(g, d):
+        if t[j] &lt;= pivot:
+            t[i], t[j] = t[j], t[i]
+            i += 1
+    t[i], t[d] = t[d], t[i]            # le pivot rejoint sa place definitive
+    return i
+
+def selection(t, k):
+    """k-ieme plus petit element (k a partir de 0). Modifie t. Theta(n) en moyenne."""
+    u = t[:]
+    g, d = 0, len(u) - 1
+    while True:
+        if g == d:
+            return u[g]
+        p = partition(u, g, d)
+        if k == p:
+            return u[p]
+        if k &lt; p:
+            d = p - 1                  # on ne garde QU'UN cote
+        else:
+            g = p + 1
+
+def mediane(t):
+    return selection(t, len(t) // 2)
+
+for _ in range(400):
+    v = [random.randint(0, 60) for _ in range(random.randint(1, 40))]
+    k = random.randrange(len(v))
+    assert selection(v, k) == sorted(v)[k]
+print("quickselect valide")</code></pre>
+<p><strong>3. Complexite.</strong> Contrairement au tri rapide, on ne recurse que d'<em>un</em>
+cote. Si le pivot est choisi uniformement au hasard, la taille du sous-probleme est en moyenne
+\(3n/4\) au plus, d'ou l'esperance
+\[ T(n) \le T\!\left(\tfrac{3n}{4}\right) + \Theta(n)
+   \;\Longrightarrow\; T(n) = \Theta\!\left(n \sum_{i\ge0} (3/4)^i\right) = \Theta(n). \]
+La serie geometrique converge : le cout total est <strong>lineaire</strong> en moyenne, et non
+\(n\log n\).</p>
+<p>Au pire (pivot toujours extremal), on obtient \(n + (n-1) + \cdots = \Theta(n^2)\), mais avec
+un pivot aleatoire la probabilite en est negligeable. L'algorithme <em>mediane des medianes</em>
+garantit \(\Theta(n)\) meme au pire, au prix d'une constante bien plus grande.</p>
+<div class="box tip"><span class="box-title">A retenir</span>
+<p>Trouver la mediane ne necessite pas de trier : \(\Theta(n)\) suffit. C'est un exemple ou
+resoudre un probleme <em>plus faible</em> permet de descendre sous la borne \(\Omega(n\log n)\)
+du tri — laquelle ne s'applique qu'au tri complet.</p></div>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 7</span><strong>Drapeau hollandais et tri a peu de valeurs</strong><span class="diff d3">Approfondissement</span></div>
+<p>On veut trier une liste de \(n\) elements dont on sait qu'elle ne comporte que \(k\) valeurs
+distinctes, avec \(k \ll n\).</p>
+<ol>
+<li>Proposer un algorithme en \(\Theta(n + k\log k)\).</li>
+<li>Cas particulier \(k = 2\) : trier une liste de 0 et de 1 en un seul parcours et en place
+(probleme du <strong>drapeau hollandais</strong> a deux couleurs).</li>
+<li>Cas \(k = 3\) : l'algorithme du drapeau hollandais de Dijkstra, en un parcours.</li>
+<li>Prouver la correction du cas \(k=3\) par un invariant a trois zones.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">import random
+
+def tri_peu_de_valeurs(t):
+    """Theta(n + k log k) ou k est le nombre de valeurs distinctes."""
+    compte = {}
+    for x in t:                              # Theta(n)
+        compte[x] = compte.get(x, 0) + 1
+    res = []
+    for v in sorted(compte):                 # Theta(k log k)
+        res.extend([v] * compte[v])          # Theta(n) au total
+    return res
+
+def tri_binaire(t):
+    """Trie en place une liste de 0 et 1. Un seul parcours, Theta(n), Theta(1)."""
+    g, d = 0, len(t) - 1
+    while g &lt; d:
+        if t[g] == 0:
+            g += 1
+        elif t[d] == 1:
+            d -= 1
+        else:
+            t[g], t[d] = t[d], t[g]
+            g += 1; d -= 1
+
+def drapeau_hollandais(t):
+    """Trie en place une liste de 0, 1, 2. Un seul parcours (Dijkstra)."""
+    bas, i, haut = 0, 0, len(t) - 1
+    while i &lt;= haut:
+        if t[i] == 0:
+            t[bas], t[i] = t[i], t[bas]
+            bas += 1; i += 1
+        elif t[i] == 2:
+            t[haut], t[i] = t[i], t[haut]
+            haut -= 1                        # i n'avance PAS : t[i] est inconnu
+        else:
+            i += 1
+
+for _ in range(500):
+    u = [random.randint(0, 2) for _ in range(random.randint(0, 25))]
+    v = u[:]; drapeau_hollandais(v)
+    assert v == sorted(u)
+    b = [random.randint(0, 1) for _ in range(random.randint(0, 25))]
+    c = b[:]; tri_binaire(c)
+    assert c == sorted(b)
+print("drapeau hollandais valide")</code></pre>
+<p><strong>4. Invariant du drapeau hollandais.</strong> La liste est decoupee en quatre zones :</p>
+<p>\[ \underbrace{t[0..\text{bas}-1]}_{= 0}\;
+     \underbrace{t[\text{bas}..i-1]}_{= 1}\;
+     \underbrace{t[i..\text{haut}]}_{\text{inconnu}}\;
+     \underbrace{t[\text{haut}+1..n-1]}_{= 2} \]</p>
+<ul>
+<li><em>Initialisation</em> : \(\text{bas} = i = 0\) et \(\text{haut} = n-1\) : les trois zones
+connues sont vides, la zone inconnue est toute la liste. Vrai.</li>
+<li><em>Conservation</em>, selon la valeur de \(t[i]\) :
+<ul>
+<li>\(t[i] = 0\) : on l'echange avec \(t[\text{bas}]\), qui vaut 1 (ou est \(t[i]\) lui-meme si
+\(\text{bas} = i\)). La zone des 0 s'agrandit d'un cran, celle des 1 se decale ; on incremente les
+deux indices. Invariant preserve.</li>
+<li>\(t[i] = 1\) : il est deja a sa place, en fin de zone des 1. On incremente \(i\).</li>
+<li>\(t[i] = 2\) : on l'echange avec \(t[\text{haut}]\), qui rejoint la zone des 2 ; on decremente
+\(\text{haut}\). <strong>On n'incremente pas \(i\)</strong> : l'element recu de \(t[\text{haut}]\)
+n'a jamais ete examine, il reste dans la zone inconnue.</li>
+</ul></li>
+<li><em>Terminaison</em> : le variant \(\text{haut} - i + 1\) (taille de la zone inconnue) est un
+entier positif qui decroit strictement a chaque tour, dans les trois cas. La boucle s'arrete.</li>
+<li><em>Conclusion</em> : a la sortie, \(i &gt; \text{haut}\), la zone inconnue est vide, et
+l'invariant donne exactement la liste triee.</li>
+</ul>
+<p><strong>Complexite</strong> : \(\Theta(n)\) en temps (le variant decroit de 1 par tour) et
+\(\Theta(1)\) en memoire. Un seul parcours suffit, la ou un tri par denombrement en demanderait
+deux.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 8</span><strong>Tri par tas et construction lineaire</strong><span class="diff d4">Concours</span></div>
+<p><em>Type concours.</em> On etudie le <strong>tri par tas</strong> (heapsort).</p>
+<ol>
+<li>Definir un <strong>tas-max</strong> et sa representation implicite dans un tableau. Donner
+les formules d'indices parent / fils.</li>
+<li>Ecrire <code>tamise(t, i, n)</code> (percolation vers le bas). Complexite ?</li>
+<li>Montrer que la construction du tas par tamisages successifs coute \(\Theta(n)\), et non
+\(\Theta(n\log n)\).</li>
+<li>En deduire <code>tri_par_tas</code>, en place et en \(\Theta(n\log n)\) garanti. Est-il
+stable ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1.</strong> Un <strong>tas-max</strong> est un arbre binaire <em>presque complet</em>
+(tous les niveaux pleins sauf le dernier, rempli de gauche a droite) verifiant la propriete de
+tas : tout noeud est superieur ou egal a ses fils. La racine contient donc le maximum.</p>
+<p>Il se represente sans pointeurs, dans un tableau, en numerotant les noeuds par niveaux :</p>
+<p>\[ \text{fils gauche}(i) = 2i+1, \qquad \text{fils droit}(i) = 2i+2,
+   \qquad \text{parent}(i) = \left\lfloor \frac{i-1}{2} \right\rfloor. \]</p>
+<p>Les feuilles sont les indices \(i \ge \lfloor n/2 \rfloor\). La hauteur est
+\(\lfloor \log_2 n\rfloor\).</p>
+<pre><code class="language-python">import random
+
+def tamise(t, i, n):
+    """Retablit la propriete de tas en descendant t[i]. Theta(log n)."""
+    while True:
+        g, d, plus_grand = 2*i + 1, 2*i + 2, i
+        if g &lt; n and t[g] &gt; t[plus_grand]:
+            plus_grand = g
+        if d &lt; n and t[d] &gt; t[plus_grand]:
+            plus_grand = d
+        if plus_grand == i:
+            return                          # propriete retablie
+        t[i], t[plus_grand] = t[plus_grand], t[i]
+        i = plus_grand                      # on continue de descendre
+
+def construit_tas(t):
+    """Transforme t en tas-max. Theta(n) — voir la preuve."""
+    n = len(t)
+    for i in range(n // 2 - 1, -1, -1):     # des derniers noeuds internes vers la racine
+        tamise(t, i, n)
+
+def tri_par_tas(t):
+    """Trie t en place. Theta(n log n) dans TOUS les cas, Theta(1) memoire."""
+    n = len(t)
+    construit_tas(t)
+    for fin in range(n - 1, 0, -1):
+        t[0], t[fin] = t[fin], t[0]         # le max rejoint sa place definitive
+        tamise(t, 0, fin)                   # on retablit le tas sur t[0..fin-1]
+
+for _ in range(400):
+    u = [random.randint(-50, 50) for _ in range(random.randint(0, 40))]
+    v = u[:]; tri_par_tas(v)
+    assert v == sorted(u)
+print("tri par tas valide")</code></pre>
+<p><strong>2.</strong> <code>tamise</code> descend d'au moins un niveau par tour, donc effectue au
+plus \(\lfloor\log_2 n\rfloor\) tours, chacun en \(\Theta(1)\) : \(\Theta(\log n)\).</p>
+<p><strong>3. La construction est lineaire.</strong> L'analyse naive donne
+\(\frac n2 \times \Theta(\log n) = \Theta(n\log n)\), mais elle est trop grossiere : la plupart
+des noeuds sont pres des feuilles et coutent peu. Precisement, un tas de \(n\) noeuds a au plus
+\(\lceil n/2^{h+1}\rceil\) noeuds de hauteur \(h\), et un tamisage a la hauteur \(h\) coute
+\(O(h)\). D'ou</p>
+<p>\[ T(n) \;=\; \sum_{h=0}^{\lfloor\log_2 n\rfloor} \left\lceil\frac{n}{2^{h+1}}\right\rceil O(h)
+   \;=\; O\!\left(n \sum_{h=0}^{\infty} \frac{h}{2^{h}}\right). \]</p>
+<p>Or \(\displaystyle\sum_{h\ge0} \frac{h}{2^h} = \frac{1/2}{(1-1/2)^2} = 2\) (serie
+geometrique derivee, convergente). Donc \(T(n) = O(n)\) : la construction du tas est
+<strong>lineaire</strong>.</p>
+<p><strong>4.</strong> La seconde phase effectue \(n-1\) tamisages en \(\Theta(\log n)\), soit
+\(\Theta(n\log n)\). Total : \(\Theta(n) + \Theta(n\log n) = \Theta(n\log n)\), <em>garanti dans
+tous les cas</em> — contrairement au tri rapide — et <em>en place</em> — contrairement au tri
+fusion. C'est le seul tri du programme a cumuler ces deux proprietes.</p>
+<p>Il n'est <strong>pas stable</strong> : les echanges a distance (racine avec la derniere case)
+detruisent l'ordre relatif. Contre-exemple :</p>
+<pre><code class="language-python">t = [(1, "a"), (1, "b"), (0, "c")]
+# apres tri par tas sur la premiere composante, l'ordre de "a" et "b" peut etre inverse</code></pre>
+<p>En pratique, Python utilise Timsort (fusion adaptative, stable) et C++ <code>std::sort</code>
+utilise introsort (tri rapide qui bascule sur le tri par tas si la profondeur de recursion
+depasse \(2\log_2 n\), garantissant ainsi \(\Theta(n\log n)\) au pire).</p>
+</details></div>
+<div class="exo-banner"><div><strong>Retour au cours</strong><span>Chapitre 12 — Les algorithmes de tri</span></div><a href="../lecons/12-les-algorithmes-de-tri.html">Relire le cours →</a></div>
+</main>
+<footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

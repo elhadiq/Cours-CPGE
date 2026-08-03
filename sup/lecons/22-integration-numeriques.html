@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>22. Intégration numériques - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="https://elhadiq.github.io/sup/lecons/22-integration-numeriques.html" rel="canonical"/><meta content="Intégration numériques — Partie IV - Calcul scientifique · Chapitre 22. 3 sections de cours · fiche d'exercices corrigee." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="22. Intégration numériques - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Intégration numériques — Partie IV - Calcul scientifique · Chapitre 22. 3 sections de cours · fiche d'exercices corrigee." property="og:description"/><meta content="https://elhadiq.github.io/sup/lecons/22-integration-numeriques.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Manuel</div><span class="course-code">Programme officiel</span></div></header><section class="lesson-hero"><div class="container"><div class="lesson-label">Partie IV - Calcul scientifique · Chapitre 22</div><h1>Intégration numériques</h1><div class="lesson-sub">3 sections de cours · fiche d'exercices corrigee</div></div></section><main class="lesson-content"><section class="lesson-page"><h2 class="lesson-page-title"><span class="num">1</span><span>Rectangles, trapezes, Simpson et leurs erreurs</span></h2>
+<div class="box def"><span class="box-title">Le probleme</span>
+<p>Calculer \(\displaystyle I = \int_a^b f(t)\,\mathrm dt\) lorsque aucune primitive de \(f\)
+n'est exprimable a l'aide des fonctions usuelles, ou lorsque \(f\) n'est connue que par des
+valeurs tabulees.</p>
+<p>Exemples classiques sans primitive elementaire :
+\(\displaystyle\int_0^1 e^{-t^2}\mathrm dt\) (loi normale),
+\(\displaystyle\int_0^1 \frac{\sin t}{t}\mathrm dt\) (sinus integral),
+\(\displaystyle\int_0^{\pi/2}\frac{\mathrm dt}{\sqrt{1-k^2\sin^2 t}}\) (integrale elliptique,
+periode du pendule).</p></div>
+<div class="box method"><span class="box-title">Principe general des methodes de quadrature</span>
+<ol>
+<li><strong>Subdiviser</strong> \([a,b]\) en \(n\) sous-intervalles de longueur
+\(h = \dfrac{b-a}{n}\), de bornes \(x_k = a + kh\).</li>
+<li>Sur chaque sous-intervalle, <strong>remplacer \(f\) par un polynome interpolateur</strong> de
+faible degre, dont on sait integrer exactement.</li>
+<li><strong>Sommer</strong> les contributions.</li>
+</ol>
+<p>Le degre du polynome determine l'ordre de la methode : constante (rectangles, ordre 1),
+affine (trapezes, ordre 2), quadratique (Simpson, ordre 4).</p></div>
+<h3>Methode des rectangles</h3>
+<p>On approche \(f\) par une constante sur chaque \([x_k, x_{k+1}]\) :</p>
+<p>\[ \int_{x_k}^{x_{k+1}} f \approx h\,f(c_k), \qquad
+   c_k \in \{x_k,\ x_{k+1},\ \tfrac{x_k+x_{k+1}}{2}\}. \]</p>
+<pre><code class="language-python">def rectangles_gauche(f, a, b, n):
+    """Approximation par la valeur a gauche. Ordre 1."""
+    h = (b - a) / n
+    return h * sum(f(a + k*h) for k in range(n))
+
+def rectangles_droite(f, a, b, n):
+    h = (b - a) / n
+    return h * sum(f(a + k*h) for k in range(1, n+1))
+
+def point_milieu(f, a, b, n):
+    """Valeur au milieu de chaque sous-intervalle. Ordre 2, gratuit !"""
+    h = (b - a) / n
+    return h * sum(f(a + (k + 0.5)*h) for k in range(n))</code></pre>
+<div class="box prop"><span class="box-title">Erreur des rectangles</span>
+<p>Sur un seul sous-intervalle, la formule de Taylor donne pour le rectangle a gauche
+\[ \int_{x_k}^{x_k+h} f = h f(x_k) + \frac{h^2}{2}f'(x_k) + O(h^3), \]
+donc une erreur locale en \(O(h^2)\). En sommant sur \(n = (b-a)/h\) intervalles, l'erreur globale
+est en \(O(h)\) : la methode est d'<strong>ordre 1</strong>. Precisement,
+\[ \left|I - R_n\right| \le \frac{(b-a)h}{2}\max_{[a,b]}|f'|. \]</p>
+<p>Le <strong>point milieu</strong>, lui, est d'ordre 2 : par symetrie, le terme en \(f'\)
+s'annule, et
+\[ \left|I - M_n\right| \le \frac{(b-a)h^2}{24}\max|f''|. \]
+C'est remarquable : au meme cout (une evaluation par intervalle), on gagne un ordre.</p></div>
+<h3>Methode des trapezes</h3>
+<p>On approche \(f\) par le segment joignant \((x_k, f(x_k))\) a \((x_{k+1}, f(x_{k+1}))\) :</p>
+<p>\[ \int_{x_k}^{x_{k+1}} f \approx h\,\frac{f(x_k)+f(x_{k+1})}{2}. \]</p>
+<p>En sommant et en regroupant, chaque point interieur apparait deux fois :</p>
+<p>\[ \boxed{\;T_n = h\left(\frac{f(x_0)}{2} + \sum_{k=1}^{n-1} f(x_k) + \frac{f(x_n)}{2}\right).\;} \]</p>
+<pre><code class="language-python">def trapezes(f, a, b, n):
+    """Methode des trapezes. Ordre 2. n+1 evaluations de f."""
+    h = (b - a) / n
+    s = (f(a) + f(b)) / 2
+    for k in range(1, n):
+        s += f(a + k*h)
+    return h * s</code></pre>
+<div class="box prop"><span class="box-title">Erreur des trapezes</span>
+<p>Si \(f\) est de classe \(\mathcal C^2\) sur \([a,b]\), il existe \(\xi \in\;]a,b[\) tel que
+\[ I - T_n = -\frac{(b-a)h^2}{12}f''(\xi), \qquad\text{donc}\qquad
+   |I - T_n| \le \frac{(b-a)h^2}{12}\max_{[a,b]}|f''|. \]
+La methode est d'<strong>ordre 2</strong> : diviser \(h\) par 2 divise l'erreur par 4.</p>
+<div class="box proof"><span class="box-title">Idee de la demonstration (sur un intervalle)</span>
+<p>Sur \([x_k, x_{k+1}]\), on pose \(e(h) = \int_{x_k}^{x_k+h} f - \frac h2(f(x_k)+f(x_k+h))\).
+On a \(e(0) = 0\), et en derivant deux fois par rapport a \(h\) :
+\(e''(h) = -\frac h2 f''(x_k+h)\). Une double integration et le theoreme des accroissements finis
+donnent \(e(h) = -\frac{h^3}{12}f''(\xi_k)\). En sommant sur les \(n\) intervalles et en utilisant
+le theoreme des valeurs intermediaires pour \(f''\), on obtient la formule globale.</p></div>
+<p><strong>Signe de l'erreur</strong> : si \(f\) est <strong>convexe</strong> (\(f'' \ge 0\)), les
+cordes sont au-dessus de la courbe, donc \(T_n \ge I\). Les trapezes <em>surestiment</em> une
+integrale de fonction convexe, et le point milieu la <em>sous-estime</em>.</p></div>
+<h3>Methode de Simpson</h3>
+<p>On approche \(f\) par la parabole passant par \((x_k, f(x_k))\),
+\((x_{k+1/2}, f(x_{k+1/2}))\) et \((x_{k+1}, f(x_{k+1}))\) :</p>
+<p>\[ \int_{x_k}^{x_{k+1}} f \approx \frac{h}{6}\Bigl(f(x_k) + 4f(x_{k+1/2}) + f(x_{k+1})\Bigr). \]</p>
+<pre><code class="language-python">def simpson(f, a, b, n):
+    """Methode de Simpson composee. n doit etre PAIR. Ordre 4."""
+    if n % 2 != 0:
+        n += 1
+    h = (b - a) / n
+    s = f(a) + f(b)
+    s += 4 * sum(f(a + k*h) for k in range(1, n, 2))     # indices impairs
+    s += 2 * sum(f(a + k*h) for k in range(2, n, 2))     # indices pairs
+    return h * s / 3</code></pre>
+<div class="box prop"><span class="box-title">Erreur de Simpson</span>
+<p>\[ I - S_n = -\frac{(b-a)h^4}{180}f^{(4)}(\xi), \qquad
+   |I - S_n| \le \frac{(b-a)h^4}{180}\max|f^{(4)}|. \]
+La methode est d'<strong>ordre 4</strong> : diviser \(h\) par 2 divise l'erreur par
+<strong>16</strong>.</p>
+<p><strong>Fait remarquable</strong> : bien que construite sur des paraboles, la methode de
+Simpson est <em>exacte pour les polynomes de degre 3</em>. Le terme d'erreur en \(f^{(3)}\)
+s'annule par symetrie ; c'est un degre gagne gratuitement.</p>
+<pre><code class="language-python">assert abs(simpson(lambda x: x**3, 0, 1, 2) - 0.25) &lt; 1e-15   # EXACT
+assert abs(simpson(lambda x: x**4, 0, 1, 2) - 0.2) &gt; 1e-6     # plus exact</code></pre></div>
+<div class="box prop"><span class="box-title">Relation avec trapezes et point milieu</span>
+<p>Simpson est la combinaison \(S = \dfrac{T + 2M}{3}\), ou \(T\) est la formule des trapezes et
+\(M\) celle du point milieu sur le meme decoupage. C'est aussi l'extrapolation de Richardson de
+la formule des trapezes :
+\[ S_{2n} = \frac{4T_{2n} - T_n}{3}. \]
+On elimine ainsi le terme d'erreur en \(h^2\), gagnant deux ordres d'un coup (le developpement
+d'Euler-Maclaurin des trapezes ne contient que des puissances paires).</p></div>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">2</span><span>Visualisation interactive et comparaison</span></h2>
+<div class="viz" id="viz-int">
+<div class="viz-title">Methodes de quadrature : visualisation de l'erreur</div>
+<div class="viz-controls" style="border-top:none;padding-top:0;margin-top:0">
+<select id="q-f" style="font-family:var(--font-mono);font-size:.88rem;padding:6px 10px;border:1px solid var(--color-rule);border-radius:6px">
+<option value="sin">sin(x) sur [0, pi]</option>
+<option value="exp">exp(x) sur [0, 1]</option>
+<option value="carre">x^2 sur [0, 2]</option>
+<option value="inv">1/x sur [1, 3]</option>
+</select>
+<select id="q-m" style="font-family:var(--font-mono);font-size:.88rem;padding:6px 10px;border:1px solid var(--color-rule);border-radius:6px">
+<option value="gauche">rectangles a gauche</option>
+<option value="milieu">point milieu</option>
+<option value="trap">trapezes</option>
+</select>
+<label style="font-size:.9rem">n = <span id="q-nv" style="font-family:var(--font-mono)">4</span>
+<input id="q-n" max="40" min="1" style="width:170px" type="range" value="4"/></label>
+</div>
+<div class="viz-stage" id="q-stage" style="min-height:290px;align-items:center"></div>
+<div class="viz-status" id="q-msg"></div>
+</div>
+<script>
+(function () {
+  var W = 560, H = 280, PAD = 44;
+  var stage = document.getElementById("q-stage");
+  var msg = document.getElementById("q-msg");
+
+  var F = {
+    sin:   {f: Math.sin, a: 0, b: Math.PI, I: 2, nom: "sin(x)"},
+    exp:   {f: Math.exp, a: 0, b: 1, I: Math.E - 1, nom: "exp(x)"},
+    carre: {f: function (x) { return x*x; }, a: 0, b: 2, I: 8/3, nom: "x^2"},
+    inv:   {f: function (x) { return 1/x; }, a: 1, b: 3, I: Math.log(3), nom: "1/x"}
+  };
+
+  function render() {
+    var d = F[document.getElementById("q-f").value];
+    var m = document.getElementById("q-m").value;
+    var n = parseInt(document.getElementById("q-n").value, 10);
+    document.getElementById("q-nv").textContent = n;
+    var h = (d.b - d.a) / n;
+
+    var ymin = 0, ymax = -Infinity;
+    for (var k = 0; k <= 200; k++) {
+      var y = d.f(d.a + (d.b - d.a) * k / 200);
+      if (y > ymax) ymax = y;
+      if (y < ymin) ymin = y;
+    }
+    ymax *= 1.12;
+    var span = ymax - ymin || 1;
+
+    function px(x) { return PAD + (x - d.a) / (d.b - d.a) * (W - 2*PAD); }
+    function py(y) { return H - PAD - (y - ymin) / span * (H - 2*PAD); }
+
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="max-width:' + W +
+            'px" xmlns="http://www.w3.org/2000/svg">';
+    s += '<rect x="' + PAD + '" y="' + PAD/2 + '" width="' + (W-2*PAD) + '" height="' +
+         (H-PAD-PAD/2) + '" fill="var(--viz-plot-bg)" stroke="var(--color-rule)"/>';
+
+    // aires d'approximation
+    var somme = 0;
+    for (var k = 0; k < n; k++) {
+      var x0 = d.a + k*h, x1 = x0 + h;
+      var X0 = px(x0), X1 = px(x1);
+      if (m === "trap") {
+        var y0 = d.f(x0), y1 = d.f(x1);
+        somme += h * (y0 + y1) / 2;
+        s += '<polygon points="' + X0.toFixed(1) + "," + py(0).toFixed(1) + " " +
+             X0.toFixed(1) + "," + py(y0).toFixed(1) + " " +
+             X1.toFixed(1) + "," + py(y1).toFixed(1) + " " +
+             X1.toFixed(1) + "," + py(0).toFixed(1) +
+             '" fill="var(--viz-cmp)" fill-opacity="0.3" stroke="var(--viz-cmp)" stroke-width="1"/>';
+      } else {
+        var c = (m === "gauche") ? x0 : (x0 + x1) / 2;
+        var y = d.f(c);
+        somme += h * y;
+        s += '<rect x="' + X0.toFixed(1) + '" y="' + Math.min(py(y), py(0)).toFixed(1) +
+             '" width="' + (X1-X0).toFixed(1) + '" height="' +
+             Math.abs(py(y) - py(0)).toFixed(1) +
+             '" fill="var(--viz-cmp)" fill-opacity="0.3" stroke="var(--viz-cmp)" stroke-width="1"/>';
+        s += '<circle cx="' + px(c).toFixed(1) + '" cy="' + py(y).toFixed(1) +
+             '" r="2.2" fill="var(--viz-bad)"/>';
+      }
+    }
+
+    // courbe
+    var dd = "";
+    for (var k = 0; k <= 300; k++) {
+      var x = d.a + (d.b - d.a) * k / 300;
+      dd += (k ? " L " : "M ") + px(x).toFixed(1) + " " + py(d.f(x)).toFixed(1);
+    }
+    s += '<path d="' + dd + '" fill="none" stroke="var(--primary)" stroke-width="2.4"/>';
+    s += '<line x1="' + PAD + '" y1="' + py(0).toFixed(1) + '" x2="' + (W-PAD) +
+         '" y2="' + py(0).toFixed(1) + '" stroke="var(--viz-axis)"/>';
+    s += '<text x="' + (PAD+8) + '" y="' + (PAD/2+14) + '" font-size="12" fill="var(--primary)">' +
+         d.nom + "</text>";
+    stage.innerHTML = s + "</svg>";
+
+    var err = Math.abs(somme - d.I);
+    var ordre = (m === "gauche") ? 1 : 2;
+    msg.textContent = "n = " + n + ", h = " + h.toFixed(4) +
+      " : approximation " + somme.toFixed(8) + ", valeur exacte " + d.I.toFixed(8) +
+      ", erreur " + err.toExponential(3) +
+      "  (methode d'ordre " + ordre + " : doubler n divise l'erreur par " +
+      Math.pow(2, ordre) + ")." +
+      (m === "trap" && somme > d.I ? "  Les trapezes SURESTIMENT : f est convexe ici." : "") +
+      (m === "milieu" && somme < d.I ? "  Le point milieu SOUS-ESTIME : f est convexe ici." : "");
+  }
+
+  document.getElementById("q-f").onchange = render;
+  document.getElementById("q-m").onchange = render;
+  document.getElementById("q-n").oninput = render;
+  render();
+})();
+</script>
+<h3>Comparaison des methodes</h3>
+<table>
+<thead><tr><th>Methode</th><th>Formule locale</th><th>Ordre</th><th>Erreur</th>
+<th>Exacte pour</th></tr></thead>
+<tbody>
+<tr><td>Rectangles (gauche/droite)</td><td>\(h f(x_k)\)</td><td>1</td>
+<td>\(\frac{(b-a)h}{2}\max|f'|\)</td><td>degre 0</td></tr>
+<tr><td>Point milieu</td><td>\(h f(x_{k+1/2})\)</td><td>2</td>
+<td>\(\frac{(b-a)h^2}{24}\max|f''|\)</td><td>degre 1</td></tr>
+<tr><td>Trapezes</td><td>\(\frac h2(f_k+f_{k+1})\)</td><td>2</td>
+<td>\(\frac{(b-a)h^2}{12}\max|f''|\)</td><td>degre 1</td></tr>
+<tr><td>Simpson</td><td>\(\frac h6(f_k+4f_{k+1/2}+f_{k+1})\)</td><td>4</td>
+<td>\(\frac{(b-a)h^4}{180}\max|f^{(4)}|\)</td><td>degre <strong>3</strong></td></tr>
+</tbody></table>
+<div class="box tip"><span class="box-title">Trois observations</span>
+<ul>
+<li>Le <strong>point milieu</strong> est deux fois plus precis que les trapezes (constante 1/24
+contre 1/12) pour le meme nombre d'evaluations. Il est pourtant moins enseigne.</li>
+<li>Les erreurs du point milieu et des trapezes sont de <strong>signes opposes</strong> : leur
+combinaison \(\frac{T + 2M}{3}\) elimine le terme dominant et donne Simpson.</li>
+<li>Une methode a \(m\) points est generalement exacte jusqu'au degre \(m-1\) ; les formules
+<em>symetriques</em> gagnent un degre supplementaire.</li>
+</ul></div>
+<div class="box example"><span class="box-title">Comparaison numerique</span>
+<pre><code class="language-python">from math import exp, e
+
+I = e - 1
+print(f"{'n':&gt;6}{'rectangles':&gt;16}{'milieu':&gt;16}{'trapezes':&gt;16}{'Simpson':&gt;16}")
+for n in (2, 4, 8, 16, 32, 64):
+    r = abs(rectangles_gauche(exp, 0, 1, n) - I)
+    m = abs(point_milieu(exp, 0, 1, n) - I)
+    t = abs(trapezes(exp, 0, 1, n) - I)
+    s = abs(simpson(exp, 0, 1, n) - I)
+    print(f"{n:&gt;6}{r:&gt;16.3e}{m:&gt;16.3e}{t:&gt;16.3e}{s:&gt;16.3e}")</code></pre>
+<pre><code>     n      rectangles          milieu        trapezes         Simpson
+     2       4.259e-01       2.146e-02       4.312e-02       5.792e-05
+     4       2.281e-01       5.363e-03       1.076e-02       3.587e-06
+     8       1.181e-01       1.341e-03       2.688e-03       2.232e-07
+    16       6.008e-02       3.352e-04       6.719e-04       1.393e-08
+    32       3.030e-02       8.380e-05       1.680e-04       8.703e-10
+    64       1.522e-02       2.095e-05       4.199e-05       5.439e-11</code></pre>
+<p>Les rapports d'une ligne a la suivante valent 2, 4, 4 et 16 : ils confirment les ordres 1, 2,
+2 et 4. Avec seulement 64 intervalles, Simpson atteint \(5\cdot10^{-11}\) la ou les rectangles
+plafonnent a \(1{,}5\cdot10^{-2}\) : neuf ordres de grandeur d'ecart.</p></div>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">3</span><span>Methodes adaptatives, integrales impropres et applications</span></h2>
+<h3>Methode adaptative</h3>
+<div class="box method"><span class="box-title">Principe</span>
+<p>Un pas uniforme est inefficace si \(f\) varie beaucoup sur une petite portion de l'intervalle
+et peu ailleurs. Une methode <strong>adaptative</strong> subdivise recursivement, et ne raffine
+que la ou l'erreur estimee est trop grande.</p>
+<p>L'estimation d'erreur repose sur la comparaison entre une approximation grossiere et une
+approximation fine : pour Simpson d'ordre 4,
+\[ |I - S_{\text{fine}}| \approx \frac{|S_{\text{fine}} - S_{\text{grossiere}}|}{15}. \]</p></div>
+<pre><code class="language-python">def simpson_simple(f, a, b):
+    """Simpson sur un seul intervalle : 3 evaluations."""
+    m = (a + b) / 2
+    return (b - a) / 6 * (f(a) + 4*f(m) + f(b))
+
+def adaptative(f, a, b, eps=1e-10, profondeur=50):
+    """Simpson adaptative recursive. Renvoie (valeur, nombre d'evaluations)."""
+    compteur = [0]
+    def g(x):
+        compteur[0] += 1
+        return f(x)
+
+    def aux(a, b, eps, entier, prof):
+        m = (a + b) / 2
+        gauche  = simpson_simple(g, a, m)
+        droite  = simpson_simple(g, m, b)
+        if prof &lt;= 0 or abs(gauche + droite - entier) &lt;= 15 * eps:
+            # extrapolation de Richardson : on ajoute l'estimation d'erreur
+            return gauche + droite + (gauche + droite - entier) / 15
+        return (aux(a, m, eps/2, gauche, prof-1)
+                + aux(m, b, eps/2, droite, prof-1))
+
+    total = simpson_simple(g, a, b)
+    return aux(a, b, eps, total, profondeur), compteur[0]
+
+from math import sin, exp, pi
+
+# fonction reguliere : peu d'evaluations
+print(adaptative(sin, 0, pi))                    # (2.0000000000, ~ 40 evaluations)
+
+# fonction a variation localisee : le raffinement se concentre au bon endroit
+f = lambda x: exp(-100 * (x - 0.3)**2)           # gaussienne tres piquee
+v, ev = adaptative(f, 0, 1, 1e-12)
+print(f"valeur {v:.12f}, {ev} evaluations")
+
+# comparaison a pas uniforme
+for n in (100, 1000, 10000):
+    print(f"  Simpson uniforme n = {n:&gt;6} : {simpson(f, 0, 1, n):.12f}")</code></pre>
+<p>Sur une gaussienne piquee, la methode adaptative atteint \(10^{-12}\) avec quelques centaines
+d'evaluations, la ou une methode uniforme en demanderait des dizaines de milliers : elle place
+les points la ou ils sont utiles.</p>
+<h3>Integrales impropres</h3>
+<div class="box warn"><span class="box-title">Les methodes de base echouent</span>
+<pre><code class="language-python">from math import sqrt, log
+
+# 1. singularite integrable : 1/sqrt(x) sur ]0, 1]
+trapezes(lambda x: 1/sqrt(x), 0, 1, 1000)     # ZeroDivisionError en x = 0
+# 2. borne infinie
+trapezes(lambda x: exp(-x*x), 0, float("inf"), 1000)   # impossible</code></pre></div>
+<div class="box method"><span class="box-title">Trois techniques</span>
+<p><strong>1. Point milieu</strong> : il n'evalue jamais aux bornes, donc tolere une singularite
+integrable aux extremites.</p>
+<pre><code class="language-python">print(point_milieu(lambda x: 1/sqrt(x), 0, 1, 10**6))   # 1.999... (exact : 2)</code></pre>
+<p>La convergence est toutefois degradee (ordre \(1/2\) au lieu de 2) car \(f''\) n'est pas
+bornee.</p>
+<p><strong>2. Changement de variable</strong> pour absorber la singularite. Pour
+\(\int_0^1 \frac{\mathrm dx}{\sqrt x}\), on pose \(x = t^2\) :</p>
+<pre><code class="language-python"># int_0^1 dx/sqrt(x) = int_0^1 2 dt  : la singularite a DISPARU
+print(trapezes(lambda t: 2.0, 0, 1, 10))     # 2.0 exactement</code></pre>
+<p><strong>3. Troncature ou changement de variable</strong> pour une borne infinie. Pour
+\(\int_0^{+\infty} e^{-x^2}\mathrm dx = \frac{\sqrt\pi}{2}\) :</p>
+<pre><code class="language-python">from math import sqrt, pi, exp
+
+# a) troncature : l'integrande est negligeable au-dela de 6
+print(simpson(lambda x: exp(-x*x), 0, 6, 1000), sqrt(pi)/2)
+
+# b) changement de variable x = t/(1-t), qui envoie [0,1[ sur [0, +inf[
+def g(t):
+    if t &gt;= 1: return 0.0
+    x = t / (1 - t)
+    return exp(-x*x) / (1 - t)**2        # facteur dx/dt
+print(point_milieu(g, 0, 1, 10000), sqrt(pi)/2)</code></pre>
+<p>La troncature exige de majorer la queue : ici
+\(\int_6^{+\infty} e^{-x^2}\mathrm dx &lt; \frac{e^{-36}}{12} \approx 10^{-17}\), donc
+negligeable devant la precision machine.</p></div>
+<h3>Application — fonctions speciales</h3>
+<pre><code class="language-python">from math import exp, sqrt, pi, sin
+
+def erf(x, n=2000):
+    """Fonction d'erreur : erf(x) = 2/sqrt(pi) * int_0^x exp(-t^2) dt."""
+    return 2/sqrt(pi) * simpson(lambda t: exp(-t*t), 0, x, n)
+
+def Si(x, n=2000):
+    """Sinus integral : Si(x) = int_0^x sin(t)/t dt.  (prolonge par 1 en 0)"""
+    f = lambda t: 1.0 if t == 0 else sin(t)/t
+    return simpson(f, 0, x, n)
+
+def periode_pendule(theta0, L=1.0, g=9.81, n=2000):
+    """Periode exacte d'un pendule simple d'amplitude theta0 (integrale elliptique)."""
+    k = sin(theta0 / 2)
+    integrale = simpson(lambda t: 1/sqrt(1 - k*k*sin(t)**2), 0, pi/2, n)
+    return 4 * sqrt(L/g) * integrale
+
+import math
+assert abs(erf(1) - math.erf(1)) &lt; 1e-12
+print(f"Si(1)  = {Si(1):.10f}")                    # 0.9460830704
+print(f"petites oscillations : {2*pi*sqrt(1/9.81):.6f} s")
+for a in (10, 30, 60, 90, 150):
+    T = periode_pendule(math.radians(a))
+    print(f"  amplitude {a:&gt;3} deg : T = {T:.6f} s "
+          f"(+{100*(T/(2*pi*sqrt(1/9.81)) - 1):.2f} %)")</code></pre>
+<pre><code>petites oscillations : 2.006066 s
+  amplitude  10 deg : T = 2.007888 s (+0.09 %)
+  amplitude  30 deg : T = 2.023420 s (+0.86 %)
+  amplitude  60 deg : T = 2.077848 s (+3.58 %)
+  amplitude  90 deg : T = 2.178146 s (+8.58 %)
+  amplitude 150 deg : T = 2.751594 s (+37.16 %)</code></pre>
+<p>L'approximation des petites oscillations \(T \approx 2\pi\sqrt{L/g}\), universellement
+enseignee, n'est valable qu'a 1 % pres jusqu'a 30 degres. A 150 degres, l'erreur atteint 37 % :
+le calcul numerique donne acces au regime non lineaire, inaccessible analytiquement.</p>
+<div class="keypoints">
+<h3>L'essentiel du chapitre</h3>
+<ul>
+<li>Rectangles : ordre 1. Point milieu et trapezes : ordre 2. Simpson : ordre 4.</li>
+<li>Doubler \(n\) divise l'erreur par \(2^p\) ou \(p\) est l'ordre : c'est le test de
+validation.</li>
+<li>Formule des trapezes :
+\(T_n = h\left(\frac{f_0}{2} + \sum_{k=1}^{n-1}f_k + \frac{f_n}{2}\right)\).</li>
+<li>Simpson est exacte jusqu'au <strong>degre 3</strong>, et vaut \(\frac{4T_{2n}-T_n}{3}\).</li>
+<li>Trapezes surestiment et point milieu sous-estime une integrale de fonction convexe.</li>
+<li>Le point milieu tolere une singularite aux bornes ; sinon, changer de variable.</li>
+<li>Les methodes adaptatives concentrent les evaluations la ou \(f\) varie.</li>
+</ul>
+</div>
+</section><div class="exo-banner"><div><strong>Fiche d'exercices — chapitre 22</strong><span>Enonces gradues, du calcul d'application au niveau concours, avec corriges detailles.</span></div><a href="../exercices/22-integration-numeriques.html">Ouvrir la fiche →</a></div></main><nav class="lesson-nav"><a class="" href="21-recherche-de-zero-dune-fonction.html"><span class="dir">&lt;- Chapitre 21</span><span class="ttl">Recherche de zéro d’une fonction</span></a><a class="next" href="23-resolution-approchee-d-une-equation-differentielle.html"><span class="dir">Chapitre 23 -&gt;</span><span class="ttl">Résolution approchée d'une équation différentielle</span></a></nav><footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

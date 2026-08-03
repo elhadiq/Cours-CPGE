@@ -1,0 +1,324 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{textcomp}
+\definecolor{primary}{HTML}{026573}
+\definecolor{primdark}{HTML}{014A55}
+\definecolor{codebg}{HTML}{F1F5F6}
+\definecolor{rulegray}{HTML}{C9D4D6}
+\definecolor{calloutbg}{HTML}{F0F7F8}
+\hypersetup{colorlinks=true, linkcolor=primdark, urlcolor=primary}
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{primdark}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{primary},
+  language=Python,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single, framerule=0pt,
+  rulecolor=\color{codebg},
+  xleftmargin=8pt, xrightmargin=8pt,
+  aboveskip=10pt, belowskip=10pt,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1 {à}{{\`a}}1 {â}{{\^a}}1
+           {î}{{\^\i}}1 {ï}{{\"\i}}1 {ô}{{\^o}}1 {ö}{{\"o}}1 {ù}{{\`u}}1 {û}{{\^u}}1
+           {ü}{{\"u}}1 {ç}{{\c c}}1 {É}{{\'E}}1 {È}{{\`E}}1 {À}{{\`A}}1 {Ç}{{\c C}}1
+           {°}{{$^\circ$}}1 {’}{{'}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+           {–}{{--}}1 {—}{{---}}1 {×}{{$\times$}}1 {π}{{$\pi$}}1,
+}
+\newtcolorbox{remarquebox}{colback=calloutbg, colframe=primary,
+  boxrule=0pt, leftrule=3pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt}
+\newtcolorbox{videobox}{colback=white, colframe=primary, title=Vid\'eo,
+  boxrule=0.6pt, arc=3pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  coltitle=white, colbacktitle=primary, fonttitle=\bfseries}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{primdark} Informatique MPSI/PCSI --- Chapitre 5}
+\fancyhead[R]{\small\color{primdark} Structures de données}
+\fancyfoot[C]{\small\thepage}
+\fancyfoot[L]{\scriptsize Pr. Zouhair El Hadiq}
+\fancyfoot[R]{\scriptsize \'Edition 2025--2026}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}
+{\color{primary}\rule{\linewidth}{1.2pt}}\\[10pt]
+{\large\scshape Informatique MPSI / PCSI}\\[4pt]
+{\small Partie II --- Structures de données}\\[14pt]
+{\Huge\bfseries\color{primdark} Chapitre 5}\\[8pt]
+{\LARGE\bfseries Structures de données}\\[12pt]
+{\small Pr. Zouhair El Hadiq \quad---\quad Programme officiel AP1 \quad---\quad \'Edition 2025--2026}\\[6pt]
+{\color{primary}\rule{\linewidth}{1.2pt}}
+\end{center}
+\vspace{8pt}
+\tableofcontents
+\vspace{12pt}
+
+\section{Pourquoi des structures de données ?}
+
+Un programme manipule rarement une valeur isolée : il traite des \textbf{collections} de données (notes d'une classe, pixels d'une image, mots d'un texte...). Une \textbf{structure de données} est une façon d'organiser ces données en mémoire pour pouvoir les stocker, y accéder et les modifier efficacement.
+
+\subsection*{Le choix d'une structure}
+
+Le choix d'une structure dépend des \textbf{opérations} que l'on veut effectuer :
+
+\begin{itemize}
+  \item Accéder au $i$-ème élément ? $\rightarrow$ une \textbf{séquence} (liste, tuple, chaîne).
+  \item Associer une valeur à une clé (un nom $\rightarrow$ un numéro) ? $\rightarrow$ un \textbf{dictionnaire}.
+  \item Tester rapidement l'appartenance, éliminer les doublons ? $\rightarrow$ un \textbf{ensemble}.
+  \item Traiter les éléments dans l'ordre \emph{dernier arrivé, premier servi} ? $\rightarrow$ une \textbf{pile}.
+  \item Traiter les éléments dans l'ordre \emph{premier arrivé, premier servi} ? $\rightarrow$ une \textbf{file}.
+\end{itemize}
+
+\subsection*{Séquences}
+
+Une \textbf{séquence} est une collection ordonnée et indexée : chaque élément possède un indice $0, 1, 2, \dots, n-1$ où $n$ est la longueur. En Python, les listes, les tuples et les chaînes de caractères sont des séquences et partagent les mêmes opérations de base :
+
+\begin{lstlisting}
+s = [10, 20, 30, 40]      # liste (l'exemple vaut aussi pour tuple et chaîne)
+
+len(s)        # 4 : longueur
+s[0]          # 10 : premier élément
+s[-1]         # 40 : dernier élément
+s[1:3]        # [20, 30] : tranche (slice)
+20 in s       # True : test d'appartenance
+s + [50]      # concaténation
+2 * s         # répétition
+for x in s:   # parcours par éléments
+    print(x)
+for i in range(len(s)):   # parcours par indices
+    print(i, s[i])
+\end{lstlisting}
+
+\subsection*{Mutabilité : la notion clé}
+
+Un objet est \textbf{mutable} si on peut le modifier après sa création, \textbf{immuable} sinon.
+
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Structure} & \textbf{Type Python} & \textbf{Mutable ?} & \textbf{Exemple} \\
+\midrule
+Liste & \texttt{list} & Oui & \texttt{[1, 2, 3]} \\
+Tuple & \texttt{tuple} & Non & \texttt{(1, 2, 3)} \\
+Chaîne & \texttt{str} & Non & \texttt{"abc"} \\
+Dictionnaire & \texttt{dict} & Oui & \texttt{\{"a": 1\}} \\
+Ensemble & \texttt{set} & Oui & \texttt{\{1, 2, 3\}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lstlisting}
+L = [1, 2, 3]
+L[0] = 99        # OK : la liste est mutable
+
+t = (1, 2, 3)
+t[0] = 99        # TypeError : le tuple est immuable
+
+ch = "abc"
+ch[0] = "z"      # TypeError : la chaîne est immuable
+\end{lstlisting}
+
+\begin{remarquebox}
+Attention. L'affectation L2 = L ne copie pas la liste : les deux noms désignent le même objet. Modifier L2 modifie aussi L. Pour copier réellement : L2 = list(L) ou L2 = L[:].
+\end{remarquebox}
+
+\section{Panorama des structures de Python}
+
+\subsection*{1. La liste : la séquence à tout faire}
+
+Collection ordonnée, mutable, d'éléments quelconques. C'est la structure la plus utilisée en MPSI/PCSI (voir chapitre 6).
+
+\begin{lstlisting}
+notes = [12, 15, 9, 17]
+notes.append(14)     # ajout en fin
+notes[2] = 10        # modification
+notes.pop()          # retire et renvoie le dernier élément
+\end{lstlisting}
+
+\subsection*{2. Le tuple : la séquence figée}
+
+Comme une liste, mais immuable. Utile pour des données qui ne doivent pas changer (coordonnées, couple de valeurs renvoyé par une fonction).
+
+\begin{lstlisting}
+point = (3, 5)
+x, y = point         # déballage (unpacking)
+
+def divmod10(n):
+    return n // 10, n % 10   # renvoie un tuple
+\end{lstlisting}
+
+\subsection*{3. La chaîne de caractères : du texte}
+
+Séquence immuable de caractères (voir chapitre 7).
+
+\begin{lstlisting}
+mot = "informatique"
+mot.upper()          # "INFORMATIQUE"
+mot.count("i")       # 2
+"tique" in mot       # True
+\end{lstlisting}
+
+\subsection*{4. Le dictionnaire : des associations clé $\rightarrow$ valeur}
+
+Collection mutable de couples \texttt{clé: valeur}. L'accès se fait par la clé, pas par un indice (voir chapitre 9).
+
+\begin{lstlisting}
+age = {"Amine": 17, "Sara": 18}
+age["Lina"] = 17         # ajout
+age["Sara"]              # 18 : accès par clé
+"Amine" in age           # True : test sur les clés
+for nom in age:          # parcours des clés
+    print(nom, age[nom])
+\end{lstlisting}
+
+\subsection*{5. L'ensemble : des éléments sans ordre ni doublon}
+
+\begin{lstlisting}
+E = {1, 2, 3, 2, 1}      # {1, 2, 3} : les doublons disparaissent
+E.add(4)
+E | {5, 6}               # union
+E & {2, 4, 8}            # intersection
+\end{lstlisting}
+
+\subsection*{6. Piles et files}
+
+La \textbf{pile} (LIFO : \emph{Last In, First Out}) et la \textbf{file} (FIFO : \emph{First In, First Out}) ne sont pas des types Python : ce sont des structures \emph{abstraites} que l'on implémente avec des listes (voir chapitre 10).
+
+\begin{lstlisting}
+# Pile avec une liste : on empile et dépile en FIN de liste
+pile = []
+pile.append(7)    # empiler
+pile.append(3)
+pile.pop()        # 3 : dépiler (le dernier entré sort en premier)
+\end{lstlisting}
+
+\section{Coût des opérations et bonnes pratiques}
+
+\subsection*{Toutes les opérations ne se valent pas}
+
+Pour une liste de longueur $n$, certaines opérations sont immédiates, d'autres demandent de parcourir toute la liste :
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Opération} & \textbf{Exemple} & \textbf{Coût} \\
+\midrule
+Accès par indice & \texttt{L[i]} & $O(1)$ — temps constant \\
+Ajout en fin & \texttt{L.append(x)} & $O(1)$ \\
+Suppression en fin & \texttt{L.pop()} & $O(1)$ \\
+Test d'appartenance & \texttt{x in L} & $O(n)$ — parcours \\
+Insertion en tête & \texttt{L.insert(0, x)} & $O(n)$ — décalage \\
+Test d'appartenance (dict/set) & \texttt{x in E} & $O(1)$ en moyenne \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+C'est pour cela qu'un \textbf{ensemble} ou un \textbf{dictionnaire} est préférable à une liste lorsqu'on effectue de nombreux tests d'appartenance.
+
+\subsection*{Choisir la bonne structure : exemples}
+
+\begin{itemize}
+  \item \textbf{Notes d'une classe à moyenner} : liste — on parcourt, l'ordre des indices correspond aux élèves.
+  \item \textbf{Annuaire nom $\rightarrow$ téléphone} : dictionnaire — accès direct par le nom.
+  \item \textbf{Vérifier qu'un texte n'a pas de mot répété} : ensemble — appartenance rapide.
+  \item \textbf{Coordonnées $(x, y)$ d'un point} : tuple — taille fixe, immuable.
+  \item \textbf{Vérifier le bon parenthésage d'une expression} : pile.
+\end{itemize}
+
+\subsection*{Récapitulatif}
+
+\begin{remarquebox}
+À retenir. Séquences (liste, tuple, chaîne) = accès par indice. Dictionnaire = accès par clé. Ensemble = appartenance rapide, pas de doublons. Pile/file = ordre de traitement imposé (LIFO/FIFO). Liste, dict, set sont mutables ; tuple et chaîne sont immuables.
+\end{remarquebox}
+
+\section{Exercices}
+
+\subsection*{Exercice 1 — Mutabilité}
+
+Sans exécuter le code, prédire l'affichage de chacun des programmes suivants, puis justifier :
+
+\begin{lstlisting}
+# Programme A
+L = [1, 2, 3]
+M = L
+M.append(4)
+print(L)
+
+# Programme B
+L = [1, 2, 3]
+M = L[:]
+M.append(4)
+print(L)
+
+# Programme C
+t = (1, 2, 3)
+t = t + (4,)
+print(t)
+\end{lstlisting}
+
+\subsection*{Exercice 2 — Choisir la bonne structure}
+
+Pour chacune des situations suivantes, indiquer la structure de données la plus adaptée (liste, tuple, chaîne, dictionnaire, ensemble, pile ou file) en justifiant :
+
+\begin{enumerate}
+  \item Stocker les températures relevées chaque heure pendant une journée.
+  \item Associer à chaque code postal le nom de la ville correspondante.
+  \item Mémoriser l'historique des pages visitées pour un bouton « Précédent » de navigateur.
+  \item Gérer les clients qui attendent à un guichet.
+  \item Stocker les identifiants déjà utilisés pour garantir leur unicité.
+  \item Représenter une date (jour, mois, année).
+\end{enumerate}
+
+\subsection*{Exercice 3 — Doublons}
+
+Écrire une fonction \texttt{sans\_doublons(L)} qui renvoie une nouvelle liste contenant les éléments de \texttt{L} sans répétition, en conservant l'ordre de première apparition. Proposer deux versions : l'une utilisant uniquement une liste, l'autre utilisant un ensemble auxiliaire. Laquelle est la plus efficace pour une grande liste ?
+
+\subsection*{Exercice 4 — Occurrences}
+
+Écrire une fonction \texttt{occurrences(ch)} qui prend une chaîne de caractères et renvoie un dictionnaire associant à chaque caractère son nombre d'apparitions. Par exemple \texttt{occurrences("abracadabra")} doit renvoyer \texttt{\{'a': 5, 'b': 2, 'r': 2, 'c': 1, 'd': 1\}}.
+
+\subsection*{Exercice 5 — Copie et fonctions}
+
+On considère la fonction suivante :
+
+\begin{lstlisting}
+def mystere(L):
+    L.sort()
+    return L[0]
+\end{lstlisting}
+
+\begin{enumerate}
+  \item Que renvoie \texttt{mystere([5, 1, 3])} ?
+  \item Quel est l'effet de cet appel sur la liste passée en argument ? Pourquoi est-ce un problème ?
+  \item Réécrire la fonction pour qu'elle renvoie le même résultat sans modifier son argument.
+\end{enumerate}
+
+\section*{Ressources et activit\'es associ\'ees}
+\begin{itemize}
+  \item Sous-section - Les Listes
+  \item Sous-section - Chaînes de caractères
+  \item Sous-section - exam blanc
+  \item Sous-section - Utilisation des Listes (Matrices)
+  \item Sous-section - Tuples, Dictionnaires Et Ensembles
+  \item Sous-section - Piles Et Files
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>3. Structures répétitives - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="https://elhadiq.github.io/sup/lecons/03-structures-repetitives.html" rel="canonical"/><meta content="Structures répétitives — Partie I - Fondamentaux Python · Chapitre 3. 3 sections de cours · fiche d'exercices corrigee." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="3. Structures répétitives - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Structures répétitives — Partie I - Fondamentaux Python · Chapitre 3. 3 sections de cours · fiche d'exercices corrigee." property="og:description"/><meta content="https://elhadiq.github.io/sup/lecons/03-structures-repetitives.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Manuel</div><span class="course-code">Programme officiel</span></div></header><section class="lesson-hero"><div class="container"><div class="lesson-label">Partie I - Fondamentaux Python · Chapitre 3</div><h1>Structures répétitives</h1><div class="lesson-sub">3 sections de cours · fiche d'exercices corrigee</div></div></section><main class="lesson-content"><section class="lesson-page"><h2 class="lesson-page-title"><span class="num">1</span><span>Boucles bornees et non bornees</span></h2>
+<p>Repeter un traitement est le second mecanisme de controle. Python offre deux boucles de
+natures differentes, et savoir laquelle choisir est deja la moitie du travail.</p>
+<div class="box def"><span class="box-title">Definition — Boucle bornee / non bornee</span>
+<ul>
+<li>La boucle <strong><code>for</code></strong> parcourt les elements d'un objet iterable. Le
+nombre d'iterations est <em>connu avant d'entrer dans la boucle</em> : on parle de boucle
+<strong>bornee</strong>.</li>
+<li>La boucle <strong><code>while</code></strong> repete tant qu'une condition reste vraie. Le
+nombre d'iterations depend des calculs effectues : boucle <strong>non bornee</strong>. Elle peut
+ne jamais s'arreter.</li>
+</ul></div>
+<div class="box method"><span class="box-title">Methode — laquelle choisir ?</span>
+<p>Si l'on peut repondre a la question « combien de tours ? » <em>avant</em> de commencer, on
+ecrit un <code>for</code>. Sinon (recherche d'un seuil, convergence, saisie utilisateur,
+dichotomie), on ecrit un <code>while</code>. Utiliser un <code>while</code> la ou un
+<code>for</code> convient est une faute de style ; l'inverse est souvent un bug.</p></div>
+<h3>La fonction <code>range</code></h3>
+<pre><code class="language-python">range(n)            # 0, 1, ..., n-1          (n valeurs)
+range(a, b)         # a, a+1, ..., b-1        (b-a valeurs si b &gt; a)
+range(a, b, p)      # a, a+p, a+2p, ...       tant que l'on reste avant b</code></pre>
+<p>La borne superieure est toujours <strong>exclue</strong>. Le pas <code>p</code> peut etre
+negatif.</p>
+<pre><code class="language-python">list(range(5))            # [0, 1, 2, 3, 4]
+list(range(2, 9, 3))      # [2, 5, 8]
+list(range(10, 0, -2))    # [10, 8, 6, 4, 2]
+list(range(5, 5))         # []          borne atteinte : aucun tour
+list(range(5, 0))         # []          pas de tour, et surtout pas d'erreur</code></pre>
+<div class="box prop"><span class="box-title">Nombre de termes</span>
+<p>\(\texttt{range}(a, b, p)\) avec \(p &gt; 0\) contient
+\(\max\!\left(0, \left\lceil \dfrac{b-a}{p} \right\rceil\right)\) valeurs. En particulier
+<code>range(a, b)</code> en contient \(b - a\) si \(b \ge a\). C'est le calcul a faire pour
+determiner le nombre d'iterations d'une boucle <code>for</code>.</p></div>
+<div class="box warn"><span class="box-title">Piege</span>
+<p><code>range</code> ne construit pas une liste : c'est un objet paresseux qui produit les
+valeurs a la demande. <code>range(10**12)</code> est instantane et ne consomme aucune memoire,
+alors que <code>list(range(10**12))</code> saturerait la machine. Ne convertir en liste que si
+l'on a vraiment besoin de la liste.</p></div>
+<h3>La boucle <code>for</code></h3>
+<pre><code class="language-python">for i in range(1, 6):
+    print(i, i*i)
+
+for c in "MPSI":            # une chaine est iterable
+    print(c)
+
+for x in [3, 1, 4, 1, 5]:   # une liste aussi
+    print(x)</code></pre>
+<p>Trois motifs de parcours a connaitre par coeur :</p>
+<pre><code class="language-python">t = [10, 20, 30]
+
+for x in t:                      # par ELEMENT : quand l'indice est inutile
+    print(x)
+
+for i in range(len(t)):          # par INDICE : quand on doit modifier t
+    t[i] = t[i] * 2
+
+for i, x in enumerate(t):        # les DEUX a la fois
+    print(f"t[{i}] = {x}")</code></pre>
+<div class="box tip"><span class="box-title">A retenir</span>
+<p>Parcourir par element quand on ne fait que lire, par indice quand on doit ecrire dans la
+sequence. <code>for i in range(len(t))</code> alors qu'on ne se sert que de <code>t[i]</code>
+est maladroit ; <code>enumerate</code> evite d'avoir a choisir.</p></div>
+<h3>La boucle <code>while</code></h3>
+<pre><code class="language-python">n = 100
+compteur = 0
+while n &gt; 1:                 # condition testee AVANT chaque tour
+    n = n // 2
+    compteur += 1
+print(compteur)              # 6 : nombre de divisions par 2 pour atteindre 1</code></pre>
+<p>Le squelette d'une boucle <code>while</code> correcte comporte toujours trois elements :</p>
+<ol>
+<li>une <strong>initialisation</strong> avant la boucle ;</li>
+<li>une <strong>condition</strong> portant sur les variables initialisees ;</li>
+<li>une <strong>progression</strong> dans le corps, qui fait avancer vers l'arret.</li>
+</ol>
+<div class="box warn"><span class="box-title">Boucle infinie</span>
+<p>Oublier la progression donne une boucle qui ne s'arrete jamais. Le programme semble fige ;
+<kbd>Ctrl</kbd>+<kbd>C</kbd> l'interrompt.</p>
+<pre><code class="language-python">i = 0
+while i &lt; 10:
+    print(i)        # i n'est jamais modifie : boucle infinie</code></pre>
+<p>Un <code>while</code> dont le corps ne modifie <em>aucune</em> variable de la condition est
+toujours un bug.</p></div>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">2</span><span>Motifs algorithmiques et controle de boucle</span></h2>
+<h3>Accumulation</h3>
+<p>Le motif le plus frequent : une variable est initialisee a l'element neutre, puis enrichie a
+chaque tour.</p>
+<pre><code class="language-python">def somme_carres(n):
+    """Somme des carres des entiers de 1 a n."""
+    s = 0                      # element neutre de l'addition
+    for k in range(1, n+1):
+        s += k*k
+    return s
+
+def factorielle(n):
+    """n! pour n &gt;= 0."""
+    p = 1                      # element neutre de la multiplication
+    for k in range(2, n+1):
+        p *= k
+    return p
+
+assert somme_carres(3) == 14
+assert factorielle(0) == 1 and factorielle(5) == 120</code></pre>
+<p>Verification : \(\sum_{k=1}^{n} k^2 = \frac{n(n+1)(2n+1)}{6}\), soit 14 pour \(n=3\).</p>
+<h3>Recherche d'un extremum</h3>
+<pre><code class="language-python">def maximum(t):
+    """Plus grand element de la liste non vide t, sans utiliser max."""
+    m = t[0]                   # initialiser avec un element de la liste !
+    for x in t[1:]:
+        if x &gt; m:
+            m = x
+    return m
+
+def indice_du_max(t):
+    """Indice du premier maximum de la liste non vide t."""
+    imax = 0
+    for i in range(1, len(t)):
+        if t[i] &gt; t[imax]:
+            imax = i
+    return imax</code></pre>
+<div class="box warn"><span class="box-title">Piege classique</span>
+<p>Initialiser <code>m = 0</code> est faux si tous les elements sont negatifs. On initialise
+toujours avec <code>t[0]</code> (et l'on documente la precondition « liste non vide »), ou avec
+<code>float('-inf')</code>.</p></div>
+<h3>Comptage et test d'existence</h3>
+<pre><code class="language-python">def compte(t, v):
+    """Nombre d'occurrences de v dans t."""
+    c = 0
+    for x in t:
+        if x == v:
+            c += 1
+    return c
+
+def appartient(t, v):
+    """v figure-t-il dans t ? Sortie anticipee."""
+    for x in t:
+        if x == v:
+            return True        # inutile de continuer
+    return False               # atteint seulement si la boucle est finie</code></pre>
+<div class="box tip"><span class="box-title">Sortie anticipee</span>
+<p>Le <code>return</code> dans la boucle est la facon la plus lisible de s'arreter des que la
+reponse est connue. Le <code>return False</code> final <strong>doit etre hors de la boucle</strong> :
+place a l'interieur, il ferait echouer la fonction des le premier element different.</p></div>
+<h3><code>break</code>, <code>continue</code> et la clause <code>else</code></h3>
+<table>
+<thead><tr><th>Mot-cle</th><th>Effet</th></tr></thead>
+<tbody>
+<tr><td><code>break</code></td><td>quitte immediatement la boucle <em>la plus interne</em></td></tr>
+<tr><td><code>continue</code></td><td>abandonne le tour courant et passe au suivant</td></tr>
+<tr><td><code>pass</code></td><td>ne fait rien (bloc syntaxiquement necessaire)</td></tr>
+</tbody></table>
+<pre><code class="language-python">for k in range(2, 20):
+    if k % 3 == 0:
+        continue          # on saute les multiples de 3
+    if k &gt; 10:
+        break             # on arrete completement
+    print(k, end=" ")     # 2 4 5 7 8 10</code></pre>
+<div class="box prop"><span class="box-title">La clause <code>else</code> d'une boucle</span>
+<p>Le bloc <code>else</code> d'une boucle s'execute <strong>si et seulement si la boucle s'est
+terminee normalement</strong>, c'est-a-dire sans <code>break</code>. C'est exactement ce qu'il
+faut pour un test de primalite.</p>
+<pre><code class="language-python">def est_premier(n):
+    """n &gt;= 2 est-il premier ?"""
+    if n &lt; 2:
+        return False
+    for d in range(2, int(n**0.5) + 1):
+        if n % d == 0:
+            return False       # diviseur trouve
+    return True                # aucun diviseur : n est premier</code></pre>
+<p>On s'arrete a \(\lfloor\sqrt n\rfloor\) car si \(n = ab\) avec \(1 &lt; a \le b\), alors
+\(a^2 \le ab = n\) donc \(a \le \sqrt n\) : le plus petit diviseur non trivial est toujours
+\(\le \sqrt n\). Cela fait passer la complexite de \(\Theta(n)\) a \(\Theta(\sqrt n)\).</p></div>
+<h3>Boucles imbriquees</h3>
+<pre><code class="language-python">for i in range(1, 4):
+    for j in range(1, 4):
+        print(f"{i*j:3}", end="")
+    print()                # retour a la ligne apres chaque ligne du tableau</code></pre>
+<pre><code>  1  2  3
+  2  4  6
+  3  6  9</code></pre>
+<p>Le corps interne est execute \(3 \times 3 = 9\) fois. En general, deux boucles imbriquees de
+\(n\) tours chacune donnent \(n^2\) executions : c'est l'origine des complexites quadratiques
+des tris elementaires (chapitre 12).</p>
+<pre><code class="language-python"># triangle de Pascal, motif de boucle "triangulaire"
+n = 5
+for i in range(n):
+    for j in range(i + 1):        # borne dependant de i
+        print("*", end="")
+    print()</code></pre>
+<p>Ici le nombre total d'executions vaut \(1+2+\cdots+n = \frac{n(n+1)}{2}\), toujours
+quadratique en \(n\), mais avec une constante deux fois plus petite.</p>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">3</span><span>Variant, invariant et trace interactive</span></h2>
+<p>Une boucle <code>while</code> n'est pas evidemment correcte : il faut prouver qu'elle
+<em>s'arrete</em> et qu'elle calcule <em>ce qu'on veut</em>. Ces deux notions, developpees au
+chapitre 15, s'introduisent naturellement ici.</p>
+<div class="box def"><span class="box-title">Definition — Variant de boucle</span>
+<p>Un <strong>variant</strong> est une quantite a valeurs dans \(\mathbb{N}\), calculee a partir
+des variables du programme, qui <strong>decroit strictement</strong> a chaque tour. Comme il
+n'existe pas de suite d'entiers naturels infinie strictement decroissante, son existence prouve
+la <strong>terminaison</strong>.</p></div>
+<div class="box def"><span class="box-title">Definition — Invariant de boucle</span>
+<p>Un <strong>invariant</strong> est une propriete vraie avant l'entree dans la boucle et
+preservee par chaque tour. A la sortie, invariant <em>et</em> negation de la condition sont
+vrais simultanement : c'est ce qui donne la <strong>correction</strong>.</p></div>
+<div class="box example"><span class="box-title">Exemple complet — division euclidienne</span>
+<pre><code class="language-python">def division(a, b):
+    """Quotient et reste de la division euclidienne de a &gt;= 0 par b &gt; 0."""
+    q, r = 0, a
+    while r &gt;= b:
+        r = r - b
+        q = q + 1
+    return q, r</code></pre>
+<p><strong>Terminaison.</strong> On prend \(v = r\). C'est un entier, positif tant que la boucle
+tourne (puisque \(r \ge b &gt; 0\) a l'entree du tour). Il decroit strictement car
+\(r_{\text{nouveau}} = r - b \le r - 1 &lt; r\). Donc la boucle termine.</p>
+<p><strong>Correction.</strong> Invariant : \(a = bq + r \ \wedge\ r \ge 0\).</p>
+<ul>
+<li><em>Initialisation</em> : \(q=0\), \(r=a\) donne \(a = b\cdot 0 + a\) et \(a \ge 0\). Vrai.</li>
+<li><em>Conservation</em> : si \(a = bq+r\), alors apres le tour
+\(bq' + r' = b(q+1) + (r-b) = bq + r = a\), et \(r' = r-b \ge 0\) car la condition
+\(r \ge b\) etait vraie. L'invariant est preserve.</li>
+<li><em>Terminaison de la preuve</em> : a la sortie, l'invariant donne \(a = bq+r\) avec
+\(r \ge 0\), et la negation de la condition donne \(r &lt; b\). C'est exactement la
+caracterisation du couple (quotient, reste). La fonction est correcte.</li>
+</ul></div>
+<div class="viz" id="viz-loop">
+<div class="viz-title">Trace pas a pas d'une boucle</div>
+<p style="margin-top:0;font-size:0.95em">Choisir un algorithme, puis derouler les iterations une
+par une. L'etat des variables est affiche a chaque etape.</p>
+<div class="viz-controls" style="border-top:none;padding-top:0;margin-top:0">
+<select id="lp-algo" style="font-family:var(--font-mono);font-size:0.88rem;padding:6px 10px;border:1px solid var(--color-rule);border-radius:6px">
+<option value="fact">factorielle(n)</option>
+<option value="div">division euclidienne a / b</option>
+<option value="syr">suite de Syracuse depuis n</option>
+<option value="pgcd">pgcd(a, b) par soustractions</option>
+</select>
+<label style="font-size:0.9rem">a / n <input id="lp-a" style="width:80px" type="number" value="5"/></label>
+<label style="font-size:0.9rem">b <input id="lp-b" style="width:80px" type="number" value="3"/></label>
+<button class="primary" id="lp-init">Initialiser</button>
+<button id="lp-step">Iteration suivante</button>
+<button id="lp-all">Tout derouler</button>
+<span class="viz-step-counter" id="lp-count">tour 0</span>
+</div>
+<div id="lp-table" style="margin-top:14px"></div>
+<div class="viz-status" id="lp-msg">Choisir un algorithme puis cliquer sur « Initialiser ».</div>
+</div>
+<script>
+(function () {
+  var st = null, tours = 0, done = false;
+  var tab = document.getElementById("lp-table");
+  var msg = document.getElementById("lp-msg");
+  var cnt = document.getElementById("lp-count");
+  var hist = [];
+
+  var ALGOS = {
+    fact: {
+      cols: ["k", "p"],
+      init: function (a) { return { n: a, k: 2, p: 1 }; },
+      cond: function (s) { return s.k <= s.n; },
+      step: function (s) { s.p *= s.k; s.k += 1; },
+      row: function (s) { return [s.k, s.p]; },
+      goal: function (s) { return "p = " + s.n + "! = " + s.p; },
+      inv: "invariant : p = (k-1)!"
+    },
+    div: {
+      cols: ["q", "r"],
+      init: function (a, b) { return { a: a, b: b, q: 0, r: a }; },
+      cond: function (s) { return s.r >= s.b; },
+      step: function (s) { s.r -= s.b; s.q += 1; },
+      row: function (s) { return [s.q, s.r]; },
+      goal: function (s) { return s.a + " = " + s.b + "x" + s.q + " + " + s.r; },
+      inv: "invariant : a = b.q + r et r >= 0   |   variant : r"
+    },
+    syr: {
+      cols: ["n"],
+      init: function (a) { return { n: a }; },
+      cond: function (s) { return s.n !== 1; },
+      step: function (s) { s.n = (s.n % 2 === 0) ? s.n / 2 : 3 * s.n + 1; },
+      row: function (s) { return [s.n]; },
+      goal: function () { return "la suite a atteint 1"; },
+      inv: "aucun variant connu : la terminaison est une conjecture ouverte !"
+    },
+    pgcd: {
+      cols: ["a", "b"],
+      init: function (a, b) { return { a: a, b: b }; },
+      cond: function (s) { return s.a !== s.b; },
+      step: function (s) { if (s.a > s.b) s.a -= s.b; else s.b -= s.a; },
+      row: function (s) { return [s.a, s.b]; },
+      goal: function (s) { return "pgcd = " + s.a; },
+      inv: "invariant : pgcd(a,b) constant   |   variant : a + b"
+    }
+  };
+
+  function algo() { return ALGOS[document.getElementById("lp-algo").value]; }
+
+  function render() {
+    var A = algo();
+    var h = "<table><thead><tr><th>tour</th>";
+    A.cols.forEach(function (c) { h += "<th>" + c + "</th>"; });
+    h += "</tr></thead><tbody>";
+    hist.forEach(function (r, k) {
+      h += "<tr><td>" + k + "</td>";
+      r.forEach(function (v) { h += "<td><code>" + v + "</code></td>"; });
+      h += "</tr>";
+    });
+    tab.innerHTML = h + "</tbody></table>";
+    cnt.textContent = "tour " + tours;
+  }
+
+  function init() {
+    var A = algo();
+    var a = parseInt(document.getElementById("lp-a").value, 10);
+    var b = parseInt(document.getElementById("lp-b").value, 10);
+    if (isNaN(a) || a < 0) { msg.textContent = "Entrer un entier positif."; return; }
+    if (isNaN(b) || b <= 0) b = 1;
+    st = A.init(a, b); tours = 0; done = false; hist = [A.row(st)];
+    render();
+    msg.textContent = A.inv;
+  }
+
+  function step() {
+    if (!st) { msg.textContent = "Initialiser d'abord."; return; }
+    var A = algo();
+    if (done) return;
+    if (!A.cond(st)) {
+      done = true;
+      msg.textContent = "Condition fausse : sortie de boucle. " + A.goal(st);
+      return;
+    }
+    A.step(st); tours++; hist.push(A.row(st)); render();
+    msg.textContent = A.inv;
+    if (tours > 400) { done = true; msg.textContent = "Arret de securite (400 tours)."; }
+  }
+
+  document.getElementById("lp-init").onclick = init;
+  document.getElementById("lp-step").onclick = step;
+  document.getElementById("lp-all").onclick = function () {
+    if (!st) init();
+    var g = 0;
+    while (!done && g++ < 400) step();
+  };
+})();
+</script>
+<div class="keypoints">
+<h3>L'essentiel du chapitre</h3>
+<ul>
+<li><code>for</code> quand le nombre de tours est connu d'avance, <code>while</code> sinon.</li>
+<li>La borne superieure de <code>range</code> est exclue ; <code>range</code> est paresseux.</li>
+<li>Trois motifs a maitriser : accumulation, recherche d'extremum, sortie anticipee.</li>
+<li>La clause <code>else</code> d'une boucle s'execute si aucun <code>break</code> n'a eu
+lieu.</li>
+<li>Un test de primalite s'arrete a \(\sqrt n\) : complexite \(\Theta(\sqrt n)\).</li>
+<li>Une boucle <code>while</code> se justifie par un <strong>variant</strong> (terminaison) et un
+<strong>invariant</strong> (correction).</li>
+</ul>
+</div>
+</section><div class="exo-banner"><div><strong>Fiche d'exercices — chapitre 3</strong><span>Enonces gradues, du calcul d'application au niveau concours, avec corriges detailles.</span></div><a href="../exercices/03-structures-repetitives.html">Ouvrir la fiche →</a></div></main><nav class="lesson-nav"><a class="" href="02-structures-alternatives.html"><span class="dir">&lt;- Chapitre 2</span><span class="ttl">Structures alternatives</span></a><a class="next" href="04-les-fonctions.html"><span class="dir">Chapitre 4 -&gt;</span><span class="ttl">Les Fonctions</span></a></nav><footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

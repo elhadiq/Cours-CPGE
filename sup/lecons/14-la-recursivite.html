@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>14. La Récursivité - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="https://elhadiq.github.io/sup/lecons/14-la-recursivite.html" rel="canonical"/><meta content="La Récursivité — Partie III - Algorithmique · Chapitre 14. 3 sections de cours · fiche d'exercices corrigee." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="14. La Récursivité - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="La Récursivité — Partie III - Algorithmique · Chapitre 14. 3 sections de cours · fiche d'exercices corrigee." property="og:description"/><meta content="https://elhadiq.github.io/sup/lecons/14-la-recursivite.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Manuel</div><span class="course-code">Programme officiel</span></div></header><section class="lesson-hero"><div class="container"><div class="lesson-label">Partie III - Algorithmique · Chapitre 14</div><h1>La Récursivité</h1><div class="lesson-sub">3 sections de cours · fiche d'exercices corrigee</div></div></section><main class="lesson-content"><section class="lesson-page"><h2 class="lesson-page-title"><span class="num">1</span><span>Principe, pile d'appels et recursivite terminale</span></h2>
+<div class="box def"><span class="box-title">Definition</span>
+<p>Une fonction est <strong>recursive</strong> si elle s'appelle elle-meme, directement ou
+indirectement. C'est la traduction algorithmique du raisonnement par recurrence : on resout un
+probleme en le ramenant a une ou plusieurs instances <em>plus petites</em> du meme probleme.</p></div>
+<div class="box method"><span class="box-title">Les deux ingredients obligatoires</span>
+<ol>
+<li>Un ou plusieurs <strong>cas de base</strong>, resolus directement, sans appel recursif.</li>
+<li>Un <strong>cas recursif</strong> qui se ramene a des instances <em>strictement plus
+petites</em>, et qui progresse necessairement vers un cas de base.</li>
+</ol>
+<p>Oublier le cas de base, ou ne pas decroitre, produit une recursion infinie :
+<code>RecursionError: maximum recursion depth exceeded</code>.</p></div>
+<pre><code class="language-python">def factorielle(n):
+    """n! pour n &gt;= 0."""
+    if n &lt;= 1:              # CAS DE BASE
+        return 1
+    return n * factorielle(n - 1)      # CAS RECURSIF : n-1 &lt; n
+
+assert factorielle(0) == 1
+assert factorielle(5) == 120</code></pre>
+<h3>Le deroulement d'un appel</h3>
+<pre><code>factorielle(4)
+= 4 * factorielle(3)
+= 4 * (3 * factorielle(2))
+= 4 * (3 * (2 * factorielle(1)))
+= 4 * (3 * (2 * 1))            &lt;- cas de base atteint : la remontee commence
+= 4 * (3 * 2)
+= 4 * 6
+= 24</code></pre>
+<p>Deux phases : la <strong>descente</strong> (les appels s'empilent) puis la
+<strong>remontee</strong> (les resultats se combinent). Tant que la descente n'a pas atteint un
+cas de base, aucun calcul de la multiplication n'est effectue : les 4 multiplications attendent
+sur la pile.</p>
+<div class="viz" id="viz-rec">
+<div class="viz-title">Pile d'appels recursifs : deroulement pas a pas</div>
+<div class="viz-controls" style="border-top:none;padding-top:0;margin-top:0">
+<select id="rc-f" style="font-family:var(--font-mono);font-size:.88rem;padding:6px 10px;border:1px solid var(--color-rule);border-radius:6px">
+<option value="fact">factorielle(n)</option>
+<option value="fib">fibonacci(n) — recursion double</option>
+<option value="som">somme_liste(t, i)</option>
+</select>
+<label style="font-size:.9rem">n = <input id="rc-n" max="7" min="0" style="width:70px" type="number" value="4"/></label>
+<button class="primary" id="rc-init">Initialiser</button>
+<button id="rc-step">Etape</button>
+<button id="rc-all">Tout derouler</button>
+<span class="viz-step-counter" id="rc-count"></span>
+</div>
+<div class="viz-stage" id="rc-stage" style="flex-direction:column;align-items:stretch;justify-content:flex-end;min-height:180px"></div>
+<div class="viz-status" id="rc-msg">Choisir une fonction et cliquer sur « Initialiser ».</div>
+</div>
+<script>
+(function () {
+  var etapes = [], k = 0;
+  var stage = document.getElementById("rc-stage");
+  var msg = document.getElementById("rc-msg");
+  var cnt = document.getElementById("rc-count");
+
+  function trace(nom, n) {
+    var E = [], pile = [], appels = 0;
+    function push(txt, m) {
+      pile.push(txt); appels++;
+      E.push({p: pile.slice(), msg: m, ret: -1, na: appels});
+    }
+    function pop(txt, val, m) {
+      E.push({p: pile.slice(), msg: m, ret: pile.length - 1, val: val, na: appels});
+      pile.pop();
+      E.push({p: pile.slice(), msg: "Le bloc est depile, la valeur " + val +
+                                    " est renvoyee a l'appelant.", ret: -1, na: appels});
+    }
+    function fact(x) {
+      push("factorielle(" + x + ")",
+           "Appel de factorielle(" + x + ") : un bloc est empile.");
+      if (x <= 1) { pop("", 1, "Cas de base : x <= 1, on renvoie 1 sans nouvel appel."); return 1; }
+      var r = fact(x - 1);
+      pop("", x * r, "Remontee : " + x + " * " + r + " = " + (x * r) + ".");
+      return x * r;
+    }
+    function fib(x) {
+      push("fib(" + x + ")", "Appel de fib(" + x + ").");
+      if (x < 2) { pop("", x, "Cas de base : fib(" + x + ") = " + x + "."); return x; }
+      var a = fib(x - 1), b = fib(x - 2);
+      pop("", a + b, "Remontee : fib(" + (x-1) + ") + fib(" + (x-2) + ") = " +
+                     a + " + " + b + " = " + (a + b) + ".");
+      return a + b;
+    }
+    var t = [];
+    for (var i = 0; i < n; i++) t.push((i + 1) * 3);
+    function som(i) {
+      push("somme(t, " + i + ")", "Appel sur le suffixe commencant a l'indice " + i + ".");
+      if (i >= t.length) { pop("", 0, "Suffixe vide : la somme vaut 0."); return 0; }
+      var r = som(i + 1);
+      pop("", t[i] + r, "Remontee : t[" + i + "] + " + r + " = " + (t[i] + r) + ".");
+      return t[i] + r;
+    }
+    E.push({p: [], msg: "Pile vide, avant le premier appel.", ret: -1, na: 0});
+    if (nom === "fact") fact(n);
+    else if (nom === "fib") fib(n);
+    else som(0);
+    E.push({p: [], msg: "Termine : " + appels + " appel(s) au total. La pile est vide.",
+            ret: -1, na: appels});
+    return E;
+  }
+
+  function render() {
+    var e = etapes[k];
+    if (!e) return;
+    if (!e.p.length) {
+      stage.innerHTML = '<div style="color:var(--color-muted);font-family:var(--font-mono);' +
+                        'font-size:.85rem;text-align:center">(pile vide)</div>';
+    } else {
+      var h = "";
+      for (var i = e.p.length - 1; i >= 0; i--) {
+        var r = (i === e.ret);
+        h += '<div class="frame' + (r ? " returning" : "") + '">' + e.p[i] +
+             (r ? "  &rarr; return " + e.val : "") + "</div>";
+      }
+      stage.innerHTML = h;
+    }
+    msg.textContent = e.msg;
+    cnt.textContent = "profondeur " + e.p.length + " — " + e.na + " appel(s) — etape " +
+                      k + "/" + (etapes.length - 1);
+  }
+
+  function init() {
+    var n = parseInt(document.getElementById("rc-n").value, 10);
+    if (isNaN(n) || n < 0) n = 0;
+    if (n > 7) n = 7;
+    etapes = trace(document.getElementById("rc-f").value, n);
+    k = 0; render();
+  }
+  document.getElementById("rc-init").onclick = init;
+  document.getElementById("rc-step").onclick = function () {
+    if (k < etapes.length - 1) k++;
+    render();
+  };
+  document.getElementById("rc-all").onclick = function () {
+    k = etapes.length - 1; render();
+  };
+  document.getElementById("rc-f").onchange = init;
+  init();
+})();
+</script>
+<h3>Recursivite et pile d'execution</h3>
+<div class="box prop"><span class="box-title">Cout en memoire</span>
+<p>Chaque appel en attente occupe un bloc sur la pile d'execution. La memoire consommee est donc
+proportionnelle a la <strong>profondeur maximale</strong> de recursion, et non au nombre total
+d'appels. Pour <code>factorielle(n)</code> : profondeur \(n\), donc \(\Theta(n)\) memoire, la ou
+la version iterative n'utilise que \(\Theta(1)\).</p>
+<pre><code class="language-python">import sys
+sys.getrecursionlimit()          # 1000 par defaut
+factorielle(3000)                # RecursionError</code></pre>
+<p>La limite protege contre le debordement de la pile systeme, qui provoquerait un plantage brutal
+du processus.</p></div>
+<h3>Recursivite terminale</h3>
+<div class="box def"><span class="box-title">Definition</span>
+<p>Un appel recursif est <strong>terminal</strong> si sa valeur est renvoyee telle quelle, sans
+aucun calcul apres le retour. Le bloc d'activation de l'appelant devient alors inutile : certains
+langages (OCaml, Scheme) l'eliminent automatiquement, ramenant la memoire a \(\Theta(1)\).</p></div>
+<pre><code class="language-python">def factorielle(n):
+    """NON terminale : il reste une multiplication apres l'appel."""
+    if n &lt;= 1:
+        return 1
+    return n * factorielle(n - 1)
+
+def factorielle_terminale(n, acc=1):
+    """TERMINALE : l'appel recursif est la derniere operation."""
+    if n &lt;= 1:
+        return acc
+    return factorielle_terminale(n - 1, acc * n)      # rien apres l'appel</code></pre>
+<div class="box warn"><span class="box-title">Python n'optimise pas la recursion terminale</span>
+<p>Contrairement a OCaml, CPython ne realise <em>pas</em> l'elimination des appels terminaux :
+<code>factorielle_terminale(3000)</code> leve toujours <code>RecursionError</code>. Guido van
+Rossum a explicitement refuse cette optimisation, qui rendrait les traces d'erreur illisibles.
+En Python, une recursion terminale se transforme donc mecaniquement en boucle
+<code>while</code> :</p>
+<pre><code class="language-python">def factorielle_iterative(n):
+    acc = 1
+    while n &gt; 1:
+        acc *= n
+        n -= 1
+    return acc</code></pre></div>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">2</span><span>Prouver, analyser, memoiser</span></h2>
+<h3>Prouver une fonction recursive</h3>
+<div class="box method"><span class="box-title">Methode</span>
+<p><strong>Terminaison</strong> : exhiber une quantite entiere positive (un <em>variant</em>) qui
+decroit strictement a chaque appel recursif. Les cas de base doivent etre atteints pour les
+valeurs minimales de ce variant.</p>
+<p><strong>Correction</strong> : par <strong>recurrence</strong> sur le variant. On suppose la
+fonction correcte pour toutes les valeurs strictement plus petites (hypothese de recurrence
+forte) et on montre qu'elle l'est pour la valeur courante.</p></div>
+<div class="box example"><span class="box-title">Exemple redige — puissance rapide</span>
+<pre><code class="language-python">def puissance(x, n):
+    """x^n pour n entier &gt;= 0. Theta(log n) multiplications."""
+    if n == 0:
+        return 1
+    if n % 2 == 0:
+        y = puissance(x, n // 2)
+        return y * y
+    return x * puissance(x, n - 1)</code></pre>
+<p><strong>Terminaison.</strong> Variant : \(n\), entier naturel. Dans le cas pair, l'appel porte
+sur \(n/2 &lt; n\) (car \(n \ge 2\) puisque \(n \ne 0\) et \(n\) pair). Dans le cas impair, il
+porte sur \(n-1 &lt; n\). Le variant decroit strictement et le cas de base \(n=0\) est atteint :
+la fonction termine.</p>
+<p><strong>Correction.</strong> Par recurrence forte sur \(n\).</p>
+<ul>
+<li><em>Base</em> : \(n=0\), la fonction renvoie 1 \(= x^0\). Correct.</li>
+<li><em>Heredite</em> : soit \(n \ge 1\), supposons le resultat vrai pour tout \(k &lt; n\).
+<ul>
+<li>Si \(n\) est pair, \(n = 2p\) avec \(p = n/2 &lt; n\). Par hypothese,
+<code>puissance(x, p)</code> vaut \(x^p\), donc la fonction renvoie
+\((x^p)^2 = x^{2p} = x^n\).</li>
+<li>Si \(n\) est impair, \(n-1 &lt; n\), donc <code>puissance(x, n-1)</code> vaut \(x^{n-1}\) et la
+fonction renvoie \(x \cdot x^{n-1} = x^n\).</li>
+</ul></li>
+</ul>
+<p><strong>Complexite.</strong> Notons \(M(n)\) le nombre de multiplications. Un cas impair est
+toujours suivi d'un cas pair, donc deux appels consecutifs au plus divisent \(n\) par 2 :
+\(M(n) \le 2\log_2 n + 1 = \Theta(\log n)\). Pour \(n = 10^6\) : une quarantaine de
+multiplications au lieu d'un million.</p></div>
+<h3>Recursivite multiple et explosion combinatoire</h3>
+<pre><code class="language-python">def fib(n):
+    """Fibonacci naif. ATTENTION : exponentiel."""
+    if n &lt; 2:
+        return n
+    return fib(n - 1) + fib(n - 2)</code></pre>
+<div class="box prop"><span class="box-title">Nombre d'appels</span>
+<p>Notons \(A(n)\) le nombre total d'appels. On a \(A(0)=A(1)=1\) et
+\(A(n) = 1 + A(n-1) + A(n-2)\). On montre par recurrence que \(A(n) = 2F_{n+1} - 1\), ou \(F\) est
+la suite de Fibonacci. Comme \(F_n \sim \frac{\varphi^n}{\sqrt5}\) avec
+\(\varphi = \frac{1+\sqrt5}{2} \approx 1{,}618\), on obtient
+\[ A(n) = \Theta(\varphi^n) : \text{croissance EXPONENTIELLE}. \]</p>
+<table>
+<thead><tr><th>\(n\)</th><th>Appels</th><th>Temps</th></tr></thead>
+<tbody>
+<tr><td>20</td><td>21 891</td><td>&lt; 0,01 s</td></tr>
+<tr><td>30</td><td>2 692 537</td><td>0,4 s</td></tr>
+<tr><td>40</td><td>331 160 281</td><td>50 s</td></tr>
+<tr><td>50</td><td>4 x 10<sup>10</sup></td><td>&gt; 1 heure</td></tr>
+</tbody></table>
+<p>La cause : <code>fib(n-2)</code> est recalcule des milliards de fois. L'arbre des appels
+contient d'enormes redondances.</p></div>
+<div class="box method"><span class="box-title">La solution : memoisation</span>
+<pre><code class="language-python">def fib_memo(n, cache=None):
+    """Fibonacci memoise : Theta(n) appels, Theta(n) memoire."""
+    if cache is None:
+        cache = {}
+    if n &lt; 2:
+        return n
+    if n not in cache:
+        cache[n] = fib_memo(n-1, cache) + fib_memo(n-2, cache)
+    return cache[n]
+
+from functools import lru_cache
+@lru_cache(maxsize=None)
+def fib_cache(n):
+    return n if n &lt; 2 else fib_cache(n-1) + fib_cache(n-2)
+
+def fib_iteratif(n):
+    """Theta(n) temps, Theta(1) memoire : la meilleure version."""
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+assert fib_memo(100) == fib_iteratif(100) == 354224848179261915075</code></pre>
+<p>Chaque valeur n'est calculee qu'une fois : on passe de \(\Theta(\varphi^n)\) a
+\(\Theta(n)\). C'est le principe de la <strong>programmation dynamique</strong>.</p></div>
+<h3>Diviser pour regner</h3>
+<div class="box def"><span class="box-title">Le schema</span>
+<p>Trois etapes : <em>diviser</em> le probleme en sous-problemes independants,
+<em>regner</em> (les resoudre recursivement), <em>combiner</em> les solutions.</p>
+<p>La complexite verifie alors une recurrence \(T(n) = a\,T(n/b) + f(n)\), ou \(a\) est le nombre
+de sous-problemes et \(n/b\) leur taille.</p></div>
+<table>
+<thead><tr><th>Algorithme</th><th>Recurrence</th><th>Complexite</th></tr></thead>
+<tbody>
+<tr><td>Recherche dichotomique</td><td>\(T(n) = T(n/2) + \Theta(1)\)</td><td>\(\Theta(\log n)\)</td></tr>
+<tr><td>Tri fusion</td><td>\(T(n) = 2T(n/2) + \Theta(n)\)</td><td>\(\Theta(n\log n)\)</td></tr>
+<tr><td>Puissance rapide</td><td>\(T(n) = T(n/2) + \Theta(1)\)</td><td>\(\Theta(\log n)\)</td></tr>
+<tr><td>Fibonacci naif</td><td>\(T(n) = T(n-1) + T(n-2) + \Theta(1)\)</td>
+<td>\(\Theta(\varphi^n)\)</td></tr>
+<tr><td>Tours de Hanoi</td><td>\(T(n) = 2T(n-1) + \Theta(1)\)</td><td>\(\Theta(2^n)\)</td></tr>
+</tbody></table>
+<p>Retenir la difference cruciale : diviser la taille (\(n/2\)) donne des logarithmes ; la
+<em>decrementer</em> (\(n-1\)) avec deux appels donne des exponentielles.</p>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">3</span><span>Grands schemas recursifs</span></h2>
+<h3>Exemples fondamentaux</h3>
+<div class="box example"><span class="box-title">Tours de Hanoi</span>
+<p>Deplacer \(n\) disques de la tige \(A\) vers \(C\) en utilisant \(B\), sans jamais poser un
+disque sur un plus petit.</p>
+<pre><code class="language-python">def hanoi(n, depart="A", arrivee="C", intermediaire="B", mouvements=None):
+    """Deplace n disques. Renvoie la liste des mouvements."""
+    if mouvements is None:
+        mouvements = []
+    if n == 0:
+        return mouvements
+    hanoi(n-1, depart, intermediaire, arrivee, mouvements)   # 1. les n-1 du dessus
+    mouvements.append((depart, arrivee))                     # 2. le plus grand
+    hanoi(n-1, intermediaire, arrivee, depart, mouvements)   # 3. on les remet dessus
+    return mouvements
+
+m = hanoi(3)
+print(len(m), m)      # 7 mouvements
+assert len(hanoi(10)) == 2**10 - 1</code></pre>
+<p><strong>Complexite.</strong> \(T(n) = 2T(n-1) + 1\) avec \(T(0)=0\). En posant
+\(u_n = T(n)+1\), il vient \(u_n = 2u_{n-1}\), donc \(u_n = 2^n\) et
+\[ T(n) = 2^n - 1. \]
+C'est <strong>optimal</strong> : on montre par recurrence que tout deplacement du plus grand
+disque exige d'avoir prealablement deplace les \(n-1\) autres. Pour \(n = 64\) (la legende), a
+raison d'un disque par seconde, il faudrait environ 585 milliards d'annees.</p></div>
+<div class="box example"><span class="box-title">Parcours d'arbre</span>
+<p>Un arbre binaire est <code>None</code> (vide) ou un triplet
+<code>(valeur, gauche, droite)</code> : la definition est elle-meme recursive, les algorithmes le
+sont donc naturellement.</p>
+<pre><code class="language-python">def taille(a):
+    """Nombre de noeuds."""
+    return 0 if a is None else 1 + taille(a[1]) + taille(a[2])
+
+def hauteur(a):
+    """Hauteur : -1 pour l'arbre vide, 0 pour une feuille."""
+    return -1 if a is None else 1 + max(hauteur(a[1]), hauteur(a[2]))
+
+def infixe(a):
+    """Parcours gauche - racine - droite."""
+    return [] if a is None else infixe(a[1]) + [a[0]] + infixe(a[2])
+
+def prefixe(a):
+    return [] if a is None else [a[0]] + prefixe(a[1]) + prefixe(a[2])
+
+def miroir(a):
+    """Arbre symetrique."""
+    return None if a is None else (a[0], miroir(a[2]), miroir(a[1]))
+
+A = (1, (2, (4, None, None), (5, None, None)), (3, None, None))
+assert taille(A) == 5 and hauteur(A) == 2
+assert infixe(A) == [4, 2, 5, 1, 3]
+assert prefixe(A) == [1, 2, 4, 5, 3]
+assert infixe(miroir(A)) == [3, 1, 5, 2, 4]</code></pre>
+<p>Chaque fonction suit le meme moule : cas de base pour l'arbre vide, puis combinaison des
+resultats des deux sous-arbres. La complexite est \(\Theta(n)\) pour <code>taille</code> et
+<code>hauteur</code>, mais \(\Theta(n^2)\) au pire pour <code>infixe</code> a cause des
+concatenations de listes (a corriger en accumulant dans une liste passee en parametre).</p></div>
+<div class="box example"><span class="box-title">Backtracking : les \(n\) reines</span>
+<p>Placer \(n\) reines sur un echiquier \(n\times n\) sans qu'aucune n'en menace une autre.</p>
+<pre><code class="language-python">def n_reines(n):
+    """Nombre de solutions au probleme des n reines."""
+    def compatible(colonnes, c):
+        """La reine en (ligne len(colonnes), colonne c) est-elle sure ?"""
+        ligne = len(colonnes)
+        for l, col in enumerate(colonnes):
+            if col == c or abs(col - c) == abs(l - ligne):    # colonne ou diagonale
+                return False
+        return True
+
+    def place(colonnes):
+        if len(colonnes) == n:
+            return 1                          # une solution complete
+        total = 0
+        for c in range(n):
+            if compatible(colonnes, c):
+                total += place(colonnes + [c])   # on essaie, on explore
+        return total                             # ... puis on revient (backtrack)
+
+    return place([])
+
+assert [n_reines(k) for k in range(1, 9)] == [1, 0, 0, 2, 10, 4, 40, 92]</code></pre>
+<p>Le <strong>retour sur trace</strong> (backtracking) explore un arbre de choix, en elaguant des
+qu'une contrainte est violee. Sans elagage, il faudrait examiner \(n^n\) placements ; l'elagage
+reduit considerablement l'exploration, meme si le probleme reste exponentiel.</p></div>
+<h3>Recursivite ou iteration ?</h3>
+<table>
+<thead><tr><th></th><th>Recursivite</th><th>Iteration</th></tr></thead>
+<tbody>
+<tr><td>Lisibilite</td><td>proche de la definition mathematique</td><td>plus verbeuse sur les
+structures arborescentes</td></tr>
+<tr><td>Memoire</td><td>\(\Theta(\text{profondeur})\) sur la pile</td><td>\(\Theta(1)\)
+souvent</td></tr>
+<tr><td>Vitesse</td><td>surcout d'appel (environ 1 µs par appel en Python)</td>
+<td>plus rapide</td></tr>
+<tr><td>Limite</td><td>1000 appels par defaut</td><td>aucune</td></tr>
+<tr><td>Naturelle pour</td><td>arbres, diviser pour regner, backtracking</td>
+<td>parcours lineaires, accumulations</td></tr>
+</tbody></table>
+<div class="box method"><span class="box-title">Regle pratique</span>
+<p>Utiliser la recursivite quand la <em>structure du probleme</em> est recursive (arbre, division
+en sous-problemes). Preferer l'iteration pour les parcours lineaires. Toujours memoiser des qu'un
+meme sous-probleme peut etre rencontre plusieurs fois.</p></div>
+<div class="keypoints">
+<h3>L'essentiel du chapitre</h3>
+<ul>
+<li>Toute fonction recursive doit avoir un <strong>cas de base</strong> et progresser vers
+lui.</li>
+<li>La memoire consommee est proportionnelle a la <strong>profondeur</strong>, pas au nombre
+d'appels.</li>
+<li>Terminaison : un variant entier positif strictement decroissant. Correction : recurrence forte
+sur ce variant.</li>
+<li>Python n'optimise pas la recursion terminale : la transformer en boucle.</li>
+<li>La recursivite multiple sans memoisation est exponentielle
+(<code>fib</code> : \(\Theta(\varphi^n)\)).</li>
+<li>Diviser la taille donne des logarithmes ; la decrementer avec deux appels donne des
+exponentielles.</li>
+<li>Diviser pour regner et backtracking sont les deux grands schemas recursifs.</li>
+</ul>
+</div>
+</section><div class="exo-banner"><div><strong>Fiche d'exercices — chapitre 14</strong><span>Enonces gradues, du calcul d'application au niveau concours, avec corriges detailles.</span></div><a href="../exercices/14-la-recursivite.html">Ouvrir la fiche →</a></div></main><nav class="lesson-nav"><a class="" href="13-algorithmes-de-recherches.html"><span class="dir">&lt;- Chapitre 13</span><span class="ttl">Algorithmes de recherches</span></a><a class="next" href="15-correction-et-terminaison.html"><span class="dir">Chapitre 15 -&gt;</span><span class="ttl">Correction et Terminaison</span></a></nav><footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

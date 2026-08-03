@@ -1,0 +1,456 @@
+<div
+  style="font-family: Arial,Helvetica,sans-serif; background: #ffffff; color: #1e293b; line-height: 1.65; padding: 0; margin: 0;">
+  <!-- HERO BANNER -->
+  <div
+    style="background: #0d1117; color: #ffffff; padding: 28px 32px; border-radius: 10px; margin-bottom: 24px;">
+    <p
+      style="margin: 0 0 6px 0; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #58a6ff; font-weight: bold;">
+       Informatique commune</p>
+    <h1
+      style="margin: 0 0 10px 0; font-size: 28px; font-weight: bold; color: #ffffff;">
+      Résolution numérique des équations différentielles</h1>
+    <p style="margin: 0; font-size: 15px; color: #c9d1d9;">Méthodes d'Euler,
+      Runge-Kutta, systèmes différentiels</p>
+  </div>
+  <!-- SOMMAIRE -->
+  <div
+    style="background: #eaf4fb; border-left: 4px solid #3498db; padding: 14px 18px; border-radius: 4px; margin: 20px 0;">
+    <p style="margin: 0 0 8px 0; font-weight: bold; color: #1e40af;">📋 Sommaire
+    </p>
+    <ol style="margin: 0; padding-left: 22px; color: #1e293b;">
+      <li>Problème de Cauchy et champ de vecteurs</li>
+      <li>Méthode d'Euler explicite et implicite</li>
+      <li>Schéma numérique, ordre et consistance</li>
+      <li>Méthodes de Runge-Kutta (point milieu, Heun, RK4)</li>
+      <li>Systèmes différentiels et équations d'ordre supérieur</li>
+      <li>Utilisation de la fonction <code>odeint</code></li>
+    </ol>
+  </div>
+  <!-- SECTION 1 -->
+  <h2
+    style="color: #3498db; font-size: 22px; border-bottom: 2px solid #3498db; padding-bottom: 6px; margin-top: 32px;">
+    1. Problème de Cauchy</h2>
+  <p style="margin: 12px 0;">On s'intéresse aux équations différentielles
+    pouvant se mettre sous la forme :</p>
+  <p style="text-align: center; font-size: 17px; margin: 14px 0;">\[ x'(t) =
+    f(x(t),\, t) \]</p>
+  <p style="margin: 12px 0;">où \( f \) est une fonction définie sur une partie
+    \( U \subset \mathbb{R}^2 \) à valeurs dans \( \mathbb{R} \). Une
+    <strong>solution</strong> est une fonction \( x \) de classe \(
+    \mathcal{C}^1 \) sur un intervalle \( I \) telle que \( \forall t \in I,\
+    x'(t) = f(x(t), t) \).</p>
+  <p style="margin: 12px 0;">En y adjoignant une condition initiale \( (x_0,
+    t_0) \), on obtient le <strong>problème de Cauchy</strong> :</p>
+  <p style="text-align: center; font-size: 17px; margin: 14px 0;">\[
+    \begin{cases} x'(t) = f(x,t) \\ x(t_0) = x_0 \end{cases} \]</p>
+  <div
+    style="background: #fff7e6; border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 4px; margin: 16px 0;">
+    <strong style="color: #92400e;">💡 Exemple — circuit RC :</strong>
+    <p style="margin: 6px 0 0 0;">L'équation \( RC\,s' + s = e(t) \) avec \(
+      \tau = RC \) donne le problème de Cauchy :</p>
+    <p style="text-align: center; margin: 8px 0;">\[ \frac{ds}{dt} =
+      \frac{1}{\tau}\bigl(e(t) - s\bigr), \quad s(0) = \frac{q_0}{C} \]</p>
+  </div>
+  <h3 style="color: #2c3e50; font-size: 17px; margin-top: 22px;">Champ de
+    vecteurs</h3>
+  <p style="margin: 12px 0;">À l'équation \( x' = f(x,t) \) on associe
+    naturellement le champ de vecteurs \( \vec{v}(x,t) = \vec{\imath} +
+    f(x,t)\,\vec{\jmath} \).</p>
+  <p style="margin: 12px 0;">En un point solution, ce vecteur est tangent à la
+    courbe intégrale.</p>
+  <p style="margin: 12px 0;">La fonction <code
+      style="background: #0d1117; color: #ffa657; padding: 2px 5px; border-radius: 3px; font-family: monospace;">matplotlib.pyplot.quiver</code>
+    permet de tracer un tel champ.</p>
+  <!-- SECTION 2 -->
+  <h2
+    style="color: #3498db; font-size: 22px; border-bottom: 2px solid #3498db; padding-bottom: 6px; margin-top: 32px;">
+    2. Méthodes d'Euler</h2>
+  <h3 style="color: #2c3e50; font-size: 17px; margin-top: 18px;">2.1 Euler
+    explicite</h3>
+  <p style="margin: 12px 0;">On subdivise \( [t_0,\, t_0+T] \) en \( n+1 \)
+    points \( t_0 &lt; t_1 &lt; \dots &lt; t_n \) et on approche :</p>
+  <p style="text-align: center; font-size: 17px; margin: 14px 0;">\[ x(t_{k+1})
+    - x(t_k) = \int_{t_k}^{t_{k+1}} f(x(t),t)\,dt \]</p>
+  <p style="margin: 12px 0;">par la méthode du <strong>rectangle gauche</strong>
+    (\( (t_{k+1}-t_k)\,f(x(t_k),t_k) \)).</p>
+  <p style="margin: 12px 0;">En posant \( h_k = t_{k+1}-t_k \) :</p>
+  <div
+    style="background: #ecfdf5; border-left: 4px solid #10b981; padding: 14px 18px; border-radius: 4px; margin: 16px 0; text-align: center; font-size: 18px;">
+    \[ \boxed{\;x_{k+1} = x_k + h_k\, f(x_k,\, t_k)\;} \]</div>
+  <p style="margin: 12px 0;">Seul le premier point \( x_0 \) est exact ; les
+    suivants cumulent l'erreur.</p>
+  <p style="margin: 12px 0;">Ce phénomène s'atténue lorsque la subdivision
+    s'affine mais ne disparaît pas.</p>
+  <h3 style="color: #2c3e50; font-size: 17px; margin-top: 22px;">2.2 Euler
+    implicite</h3>
+  <p style="margin: 12px 0;">Avec la méthode du <strong>rectangle
+      droit</strong>, on obtient la relation :</p>
+  <div
+    style="background: #fef3f2; border-left: 4px solid #ef4444; padding: 14px 18px; border-radius: 4px; margin: 16px 0; text-align: center; font-size: 18px;">
+    \[ x_{k+1} = x_k + h_k\, f(x_{k+1},\, t_{k+1}) \]</div>
+  <p style="margin: 12px 0;">Cette équation n'est pas explicite : \( x_{k+1} \)
+    apparaît des deux côtés.</p>
+  <p style="margin: 12px 0;">Il faut en général coupler avec une méthode de
+    résolution numérique (Newton-Raphson). </p>
+  <p style="margin: 12px 0;">En contrepartie, la méthode est <strong>plus stable
+      à long terme</strong>.</p>
+  <!-- COMPARAISON -->
+  <table style="width: 100%; border-collapse: collapse; margin: 18px 0;">
+    <thead>
+      <tr style="background: #3498db; color: #ffffff;">
+        <th
+          style="padding: 10px 14px; text-align: left; border: 1px solid #2980b9;">
+          Critère</th>
+        <th
+          style="padding: 10px 14px; text-align: left; border: 1px solid #2980b9;">
+          Euler explicite</th>
+        <th
+          style="padding: 10px 14px; text-align: left; border: 1px solid #2980b9;">
+          Euler implicite</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background: #f8fafc;">
+        <td
+          style="padding: 8px 14px; border: 1px solid #cbd5e1; font-weight: bold;">
+          Calcul</td>
+        <td style="padding: 8px 14px; border: 1px solid #cbd5e1;">Direct</td>
+        <td style="padding: 8px 14px; border: 1px solid #cbd5e1;">Équation à
+          résoudre à chaque pas</td>
+      </tr>
+      <tr>
+        <td
+          style="padding: 8px 14px; border: 1px solid #cbd5e1; font-weight: bold;">
+          Coût</td>
+        <td style="padding: 8px 14px; border: 1px solid #cbd5e1;">Faible</td>
+        <td style="padding: 8px 14px; border: 1px solid #cbd5e1;">Élevé</td>
+      </tr>
+      <tr style="background: #f8fafc;">
+        <td
+          style="padding: 8px 14px; border: 1px solid #cbd5e1; font-weight: bold;">
+          Stabilité</td>
+        <td style="padding: 8px 14px; border: 1px solid #cbd5e1;">Fragile sur le
+          long terme</td>
+        <td style="padding: 8px 14px; border: 1px solid #cbd5e1;">Stable</td>
+      </tr>
+      <tr>
+        <td
+          style="padding: 8px 14px; border: 1px solid #cbd5e1; font-weight: bold;">
+          Ordre</td>
+        <td style="padding: 8px 14px; border: 1px solid #cbd5e1;">1</td>
+        <td style="padding: 8px 14px; border: 1px solid #cbd5e1;">1</td>
+      </tr>
+    </tbody>
+  </table>
+  <!-- SECTION 3 -->
+  <h2
+    style="color: #3498db; font-size: 22px; border-bottom: 2px solid #3498db; padding-bottom: 6px; margin-top: 32px;">
+    3. Schéma numérique</h2>
+  <p style="margin: 12px 0;">Un <strong>schéma numérique explicite à un
+      pas</strong> est une récurrence de la forme :</p>
+  <p style="text-align: center; font-size: 17px; margin: 14px 0;">\[ x_{k+1} =
+    x_k + h_k\, \varphi(x_k,\, t_k,\, h_k) \]</p>
+  <p style="margin: 12px 0;">où \( \varphi(x,t,h) \) représente la pente choisie
+    pour approcher la dérivée entre \( t \) et \( t+h \). Pour Euler explicite,
+    \( \varphi(x,t,h) = f(x,t) \).</p>
+  <h3 style="color: #2c3e50; font-size: 17px; margin-top: 22px;">Erreur de
+    consistance</h3>
+  <div
+    style="background: #eaf4fb; border-left: 4px solid #3498db; padding: 14px 18px; border-radius: 4px; margin: 16px 0;">
+    <p style="margin: 0 0 6px 0;"><strong>Définition :</strong> L'erreur de
+      consistance est la suite :</p>
+    <p style="text-align: center; margin: 8px 0;">\[ e_{k+1} = x(t_{k+1}) -
+      x(t_k) - h_k\, \varphi(x(t_k),\, t_k,\, h_k) \]</p>
+    <p style="margin: 8px 0 0 0;">où \( x \) désigne la solution exacte. Le
+      schéma est d'<strong>ordre \( p \)</strong> si \( e_{k+1} = O(h_k^{p+1})
+      \).</p>
+  </div>
+  <p style="margin: 12px 0;">La méthode est <strong>consistante</strong> si \(
+    \lim\limits_{n\to+\infty} \sum_{k=1}^{n} e_k = 0 \).</p>
+  <div
+    style="background: #fff7e6; border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 4px; margin: 16px 0;">
+    <strong style="color: #92400e;">📌 Théorème :</strong> Si \( f \) est de
+    classe \( \mathcal{C}^1 \), la méthode d'Euler est consistante et d'ordre
+    <strong>1</strong>.</div>
+  <!-- SECTION 4 -->
+  <h2
+    style="color: #3498db; font-size: 22px; border-bottom: 2px solid #3498db; padding-bottom: 6px; margin-top: 32px;">
+    4. Méthodes de Runge-Kutta</h2>
+  <h3 style="color: #2c3e50; font-size: 17px; margin-top: 18px;">4.1 Méthode du
+    point milieu</h3>
+  <p style="margin: 12px 0;">La pente de la corde \( [M_k M_{k+1}] \) est
+    souvent mieux approchée par la pente au point milieu \( t_k + h_k/2 \) qu'en
+    \( t_k \). D'où le schéma :</p>
+  <div
+    style="background: #ecfdf5; border-left: 4px solid #10b981; padding: 14px 18px; border-radius: 4px; margin: 16px 0; text-align: center; font-size: 18px;">
+     \( x_demi = x_k + (h_k/2) * <span class="nolink">\(f</span>(x_k, t_k)
+    \)<br> \( x_(k+1) = x_k + h_k * <span class="nolink">\(f</span>(x_demi, t_k
+    + h_k/2) \)</div>
+  <p style="margin: 12px 0;">Le schéma correspond à \( \varphi(x,t,h) =
+    f\!\left(x + \dfrac{h}{2} f(x,t),\ t + \dfrac{h}{2}\right) \). C'est une
+    méthode consistante <strong>d'ordre 2</strong>.</p>
+  <h3 style="color: #2c3e50; font-size: 17px; margin-top: 22px;">4.2 Méthodes de
+    Runge-Kutta générales (RK<sub>s</sub>)</h3>
+  <p style="margin: 12px 0;">Une méthode RK à \( s \) étages est définie par :
+  </p>
+  <p style="text-align: center; font-size: 16px; margin: 14px 0;">\[ k_i =
+    f\!\left(x + h\sum_{j=1}^{i-1} a_{ij} k_j,\ t + c_i h\right),\qquad
+    \varphi(x,t,h) = \sum_{i=1}^{s} b_i\, k_i \]</p>
+  <p style="margin: 12px 0;">Avec \( c_1 = 0 \), \( c_i = \sum_{j=1}^{i-1}
+    a_{ij} \) et \( \sum b_i = 1 \). On représente ces coefficients dans un
+    <strong>tableau de Butcher</strong>.</p>
+  <h3 style="color: #2c3e50; font-size: 17px; margin-top: 22px;">4.3 Méthodes
+    classiques</h3>
+  <table style="width: 100%; border-collapse: collapse; margin: 14px 0;">
+    <thead>
+      <tr style="background: #3498db; color: #ffffff;">
+        <th style="padding: 10px; text-align: left; border: 1px solid #2980b9;">
+          Méthode</th>
+        <th style="padding: 10px; text-align: left; border: 1px solid #2980b9;">
+          Ordre</th>
+        <th style="padding: 10px; text-align: left; border: 1px solid #2980b9;">
+          Formule de \( \varphi \)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background: #f8fafc;">
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">
+          <strong>Euler</strong></td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">1</td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">\( f(x,t) \)
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;"><strong>Point
+            milieu</strong></td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">2</td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">\( f(x +
+          \tfrac{h}{2} f(x,t),\ t + \tfrac{h}{2}) \)</td>
+      </tr>
+      <tr style="background: #f8fafc;">
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">
+          <strong>Heun</strong></td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">2</td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">\(
+          \tfrac{1}{2}\bigl(f(x,t) + f(x+hf(x,t),\,t+h)\bigr) \)</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">
+          <strong>RK4</strong></td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">4</td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">\(
+          \tfrac{1}{6}(k_1 + 2k_2 + 2k_3 + k_4) \)</td>
+      </tr>
+    </tbody>
+  </table>
+  <div
+    style="background: #ecfdf5; border-left: 4px solid #10b981; padding: 14px 18px; border-radius: 4px; margin: 18px 0;">
+    <p style="margin: 0;"><strong>RK4 en détail.</strong> Avec \( h \) le pas :
+    </p>
+    <p style="margin: 8px 0; font-size: 15px;">\( k_1 = f(x,t) \)<br>\( k_2 =
+      f\!\left(x + \tfrac{h}{2} k_1,\ t + \tfrac{h}{2}\right) \)<br>\( k_3 =
+      f\!\left(x + \tfrac{h}{2} k_2,\ t + \tfrac{h}{2}\right) \)<br>\( k_4 =
+      f\!\left(x + h\, k_3,\ t + h\right) \)<br>\( x_{k+1} = x_k +
+      \tfrac{h}{6}\,(k_1 + 2k_2 + 2k_3 + k_4) \)</p>
+    <p style="margin: 6px 0 0 0;">C'est la méthode explicite <strong>la plus
+        couramment utilisée</strong>.</p>
+  </div>
+  <!-- SECTION 5 -->
+  <h2
+    style="color: #3498db; font-size: 22px; border-bottom: 2px solid #3498db; padding-bottom: 6px; margin-top: 32px;">
+    5. Systèmes différentiels</h2>
+  <h3 style="color: #2c3e50; font-size: 17px; margin-top: 18px;">5.1 Mise sous
+    forme vectorielle</h3>
+  <p style="margin: 12px 0;">Un système de \( p \) équations peut s'écrire sous
+    forme vectorielle \( X' = F(X, t) \) où \( X = (x_1, \dots, x_p) \) et \( F
+    = (f_1, \dots, f_p) \). <strong>Toutes les méthodes précédentes s'étendent
+      directement</strong> au cas vectoriel.</p>
+  <p style="margin: 12px 0;">Pour Euler, par exemple :</p>
+  <div
+    style="background: #ecfdf5; border-left: 4px solid #10b981; padding: 14px 18px; border-radius: 4px; margin: 14px 0; text-align: center; font-size: 17px;">
+    \[ X_{k+1} = X_k + h_k\, F(X_k,\, t_k) \]</div>
+  <h3 style="color: #2c3e50; font-size: 17px; margin-top: 22px;">5.2 Équations
+    d'ordre 2</h3>
+  <p style="margin: 12px 0;">Une équation \( x'' = f(x, x', t) \) se ramène au
+    système :</p>
+  <p style="text-align: center; font-size: 17px; margin: 14px 0;">\[
+    \begin{cases} x' = y \\ y' = f(x, y, t) \end{cases} \]</p>
+  <div
+    style="background: #fff7e6; border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 4px; margin: 16px 0;">
+    <strong style="color: #92400e;">💡 Pendule pesant.</strong>
+    <p style="margin: 6px 0;">\( \ddot{\theta} + \omega^2 \sin\theta = 0 \)
+      devient :</p>
+    <p style="text-align: center; margin: 6px 0;">\[ \begin{cases} \dot{\theta}
+      = \theta_2 \\ \dot{\theta_2} = -\omega^2 \sin\theta \end{cases} \]</p>
+  </div>
+  <!-- SECTION 6 -->
+  <h2
+    style="color: #3498db; font-size: 22px; border-bottom: 2px solid #3498db; padding-bottom: 6px; margin-top: 32px;">
+    6. La fonction <code
+      style="background: #0d1117; color: #ffa657; padding: 2px 8px; border-radius: 4px; font-size: 18px;">odeint</code>
+  </h2>
+  <p style="margin: 12px 0;">La fonction <code
+      style="background: #f3f4f6; padding: 2px 6px; border-radius: 3px;">odeint</code>
+    du module <code
+      style="background: #f3f4f6; padding: 2px 6px; border-radius: 3px;">scipy.integrate</code>
+    résout numériquement un système différentiel avec des méthodes avancées
+    (bien plus précises qu'Euler).</p>
+  <div
+    style="background: #0d1117; color: #e6edf3; padding: 16px 20px; border-radius: 6px; margin: 14px 0; font-family: 'Courier New',monospace; font-size: 14px; line-height: 1.55;">
+    <span style="color: #c9d1d9;">&gt;&gt;&gt;</span> <span
+      style="color: #79c0ff;">from</span> scipy.integrate <span
+      style="color: #79c0ff;">import</span> odeint<br><span
+      style="color: #c9d1d9;">&gt;&gt;&gt;</span> y = odeint(<span
+      style="color: #ffa657;">func</span>, <span
+      style="color: #ffa657;">y0</span>, <span style="color: #ffa657;">t</span>)
+  </div>
+  <table style="width: 100%; border-collapse: collapse; margin: 14px 0;">
+    <thead>
+      <tr style="background: #3498db; color: #ffffff;">
+        <th style="padding: 10px; text-align: left; border: 1px solid #2980b9;">
+          Paramètre</th>
+        <th style="padding: 10px; text-align: left; border: 1px solid #2980b9;">
+          Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background: #f8fafc;">
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;"><code>func(y,
+            t)</code></td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">Fonction qui
+          retourne la dérivée \( y' \) (scalaire ou liste)</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">
+          <code>y0</code></td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">Condition
+          initiale (scalaire ou vecteur)</td>
+      </tr>
+      <tr style="background: #f8fafc;">
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;"><code>t</code>
+        </td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">Tableau des
+          instants où calculer la solution (<code>t[0] = t0</code>)</td>
+      </tr>
+    </tbody>
+  </table>
+  <p style="margin: 12px 0;"><strong>Retour :</strong> un tableau de forme
+    <code>(len(t), len(y0))</code>. Chaque ligne est l'état du système à un
+    instant.</p>
+  <h3 style="color: #2c3e50; font-size: 17px; margin-top: 22px;">Exemple —
+    équation scalaire (circuit RC)</h3>
+  <div
+    style="background: #0d1117; color: #e6edf3; padding: 16px 20px; border-radius: 6px; margin: 14px 0; font-family: 'Courier New',monospace; font-size: 14px; line-height: 1.55;">
+    <span style="color: #79c0ff;">def</span> <span
+      style="color: #d2a8ff;">f</span>(s, t):<br>    <span
+      style="color: #79c0ff;">return</span> (e(t) - s) / tau<br><br>t =
+    np.linspace(<span style="color: #79c0ff;">0</span>, <span
+      style="color: #79c0ff;">0.01</span>, <span
+      style="color: #79c0ff;">200</span>)<br>s = odeint(f, q0/C,
+    t)<br>plt.plot(t, s)</div>
+  <h3 style="color: #2c3e50; font-size: 17px; margin-top: 22px;">Exemple —
+    équation d'ordre 2 (pendule)</h3>
+  <div
+    style="background: #0d1117; color: #e6edf3; padding: 16px 20px; border-radius: 6px; margin: 14px 0; font-family: 'Courier New',monospace; font-size: 14px; line-height: 1.55;">
+    <span style="color: #79c0ff;">def</span> <span
+      style="color: #d2a8ff;">f</span>(x, t):<br>    theta, dtheta =
+    x<br>    <span style="color: #79c0ff;">return</span> [dtheta, -omega**<span
+      style="color: #79c0ff;">2</span>*np.sin(theta)]<br><br>t =
+    np.linspace(<span style="color: #79c0ff;">0</span>, <span
+      style="color: #79c0ff;">30</span>, <span
+      style="color: #79c0ff;">200</span>)<br>x = odeint(f, [theta0, <span
+      style="color: #79c0ff;">0</span>], t)<br>plt.plot(t, x[:, <span
+      style="color: #79c0ff;">0</span>])  <span style="color: #8b949e;">#
+      theta(t)</span><br>plt.plot(x[:, <span style="color: #79c0ff;">0</span>],
+    x[:, <span style="color: #79c0ff;">1</span>])  <span
+      style="color: #8b949e;"># diagramme de phases</span></div>
+  <!-- RECAP FINAL -->
+  <h2
+    style="color: #3498db; font-size: 22px; border-bottom: 2px solid #3498db; padding-bottom: 6px; margin-top: 32px;">
+    📌 Récapitulatif</h2>
+  <table style="width: 100%; border-collapse: collapse; margin: 14px 0;">
+    <thead>
+      <tr style="background: #2c3e50; color: #ffffff;">
+        <th style="padding: 10px; text-align: left; border: 1px solid #1a252f;">
+          Méthode</th>
+        <th style="padding: 10px; text-align: left; border: 1px solid #1a252f;">
+          Formule (1 pas)</th>
+        <th style="padding: 10px; text-align: left; border: 1px solid #1a252f;">
+          Ordre</th>
+        <th style="padding: 10px; text-align: left; border: 1px solid #1a252f;">
+          Usage</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background: #f8fafc;">
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;"><strong>Euler
+            explicite</strong></td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">\( x_{k+1} =
+          x_k + h\,f(x_k,t_k) \)</td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">1</td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">Pédagogique,
+          simple</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;"><strong>Euler
+            implicite</strong></td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">\( x_{k+1} =
+          x_k + h\,f(x_{k+1},t_{k+1}) \)</td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">1</td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">Systèmes
+          raides</td>
+      </tr>
+      <tr style="background: #f8fafc;">
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;"><strong>Point
+            milieu</strong></td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">RK2 au point
+          milieu</td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">2</td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">Précision
+          moyenne</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">
+          <strong>Heun</strong></td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">Moyenne des
+          pentes en \( t \) et \( t+h \)</td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">2</td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">Équations
+          convexes</td>
+      </tr>
+      <tr style="background: #f8fafc;">
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">
+          <strong>RK4</strong></td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">4 évaluations
+          par pas</td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">4</td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">Choix par
+          défaut en pratique</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">
+          <strong>odeint</strong></td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">Méthode
+          adaptative (LSODA)</td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">variable</td>
+        <td style="padding: 8px 12px; border: 1px solid #cbd5e1;">Production /
+          recherche</td>
+      </tr>
+    </tbody>
+  </table>
+  <div
+    style="background: #eaf4fb; border-left: 4px solid #3498db; padding: 14px 18px; border-radius: 4px; margin: 20px 0;">
+    <p style="margin: 0 0 6px 0; font-weight: bold; color: #1e40af;">🎯 À
+      retenir</p>
+    <ul style="margin: 6px 0 0 0; padding-left: 20px;">
+      <li>La méthode d'Euler explicite est le point de départ : simple mais peu
+        précise</li>
+      <li>L'implicite est plus stable mais plus coûteuse (équation à résoudre à
+        chaque pas)</li>
+      <li>RK4 offre un excellent compromis précision / simplicité</li>
+      <li>Pour tout système différentiel ou équation d'ordre supérieur : se
+        ramener à \( X' = F(X,t) \)</li>
+      <li>En pratique : utiliser <code>scipy.integrate.odeint</code></li>
+    </ul>
+  </div>
+</div>

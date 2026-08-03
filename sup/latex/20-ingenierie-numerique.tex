@@ -1,0 +1,160 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{textcomp}
+\definecolor{primary}{HTML}{026573}
+\definecolor{primdark}{HTML}{014A55}
+\definecolor{codebg}{HTML}{F1F5F6}
+\definecolor{rulegray}{HTML}{C9D4D6}
+\definecolor{calloutbg}{HTML}{F0F7F8}
+\hypersetup{colorlinks=true, linkcolor=primdark, urlcolor=primary}
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{primdark}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{primary},
+  language=Python,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single, framerule=0pt,
+  rulecolor=\color{codebg},
+  xleftmargin=8pt, xrightmargin=8pt,
+  aboveskip=10pt, belowskip=10pt,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1 {à}{{\`a}}1 {â}{{\^a}}1
+           {î}{{\^\i}}1 {ï}{{\"\i}}1 {ô}{{\^o}}1 {ö}{{\"o}}1 {ù}{{\`u}}1 {û}{{\^u}}1
+           {ü}{{\"u}}1 {ç}{{\c c}}1 {É}{{\'E}}1 {È}{{\`E}}1 {À}{{\`A}}1 {Ç}{{\c C}}1
+           {°}{{$^\circ$}}1 {’}{{'}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+           {–}{{--}}1 {—}{{---}}1 {×}{{$\times$}}1 {π}{{$\pi$}}1,
+}
+\newtcolorbox{remarquebox}{colback=calloutbg, colframe=primary,
+  boxrule=0pt, leftrule=3pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt}
+\newtcolorbox{videobox}{colback=white, colframe=primary, title=Vid\'eo,
+  boxrule=0.6pt, arc=3pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  coltitle=white, colbacktitle=primary, fonttitle=\bfseries}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{primdark} Informatique MPSI/PCSI --- Chapitre 20}
+\fancyhead[R]{\small\color{primdark} Ingénierie numérique}
+\fancyfoot[C]{\small\thepage}
+\fancyfoot[L]{\scriptsize Pr. Zouhair El Hadiq}
+\fancyfoot[R]{\scriptsize \'Edition 2025--2026}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}
+{\color{primary}\rule{\linewidth}{1.2pt}}\\[10pt]
+{\large\scshape Informatique MPSI / PCSI}\\[4pt]
+{\small Partie IV --- Calcul scientifique}\\[14pt]
+{\Huge\bfseries\color{primdark} Chapitre 20}\\[8pt]
+{\LARGE\bfseries Ingénierie numérique}\\[12pt]
+{\small Pr. Zouhair El Hadiq \quad---\quad Programme officiel AP1 \quad---\quad \'Edition 2025--2026}\\[6pt]
+{\color{primary}\rule{\linewidth}{1.2pt}}
+\end{center}
+\vspace{8pt}
+\tableofcontents
+\vspace{12pt}
+
+\section{Qu'est-ce que l'ingénierie numérique ?}
+
+De nombreux problèmes scientifiques n'ont \textbf{pas de solution exacte calculable} : résoudre $\cos x = x$, calculer $\int_0^1 e^{-x^2}\,dx$, prédire la trajectoire d'un satellite... L'\textbf{ingénierie numérique} (ou analyse numérique) consiste à calculer des \textbf{solutions approchées} de ces problèmes à l'aide d'algorithmes, avec une précision contrôlée.
+
+\subsection*{Les trois problèmes au programme}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Problème} & \textbf{Méthodes} & \textbf{Chapitre} \\
+\midrule
+Résoudre $f(x) = 0$ & dichotomie, Newton & Chapitre 21 \\
+Calculer $\int_a^b f(t)\,dt$ & rectangles, trapèzes & Chapitre 22 \\
+Résoudre $y' = f(t, y)$ & méthode d'Euler & Chapitre 23 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Le schéma général}
+
+Toutes ces méthodes suivent la même démarche : \textbf{discrétiser} le problème continu (le découper en petits pas $h$), \textbf{itérer} un calcul simple, et \textbf{contrôler l'erreur} entre la solution exacte et la solution approchée. Plus le pas $h$ est petit, plus le résultat est précis — mais plus le calcul est long : c'est le compromis précision/coût.
+
+\section{Les nombres flottants et leurs pièges}
+
+\subsection*{Représentation des réels en machine}
+
+Un ordinateur représente les réels par des \textbf{flottants} (norme IEEE 754, 64 bits) de la forme $\pm m \times 2^e$ avec une mantisse $m$ d'environ 16 chiffres décimaux significatifs. Conséquence : presque aucun réel n'est représenté exactement.
+
+\begin{lstlisting}
+0.1 + 0.2          # 0.30000000000000004
+1e16 + 1 - 1e16    # 0.0 : le 1 est "absorbé" !
+\end{lstlisting}
+
+En effet $0{,}1 = \frac{1}{10}$ n'a pas d'écriture finie en base 2, de même que $\frac{1}{3}$ n'en a pas en base 10.
+
+\subsection*{Conséquences pratiques}
+
+\begin{itemize}
+  \item \textbf{Jamais d'égalité stricte} entre flottants : tester \texttt{abs(a - b) < eps}.
+  \item \textbf{Les erreurs s'accumulent} : additionner un million de fois \texttt{0.1} ne donne pas exactement \texttt{100000}.
+  \item \textbf{Soustraire deux nombres proches} détruit la précision (cancellation).
+\end{itemize}
+
+\begin{lstlisting}
+s = 0.0
+for _ in range(10**6):
+    s += 0.1
+print(s)               # 100000.00000133288
+\end{lstlisting}
+
+\subsection*{Erreur d'une méthode numérique}
+
+L'erreur totale d'une méthode a deux sources : l'\textbf{erreur de méthode} (due à la discrétisation, elle diminue avec $h$) et l'\textbf{erreur d'arrondi} (due aux flottants, elle augmente quand le nombre d'opérations explose). On dit qu'une méthode est \textbf{d'ordre $p$} si son erreur de méthode est en $O(h^p)$ : diviser $h$ par 10 divise alors l'erreur par $10^p$.
+
+\section{Exercices}
+
+\subsection*{Exercice 1 — Flottants surprenants}
+
+Prédire puis vérifier en machine le résultat de chaque expression, et expliquer :
+
+\begin{lstlisting}
+0.1 + 0.1 + 0.1 == 0.3
+1.0 + 1e-20
+(1 + 1e-15) - 1
+2.0 ** 1024
+\end{lstlisting}
+
+\subsection*{Exercice 2 — Accumulation d'erreurs}
+
+Calculer $\sum_{k=1}^{10^7} \frac{1}{k}$ en sommant les termes du plus grand au plus petit, puis du plus petit au plus grand. Comparer les deux résultats. Quel ordre de sommation est le plus précis et pourquoi ?
+
+\subsection*{Exercice 3 — Test d'égalité robuste}
+
+Écrire une fonction \texttt{egaux(a, b, eps=1e-12)} qui teste l'égalité de deux flottants à \texttt{eps} près en valeur relative, c'est-à-dire $|a - b| \le \varepsilon \max(|a|, |b|)$. Pourquoi une tolérance relative est-elle préférable à une tolérance absolue pour de grands nombres ?
+
+\subsection*{Exercice 4 — Ordre d'une méthode}
+
+Une méthode d'intégration donne les erreurs suivantes : $2{,}5 \times 10^{-3}$ pour $h = 0{,}1$ et $2{,}5 \times 10^{-5}$ pour $h = 0{,}01$. Quel est son ordre apparent ? Quelle erreur peut-on prévoir pour $h = 0{,}001$ ?
+
+\section*{Ressources et activit\'es associ\'ees}
+\begin{itemize}
+  \item Sous-section - Recherche de zéro d’une fonction
+  \item Sous-section - Intégration numériques
+  \item Sous-section - Résolution approchée d'une équation différentielle
+\end{itemize}
+
+\end{document}

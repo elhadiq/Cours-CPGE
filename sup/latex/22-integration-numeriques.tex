@@ -1,0 +1,210 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{textcomp}
+\definecolor{primary}{HTML}{026573}
+\definecolor{primdark}{HTML}{014A55}
+\definecolor{codebg}{HTML}{F1F5F6}
+\definecolor{rulegray}{HTML}{C9D4D6}
+\definecolor{calloutbg}{HTML}{F0F7F8}
+\hypersetup{colorlinks=true, linkcolor=primdark, urlcolor=primary}
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{primdark}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{primary},
+  language=Python,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single, framerule=0pt,
+  rulecolor=\color{codebg},
+  xleftmargin=8pt, xrightmargin=8pt,
+  aboveskip=10pt, belowskip=10pt,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1 {à}{{\`a}}1 {â}{{\^a}}1
+           {î}{{\^\i}}1 {ï}{{\"\i}}1 {ô}{{\^o}}1 {ö}{{\"o}}1 {ù}{{\`u}}1 {û}{{\^u}}1
+           {ü}{{\"u}}1 {ç}{{\c c}}1 {É}{{\'E}}1 {È}{{\`E}}1 {À}{{\`A}}1 {Ç}{{\c C}}1
+           {°}{{$^\circ$}}1 {’}{{'}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+           {–}{{--}}1 {—}{{---}}1 {×}{{$\times$}}1 {π}{{$\pi$}}1,
+}
+\newtcolorbox{remarquebox}{colback=calloutbg, colframe=primary,
+  boxrule=0pt, leftrule=3pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt}
+\newtcolorbox{videobox}{colback=white, colframe=primary, title=Vid\'eo,
+  boxrule=0.6pt, arc=3pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  coltitle=white, colbacktitle=primary, fonttitle=\bfseries}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{primdark} Informatique MPSI/PCSI --- Chapitre 22}
+\fancyhead[R]{\small\color{primdark} Intégration numérique}
+\fancyfoot[C]{\small\thepage}
+\fancyfoot[L]{\scriptsize Pr. Zouhair El Hadiq}
+\fancyfoot[R]{\scriptsize \'Edition 2025--2026}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}
+{\color{primary}\rule{\linewidth}{1.2pt}}\\[10pt]
+{\large\scshape Informatique MPSI / PCSI}\\[4pt]
+{\small Partie IV --- Calcul scientifique}\\[14pt]
+{\Huge\bfseries\color{primdark} Chapitre 22}\\[8pt]
+{\LARGE\bfseries Intégration numérique}\\[12pt]
+{\small Pr. Zouhair El Hadiq \quad---\quad Programme officiel AP1 \quad---\quad \'Edition 2025--2026}\\[6pt]
+{\color{primary}\rule{\linewidth}{1.2pt}}
+\end{center}
+\vspace{8pt}
+\tableofcontents
+\vspace{12pt}
+
+\section{Le problème de l'intégration numérique}
+
+On veut calculer une valeur approchée de
+
+\[I = \int_a^b f(t)\,\mathrm{d}t\]
+
+lorsque l'on ne connaît pas de primitive de $f$ (par exemple $f(t) = e^{-t^2}$), ou lorsque $f$ n'est connue que par des mesures. L'idée commune à toutes les méthodes : \textbf{découper} $[a, b]$ en $n$ sous-intervalles de largeur $h = \frac{b-a}{n}$, de bornes $t_k = a + kh$ pour $k = 0, \dots, n$, puis approcher l'aire sur chaque sous-intervalle par une figure simple (rectangle, trapèze) et \textbf{sommer}.
+
+\subsection*{Interprétation géométrique}
+
+$I$ est l'aire algébrique entre la courbe de $f$ et l'axe des abscisses. On remplace la courbe sur chaque tranche $[t_k, t_{k+1}]$ par :
+
+\begin{itemize}
+  \item un segment horizontal $\rightarrow$ \textbf{méthode des rectangles} ;
+  \item un segment oblique joignant $(t_k, f(t_k))$ à $(t_{k+1}, f(t_{k+1}))$ $\rightarrow$ \textbf{méthode des trapèzes}.
+\end{itemize}
+
+\section{La méthode des rectangles}
+
+\subsection*{Trois variantes}
+
+Sur chaque tranche, on prend pour hauteur du rectangle la valeur de $f$ :
+
+\begin{itemize}
+  \item au bord \textbf{gauche} : $\displaystyle I \approx h \sum_{k=0}^{n-1} f(t_k)$
+  \item au bord \textbf{droit} : $\displaystyle I \approx h \sum_{k=1}^{n} f(t_k)$
+  \item au \textbf{milieu} (méthode du point milieu) : $\displaystyle I \approx h \sum_{k=0}^{n-1} f\!\left(t_k + \tfrac{h}{2}\right)$
+\end{itemize}
+
+\subsection*{Implémentation}
+
+\begin{lstlisting}
+def rectangles_gauche(f, a, b, n):
+    h = (b - a) / n
+    s = 0
+    for k in range(n):
+        s += f(a + k * h)
+    return h * s
+
+def point_milieu(f, a, b, n):
+    h = (b - a) / n
+    s = 0
+    for k in range(n):
+        s += f(a + k * h + h / 2)
+    return h * s
+\end{lstlisting}
+
+\subsection*{Précision}
+
+Pour $f$ de classe $\mathcal{C}^1$, l'erreur des rectangles (gauche ou droite) est en $O(h)$ : méthode d'\textbf{ordre 1}. La variante du point milieu est bien meilleure : erreur en $O(h^2)$, \textbf{ordre 2}.
+
+\section{La méthode des trapèzes}
+
+\subsection*{Principe et formule}
+
+L'aire du trapèze sur $[t_k, t_{k+1}]$ vaut $h \cdot \frac{f(t_k) + f(t_{k+1})}{2}$. En sommant, les points intérieurs sont comptés deux fois :
+
+\[I \approx h\left(\frac{f(a) + f(b)}{2} + \sum_{k=1}^{n-1} f(t_k)\right)\]
+
+\subsection*{Implémentation}
+
+\begin{lstlisting}
+def trapezes(f, a, b, n):
+    h = (b - a) / n
+    s = (f(a) + f(b)) / 2
+    for k in range(1, n):
+        s += f(a + k * h)
+    return h * s
+\end{lstlisting}
+
+\subsection*{Version NumPy vectorisée}
+
+\begin{lstlisting}
+import numpy as np
+
+def trapezes_np(f, a, b, n):
+    t = np.linspace(a, b, n + 1)
+    y = f(t)
+    return (b - a) / n * (np.sum(y) - (y[0] + y[-1]) / 2)
+\end{lstlisting}
+
+\subsection*{Comparaison des méthodes}
+
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Méthode} & \textbf{Erreur} & \textbf{Ordre} & \textbf{Évaluations de $f$} \\
+\midrule
+Rectangles gauche/droite & $O(h)$ & 1 & $n$ \\
+Point milieu & $O(h^2)$ & 2 & $n$ \\
+Trapèzes & $O(h^2)$ & 2 & $n + 1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Exemple sur $\int_0^1 e^t\,dt = e - 1$ avec $n = 100$ : rectangles à gauche $\approx 1{,}7097$ (erreur $\sim 8{,}6\times10^{-3}$), trapèzes $\approx 1{,}71830$ (erreur $\sim 1{,}4\times10^{-5}$).
+
+\begin{remarquebox}
+À retenir. Diviser $h$ par 10 divise l'erreur par 10 pour une méthode d'ordre 1, par 100 pour une méthode d'ordre 2.
+\end{remarquebox}
+
+\section{Exercices}
+
+\subsection*{Exercice 1 — Calcul à la main}
+
+Calculer à la main l'approximation de $\int_0^1 x^2\,dx$ par la méthode des rectangles à gauche puis des trapèzes, avec $n = 4$. Comparer à la valeur exacte $\frac{1}{3}$.
+
+\subsection*{Exercice 2 — Implémentation et test}
+
+\begin{enumerate}
+  \item Programmer \texttt{rectangles\_droite(f, a, b, n)}.
+  \item Tester les quatre méthodes du chapitre sur $\int_0^{\pi} \sin t\,dt = 2$ pour $n = 10, 100, 1000$ et présenter les erreurs dans un tableau.
+\end{enumerate}
+
+\subsection*{Exercice 3 — Ordre expérimental}
+
+Pour la méthode des trapèzes appliquée à $\int_0^1 e^t\,dt$, tracer en échelle logarithmique (\texttt{plt.loglog}) l'erreur en fonction de $n$ pour $n = 10, 10^2, \dots, 10^5$. Quelle est la pente de la droite obtenue ? Conclure sur l'ordre de la méthode.
+
+\subsection*{Exercice 4 — Fonction sans primitive explicite}
+
+Donner une valeur approchée de $\displaystyle\int_0^1 e^{-t^2}\,dt$ par la méthode des trapèzes avec une erreur estimée inférieure à $10^{-6}$ (on doublera $n$ jusqu'à ce que deux approximations successives diffèrent de moins de $10^{-6}$).
+
+\subsection*{Exercice 5 — Intégrale fonction de sa borne}
+
+Écrire une fonction \texttt{primitive(f, a, X, n)} qui renvoie deux tableaux \texttt{x} et \texttt{F} permettant de tracer $F(x) = \int_a^x f(t)\,dt$ sur $[a, X]$. Tracer ainsi la primitive de $f(t) = \frac{1}{t}$ sur $[1, 10]$ et la comparer à $\ln x$.
+
+\subsection*{Exercice 6 — Données expérimentales}
+
+La vitesse d'un mobile a été mesurée toutes les secondes : \texttt{v = [0, 4.2, 7.9, 11.3, 13.8, 15.1]} (m/s). Estimer la distance parcourue pendant ces 5 secondes par la méthode des trapèzes. Pourquoi la méthode du point milieu est-elle inutilisable ici ?
+
+\section*{Ressources et activit\'es associ\'ees}
+\begin{itemize}
+  \item Livre - Intégration Numérique
+  \item Quiz - TD/TP Intégration Numérique
+\end{itemize}
+
+\end{document}

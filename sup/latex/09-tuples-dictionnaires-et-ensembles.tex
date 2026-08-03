@@ -1,0 +1,358 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{textcomp}
+\definecolor{primary}{HTML}{026573}
+\definecolor{primdark}{HTML}{014A55}
+\definecolor{codebg}{HTML}{F1F5F6}
+\definecolor{rulegray}{HTML}{C9D4D6}
+\definecolor{calloutbg}{HTML}{F0F7F8}
+\hypersetup{colorlinks=true, linkcolor=primdark, urlcolor=primary}
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{primdark}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{primary},
+  language=Python,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single, framerule=0pt,
+  rulecolor=\color{codebg},
+  xleftmargin=8pt, xrightmargin=8pt,
+  aboveskip=10pt, belowskip=10pt,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1 {à}{{\`a}}1 {â}{{\^a}}1
+           {î}{{\^\i}}1 {ï}{{\"\i}}1 {ô}{{\^o}}1 {ö}{{\"o}}1 {ù}{{\`u}}1 {û}{{\^u}}1
+           {ü}{{\"u}}1 {ç}{{\c c}}1 {É}{{\'E}}1 {È}{{\`E}}1 {À}{{\`A}}1 {Ç}{{\c C}}1
+           {°}{{$^\circ$}}1 {’}{{'}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+           {–}{{--}}1 {—}{{---}}1 {×}{{$\times$}}1 {π}{{$\pi$}}1,
+}
+\newtcolorbox{remarquebox}{colback=calloutbg, colframe=primary,
+  boxrule=0pt, leftrule=3pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt}
+\newtcolorbox{videobox}{colback=white, colframe=primary, title=Vid\'eo,
+  boxrule=0.6pt, arc=3pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  coltitle=white, colbacktitle=primary, fonttitle=\bfseries}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{primdark} Informatique MPSI/PCSI --- Chapitre 9}
+\fancyhead[R]{\small\color{primdark} Tuples, dictionnaires et ensembles}
+\fancyfoot[C]{\small\thepage}
+\fancyfoot[L]{\scriptsize Pr. Zouhair El Hadiq}
+\fancyfoot[R]{\scriptsize \'Edition 2025--2026}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}
+{\color{primary}\rule{\linewidth}{1.2pt}}\\[10pt]
+{\large\scshape Informatique MPSI / PCSI}\\[4pt]
+{\small Partie II --- Structures de données}\\[14pt]
+{\Huge\bfseries\color{primdark} Chapitre 9}\\[8pt]
+{\LARGE\bfseries Tuples, dictionnaires et ensembles}\\[12pt]
+{\small Pr. Zouhair El Hadiq \quad---\quad Programme officiel AP1 \quad---\quad \'Edition 2025--2026}\\[6pt]
+{\color{primary}\rule{\linewidth}{1.2pt}}
+\end{center}
+\vspace{8pt}
+\tableofcontents
+\vspace{12pt}
+
+\section{Résumé Tuple, Dictonnaires Et Ensembes (Védio)}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://www.youtube.com/embed/6bKjiHM8_aA}
+\end{videobox}
+
+\section{Les tuples – Introduction et utilisation}
+
+\subsection*{Les tuples en Python — Introduction et utilisation}
+
+Un \textbf{tuple} est une structure de données similaire à une liste, mais \textbf{non modifiable} (on dit qu’il est \emph{immutable}). Il permet de regrouper plusieurs valeurs dans une même variable.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{1. Définition}
+
+Un tuple est défini à l’aide de \textbf{parenthèses} :
+
+\begin{lstlisting}
+T = (4, 7, 2, 9)
+U = ("abc", 5, True)
+V = ()            # tuple vide
+W = (5,)          # tuple à un seul élément (virgule obligatoire)
+\end{lstlisting}
+
+Les éléments peuvent être de types différents (comme les listes).
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{2. Propriétés principales}
+
+\begin{itemize}
+  \item Les tuples sont \textbf{immutables} : on ne peut pas modifier les éléments.
+  \item Ils conservent l'ordre des éléments.
+  \item Ils sont accessibles par indices :
+\end{itemize}
+
+\begin{lstlisting}
+T = (4, 7, 2, 9)
+
+T[0]   # 4
+T[2]   # 2
+T[-1]  # 9
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{3. Pourquoi utiliser des tuples ?}
+
+Les tuples sont utiles lorsque :
+
+\begin{itemize}
+  \item les données ne doivent pas être modifiées,
+  \item on veut plus de sécurité dans les structures de données,
+  \item on veut une structure plus rapide qu'une liste,
+  \item on veut retourner plusieurs valeurs d’une fonction.
+\end{itemize}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{4. Retour multiple d’une fonction}
+
+Les fonctions Python peuvent retourner plusieurs valeurs grâce aux tuples :
+
+\begin{lstlisting}
+def min_max(L):
+    return min(L), max(L)
+
+a, b = min_max([4, 2, 8, 1])
+# a = 1
+# b = 8
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{5. Parcours d’un tuple}
+
+\begin{lstlisting}
+T = (12, 5, 10, 14)
+
+for x in T:
+    print(x)
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{6. Quelques opérations possibles}
+
+\begin{lstlisting}
+T = (1, 2, 3)
+U = (4, 5)
+
+T + U        # (1, 2, 3, 4, 5)
+T * 3        # (1, 2, 3, 1, 2, 3, 1, 2, 3)
+len(T)       # 3
+\end{lstlisting}
+
+Attention : contrairement aux listes, aucune opération ne peut modifier le tuple.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{7. Exemple d’utilisation typique}
+
+Les tuples sont souvent utilisés pour représenter :
+
+\begin{itemize}
+  \item les coordonnées d'un point : \texttt{(x, y)}
+  \item les dates : \texttt{(jour, mois, année)}
+  \item les couples valeur/index dans une liste
+\end{itemize}
+
+\begin{lstlisting}
+point = (3, 5)
+print("x =", point[0])
+print("y =", point[1])
+\end{lstlisting}
+
+\section{Introduction et création de dictionnaire}
+
+\subsection*{Les Dictionnaires en Python}
+
+Manipuler des structures de données sous forme de couples clés-valeurs
+
+\subsection*{Introduction}
+
+Un \textbf{dictionnaire} est une collection de données non ordonnée (en termes d'index numérique), modifiable et indexée par des clés. Contrairement aux listes, on n'accède pas aux éléments par leur position $i$, mais par une \textbf{clé unique}.
+
+La syntaxe de base utilise des accolades \texttt{\{\}} :
+
+\begin{lstlisting}
+# Syntaxe : dictionnaire = {cle1: valeur1, cle2: valeur2}
+mon_dict = {
+    "nom": "CPGE Academy",
+    "matiere": "Informatique",
+    "niveau": 1
+}
+\end{lstlisting}
+
+\subsection*{Accès et Modification}
+
+Pour manipuler les données, on utilise la clé entre crochets. Si on affecte une valeur à une clé qui n'existe pas encore, Python \textbf{ajoute} automatiquement l'élément.
+
+\begin{lstlisting}
+# Lire une valeur
+print(mon_dict["nom"])
+
+# Modifier une valeur
+mon_dict["niveau"] = 2
+
+# Ajouter une nouvelle clé
+mon_dict["langage"] = "Python"
+\end{lstlisting}
+
+\textbf{Remarque :} Tenter d'accéder à une clé inexistante provoque une erreur \texttt{KeyError}. Pour éviter cela, on utilise la méthode \texttt{get()}.
+
+\subsection*{Parcourir un dictionnaire}
+
+Il existe trois méthodes principales pour itérer sur un dictionnaire avec une boucle \texttt{for} :
+
+\begin{lstlisting}
+# 1. Parcourir les clés (comportement par défaut)
+for cle in mon_dict:
+    print(cle)
+
+# 2. Parcourir les valeurs
+for val in mon_dict.values():
+    print(val)
+
+# 3. Parcourir les couples (clés, valeurs)
+for cle, val in mon_dict.items():
+    print(cle, ":", val)
+\end{lstlisting}
+
+\subsection*{Compréhension de dictionnaire}
+
+Il est possible de créer des dictionnaires de manière dynamique. Par exemple, pour générer les carrés des entiers $n$ allant de 1 à 5 :
+
+\begin{lstlisting}
+carres = {n: n**2 for n in range(1, 6)}
+# Résultat : {1: 1, 2: 4, 3: 9, 4: 16, 5: 25}
+\end{lstlisting}
+
+\subsection*{Résumé des méthodes clés}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Méthode} & \textbf{Rôle} & \textbf{Exemple} \\
+\midrule
+\texttt{keys()} & Retourne la liste des clés & \texttt{d.keys()} \\
+\texttt{values()} & Retourne la liste des valeurs & \texttt{d.values()} \\
+\texttt{items()} & Retourne les couples (clé, valeur) & \texttt{d.items()} \\
+\texttt{pop()} & Supprime une clé et renvoie sa valeur & \texttt{d.pop("nom")} \\
+\texttt{clear()} & Vide entièrement le dictionnaire & \texttt{d.clear()} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Introduction, création et modification des ensembles}
+
+\subsection*{Les Ensembles (Sets) en Python}
+
+Gérer des collections d'éléments uniques et non ordonnés
+
+\subsection*{Introduction}
+
+Un \textbf{ensemble} (\texttt{set}) est une collection non ordonnée d'éléments qui ne contient \textbf{aucune répétition}. En Python, les ensembles sont inspirés de la notion mathématique d'ensemble $E$.
+
+Leurs caractéristiques principales sont :
+
+\begin{itemize}
+  \item Les éléments sont \textbf{uniques} (les doublons sont automatiquement supprimés).
+  \item Les éléments ne sont \textbf{pas ordonnés} (on ne peut pas y accéder par un indice).
+  \item Ils sont très performants pour vérifier si un élément appartient à la collection.
+\end{itemize}
+
+\subsection*{Création d'un Ensemble}
+
+On peut créer un ensemble en utilisant des accolades \texttt{\{\}} ou la fonction \texttt{set()}.
+
+\begin{lstlisting}
+# Création avec des accolades
+fruits = {"pomme", "banane", "cerise"}
+
+# Création à partir d'une liste (supprime les doublons)
+nombres = set([1, 2, 2, 3, 4, 4, 4])
+# Résultat : {1, 2, 3, 4}
+
+# ATTENTION : Pour créer un ensemble vide, il faut obligatoirement utiliser set()
+vide = set()  # {} créerait un dictionnaire vide
+\end{lstlisting}
+
+\subsection*{Modification d'un Ensemble}
+
+Bien que l'on ne puisse pas modifier un élément existant (car ils ne sont pas indexés), on peut \textbf{ajouter} ou \textbf{supprimer} des éléments.
+
+\subsubsection*{1. Ajouter des éléments}
+
+\begin{lstlisting}
+s = {1, 2, 3}
+s.add(4)        # Ajoute un seul élément
+s.update([5, 6, 7])  # Ajoute plusieurs éléments (itérable)
+\end{lstlisting}
+
+\subsubsection*{2. Supprimer des éléments}
+
+\begin{lstlisting}
+s.remove(4)    # Supprime 4, provoque une erreur s'il n'existe pas
+s.discard(10)  # Supprime 10 s'il existe, sinon ne fait rien
+val = s.pop()  # Supprime et renvoie un élément aléatoire
+s.clear()      # Vide l'ensemble
+\end{lstlisting}
+
+\subsection*{Appartenance et Taille}
+
+Pour savoir si un élément appartient à un ensemble $A$, on utilise l'opérateur \texttt{in}. La complexité de cette opération est de $O(1)$ en moyenne.
+
+\begin{lstlisting}
+amis = {"Alice", "Bob", "Charlie"}
+print("Alice" in amis) # Affiche : True
+print(len(amis))       # Affiche : 3
+\end{lstlisting}
+
+\subsection*{Résumé des méthodes de modification}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Méthode} & \textbf{Action} & \textbf{Exemple} \\
+\midrule
+\texttt{add(x)} & Ajoute l'élément \textbf{x} & \texttt{s.add(10)} \\
+\texttt{update(obj)} & Ajoute tous les éléments de l'objet & \texttt{s.update(\{4, 5\})} \\
+\texttt{remove(x)} & Supprime \textbf{x} (erreur si absent) & \texttt{s.remove(2)} \\
+\texttt{discard(x)} & Supprime \textbf{x} (sans erreur si absent) & \texttt{s.discard(2)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Ressources et activit\'es associ\'ees}
+\begin{itemize}
+  \item Quiz - TD: Dictionnaires Et Ensembles
+\end{itemize}
+
+\end{document}

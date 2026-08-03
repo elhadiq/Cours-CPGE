@@ -1,0 +1,88 @@
+name: Verifier et publier le manuel
+
+# Publie le site sur GitHub Pages a chaque envoi sur la branche principale.
+# Avant de publier, le manuel est verifie : HTML bien forme, liens internes
+# valides, scripts des visualisations syntaxiquement corrects.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verifier:
+    name: Verifier le manuel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les dependances
+        run: pip install beautifulsoup4
+
+      - name: Verifier HTML, liens et structure
+        run: python tools/verifie.py
+
+      - name: Verifier la syntaxe JavaScript des visualisations
+        run: |
+          python - <<'PY'
+          import pathlib, subprocess, tempfile, os, sys
+          from bs4 import BeautifulSoup
+          ok = ko = 0
+          for p in sorted(pathlib.Path("lecons").glob("*.html")):
+              soup = BeautifulSoup(p.read_text(encoding="utf-8"), "html.parser")
+              for i, sc in enumerate(soup.find_all("script")):
+                  code = sc.string or ""
+                  if "function" not in code:
+                      continue
+                  with tempfile.NamedTemporaryFile("w", suffix=".js",
+                                                   delete=False, encoding="utf-8") as f:
+                      f.write(code); nom = f.name
+                  r = subprocess.run(["node", "--check", nom],
+                                     capture_output=True, text=True)
+                  os.unlink(nom)
+                  if r.returncode == 0:
+                      ok += 1
+                  else:
+                      ko += 1
+                      print(f"{p.name} script #{i} : {r.stderr.strip()[:200]}")
+          print(f"{ok} script(s) valide(s), {ko} en erreur")
+          sys.exit(1 if ko else 0)
+          PY
+
+  publier:
+    name: Publier sur GitHub Pages
+    needs: verifier
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v5
+
+      - name: Preparer l'artefact
+        run: |
+          mkdir -p _site
+          cp -r index.html 404.html assets lecons exercices _site/
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

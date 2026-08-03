@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<script src="edo_v3_files/libs/clipboard/clipboard.min.js"></script>
+<script src="edo_v3_files/libs/quarto-html/tabby.min.js"></script>
+<script src="edo_v3_files/libs/quarto-html/popper.min.js"></script>
+<script src="edo_v3_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="edo_v3_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="edo_v3_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="edo_v3_files/libs/quarto-html/quarto-syntax-highlighting-dark-d0ae9245876894da5ac7e18953ecc5cc.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.37">
+
+  <meta name="author" content="Zouhair">
+  <meta name="dcterms.date" content="2026-06-11">
+  <title>Méthodes numériques pour les équations différentielles</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="edo_v3_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="edo_v3_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #f8f8f2;  }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #f8f8f2; } /* Normal */
+    code span.al { color: #f07178; } /* Alert */
+    code span.an { color: #d4d0ab; } /* Annotation */
+    code span.at { color: #00e0e0; } /* Attribute */
+    code span.bn { color: #d4d0ab; } /* BaseN */
+    code span.bu { color: #abe338; } /* BuiltIn */
+    code span.cf { color: #ffa07a; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #abe338; } /* Char */
+    code span.cn { color: #ffd700; } /* Constant */
+    code span.co { color: #f8f8f2; font-style: italic; } /* Comment */
+    code span.cv { color: #ffd700; } /* CommentVar */
+    code span.do { color: #f8f8f2; } /* Documentation */
+    code span.dt { color: #ffa07a; } /* DataType */
+    code span.dv { color: #d4d0ab; } /* DecVal */
+    code span.er { color: #f07178; text-decoration: underline; } /* Error */
+    code span.ex { color: #00e0e0; font-weight: bold; } /* Extension */
+    code span.fl { color: #d4d0ab; } /* Float */
+    code span.fu { color: #ffa07a; } /* Function */
+    code span.im { color: #abe338; } /* Import */
+    code span.in { color: #d4d0ab; } /* Information */
+    code span.kw { color: #ffa07a; font-weight: bold; } /* Keyword */
+    code span.op { color: #ffa07a; } /* Operator */
+    code span.ot { color: #00e0e0; } /* Other */
+    code span.pp { color: #dcc6e0; } /* Preprocessor */
+    code span.re { color: #00e0e0; background-color: #f8f8f2; } /* RegionMarker */
+    code span.sc { color: #abe338; } /* SpecialChar */
+    code span.ss { color: #abe338; } /* SpecialString */
+    code span.st { color: #abe338; } /* String */
+    code span.va { color: #00e0e0; } /* Variable */
+    code span.vs { color: #abe338; } /* VerbatimString */
+    code span.wa { color: #dcc6e0; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="edo_v3_files/libs/revealjs/dist/theme/quarto-84b150702567ae7e15cad124fb9039e2.css">
+  <link href="edo_v3_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="edo_v3_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="edo_v3_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="edo_v3_files/libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="edo_v3_files/libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="edo_v3_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-dark">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Méthodes numériques pour les équations différentielles</h1>
+  <p class="subtitle">De la physique au code Python — Informatique commune, CPGE Bab Essahra Guelmim</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Zouhair 
+</div>
+</div>
+</div>
+
+  <p class="date">2026-06-11</p>
+</section>
+<section id="le-fil-rouge-du-cours" class="slide level2">
+<h2>Le fil rouge du cours</h2>
+<p>Une <strong>méthode numérique</strong> par <strong>problème de concours</strong> :</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Méthode</th>
+<th>Problème phare</th>
+<th>Domaine</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Euler explicite</td>
+<td>Circuit RC</td>
+<td>Électricité</td>
+</tr>
+<tr class="even">
+<td>Point milieu (RK2)</td>
+<td>Chute avec frottement</td>
+<td>Mécanique</td>
+</tr>
+<tr class="odd">
+<td>Heun (RK2)</td>
+<td>Circuit RLC série</td>
+<td>Électricité</td>
+</tr>
+<tr class="even">
+<td>RK4</td>
+<td>Pendule pesant</td>
+<td>Mécanique</td>
+</tr>
+<tr class="odd">
+<td><code>odeint</code></td>
+<td>Orbite d’un satellite</td>
+<td>Astronomie</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>On n’aborde pas l’ordre ni la convergence : objectif = établir l’équation et la coder.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section>
+<section id="la-démarche-3-étapes" class="title-slide slide level1 center">
+<h1>La démarche : 3 étapes</h1>
+
+</section>
+<section id="toujours-les-mêmes-3-étapes" class="slide level2">
+<h2>Toujours les mêmes 3 étapes</h2>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p><strong>① Écrire la loi physique</strong> → loi des mailles, PFD, gravitation… donne une EDO.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p><strong>② Mettre sous forme résolvable</strong> : un système du <strong>premier ordre</strong> <span class="math display">\[X'(t) = F\bigl(X(t), t\bigr), \qquad X(t_0) = X_0\]</span> où <span class="math inline">\(X\)</span> empile la grandeur <strong>et ses dérivées</strong>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p><strong>③ Coder <span class="math inline">\(F\)</span></strong>, puis itérer (Euler, RK4…) ou appeler <code>odeint</code>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="lastuce-de-létape-②-abaisser-lordre" class="slide level2">
+<h2>L’astuce de l’étape ② : abaisser l’ordre</h2>
+<p>Une équation d’ordre 2, <span class="math inline">\(x'' = f(x, x', t)\)</span>, devient un système d’ordre 1 en posant <span class="math inline">\(y = x'\)</span> :</p>
+<p><span class="math display">\[X = \begin{pmatrix} x \\ y \end{pmatrix} \quad\Longrightarrow\quad X' = F(X,t) = \begin{pmatrix} y \\ f(x, y, t) \end{pmatrix}\]</span></p>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Astuce</strong></p>
+</div>
+<div class="callout-content">
+<p>La fonction <span class="math inline">\(F\)</span> est le <strong>seul</strong> ingrédient : une fois codée, toutes les méthodes s’appliquent sans rien changer d’autre.</p>
+</div>
+</div>
+</div>
+<div id="6fd4e94c" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href=""></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href=""></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-3"><a href=""></a><span class="im">from</span> scipy.integrate <span class="im">import</span> odeint</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="les-recettes-un-pas-pas-h" class="slide level2">
+<h2>Les recettes (un pas, pas <span class="math inline">\(h\)</span>)</h2>
+<p><span class="math display">\[\text{Euler} : \quad X_{k+1} = X_k + h\,F(X_k, t_k)\]</span></p>
+<p><span class="math display">\[\text{Point milieu} : \quad X_{k+1} = X_k + h\,F\!\Bigl(X_k + \tfrac{h}{2}F(X_k,t_k),\ t_k+\tfrac{h}{2}\Bigr)\]</span></p>
+<p><span class="math display">\[\text{Heun} : \quad X_{k+1} = X_k + \tfrac{h}{2}\bigl(K_1 + K_2\bigr),\quad K_2 = F(X_k+hK_1, t_k+h)\]</span></p>
+<p><span class="math display">\[\text{RK4} : \quad X_{k+1} = X_k + \tfrac{h}{6}\bigl(K_1 + 2K_2 + 2K_3 + K_4\bigr)\]</span></p>
+</section></section>
+<section>
+<section id="euler-explicite-circuit-rc" class="title-slide slide level1 center" data-background-color="#2a3a5e">
+<h1>Euler explicite — Circuit RC</h1>
+
+</section>
+<section id="rc-①-la-loi-physique" class="slide level2">
+<h2>RC — ① la loi physique</h2>
+<p>Loi des mailles : <span class="math inline">\(e = Ri + s\)</span>, avec <span class="math inline">\(i = C\dfrac{ds}{dt}\)</span> :</p>
+<p><span class="math display">\[RC\,\frac{ds}{dt} + s = e(t)\]</span></p>
+<p><strong>② Forme résolvable</strong> (<span class="math inline">\(\tau = RC\)</span>, constante de temps) :</p>
+<p><span class="math display">\[\frac{ds}{dt} = \frac{1}{\tau}\bigl(e(t) - s\bigr),\qquad s(0)=\frac{q_0}{C}\]</span></p>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p>Inconnue scalaire <span class="math inline">\(s\)</span>, avec <span class="math inline">\(f(s,t) = \tfrac{1}{\tau}(e(t)-s)\)</span>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="rc-③-code-euler-explicite" class="slide level2">
+<h2>RC — ③ code Euler explicite</h2>
+<div id="885578a1" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href=""></a>R, C <span class="op">=</span> <span class="fl">1e3</span>, <span class="fl">1e-6</span><span class="op">;</span> tau <span class="op">=</span> R<span class="op">*</span>C<span class="op">;</span> E <span class="op">=</span> <span class="fl">5.0</span></span>
+<span id="cb2-2"><a href=""></a>e <span class="op">=</span> <span class="kw">lambda</span> t: E</span>
+<span id="cb2-3"><a href=""></a><span class="kw">def</span> f(s, t):</span>
+<span id="cb2-4"><a href=""></a>    <span class="cf">return</span> (e(t) <span class="op">-</span> s) <span class="op">/</span> tau</span>
+<span id="cb2-5"><a href=""></a></span>
+<span id="cb2-6"><a href=""></a><span class="kw">def</span> euler(f, y0, t):</span>
+<span id="cb2-7"><a href=""></a>    y <span class="op">=</span> np.zeros(<span class="bu">len</span>(t))<span class="op">;</span> y[<span class="dv">0</span>] <span class="op">=</span> y0</span>
+<span id="cb2-8"><a href=""></a>    <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(t)<span class="op">-</span><span class="dv">1</span>):</span>
+<span id="cb2-9"><a href=""></a>        h <span class="op">=</span> t[k<span class="op">+</span><span class="dv">1</span>]<span class="op">-</span>t[k]</span>
+<span id="cb2-10"><a href=""></a>        y[k<span class="op">+</span><span class="dv">1</span>] <span class="op">=</span> y[k] <span class="op">+</span> h<span class="op">*</span>f(y[k], t[k])</span>
+<span id="cb2-11"><a href=""></a>    <span class="cf">return</span> y</span>
+<span id="cb2-12"><a href=""></a></span>
+<span id="cb2-13"><a href=""></a>t <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="fl">5e-3</span>, <span class="dv">200</span>)</span>
+<span id="cb2-14"><a href=""></a>s <span class="op">=</span> euler(f, <span class="fl">0.0</span>, t)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="00cb4fd3" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href=""></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>,<span class="dv">3</span>))</span>
+<span id="cb3-2"><a href=""></a>ax.plot(t<span class="op">*</span><span class="fl">1e3</span>, s, color<span class="op">=</span><span class="st">"#34d399"</span>, lw<span class="op">=</span><span class="fl">2.4</span>)</span>
+<span id="cb3-3"><a href=""></a>ax.axhline(E, ls<span class="op">=</span><span class="st">"--"</span>, color<span class="op">=</span><span class="st">"#94a3b8"</span>)</span>
+<span id="cb3-4"><a href=""></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"t (ms)"</span>, ylabel<span class="op">=</span><span class="st">"s (V)"</span>, title<span class="op">=</span><span class="st">"Charge du condensateur"</span>)<span class="op">;</span> ax.grid(alpha<span class="op">=</span><span class="fl">.3</span>)</span>
+<span id="cb3-5"><a href=""></a>plt.show()</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="edo_v3_files/figure-revealjs/cell-4-output-1.png" width="576" height="302"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="rc-variante-euler-implicite" class="slide level2">
+<h2>RC — variante Euler implicite</h2>
+<p>Rectangle droit : <span class="math inline">\(s_{k+1} = s_k + h\,f(s_{k+1}, t_{k+1})\)</span> — inconnue des deux côtés.</p>
+<p>Cas linéaire : on isole à la main <span class="math display">\[s_{k+1} = \frac{s_k + \tfrac{h}{\tau}e(t_{k+1})}{1 + \tfrac{h}{\tau}}\]</span></p>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Astuce</strong></p>
+</div>
+<div class="callout-content">
+<p>Reste <strong>stable même à grand pas</strong> <span class="math inline">\(h\)</span> : argument décisif pour les systèmes raides.</p>
+</div>
+</div>
+</div>
+</section></section>
+<section>
+<section id="point-milieu-chute-avec-frottement" class="title-slide slide level1 center" data-background-color="#2a3a5e">
+<h1>Point milieu — Chute avec frottement</h1>
+
+</section>
+<section id="chute-①-et-②-léquation" class="slide level2">
+<h2>Chute — ① et ② l’équation</h2>
+<p>PFD sur une masse <span class="math inline">\(m\)</span> en chute, frottement quadratique <span class="math inline">\(-kv^2\)</span> :</p>
+<p><span class="math display">\[m\,\frac{dv}{dt} = mg - k\,v^2 \quad\Longrightarrow\quad \boxed{\dfrac{dv}{dt} = g - \dfrac{k}{m}\,v^2}, \quad v(0)=0\]</span></p>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Avertissement</strong></p>
+</div>
+<div class="callout-content">
+<p>Équation <strong>non linéaire</strong> (terme <span class="math inline">\(v^2\)</span>) : pas de solution analytique simple. Vitesse limite : <span class="math inline">\(v_\infty = \sqrt{mg/k}\)</span> (en posant <span class="math inline">\(dv/dt = 0\)</span>).</p>
+</div>
+</div>
+</div>
+</section>
+<section id="chute-③-code-point-milieu" class="slide level2">
+<h2>Chute — ③ code point milieu</h2>
+<div id="64c17451" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href=""></a>g, m, k <span class="op">=</span> <span class="fl">9.81</span>, <span class="fl">80.0</span>, <span class="fl">0.25</span>          <span class="co"># parachutiste (SI)</span></span>
+<span id="cb4-2"><a href=""></a><span class="kw">def</span> f(v, t):</span>
+<span id="cb4-3"><a href=""></a>    <span class="cf">return</span> g <span class="op">-</span> (k<span class="op">/</span>m)<span class="op">*</span>v<span class="op">**</span><span class="dv">2</span></span>
+<span id="cb4-4"><a href=""></a></span>
+<span id="cb4-5"><a href=""></a><span class="kw">def</span> point_milieu(f, y0, t):</span>
+<span id="cb4-6"><a href=""></a>    y <span class="op">=</span> np.zeros(<span class="bu">len</span>(t))<span class="op">;</span> y[<span class="dv">0</span>] <span class="op">=</span> y0</span>
+<span id="cb4-7"><a href=""></a>    <span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(t)<span class="op">-</span><span class="dv">1</span>):</span>
+<span id="cb4-8"><a href=""></a>        h   <span class="op">=</span> t[n<span class="op">+</span><span class="dv">1</span>]<span class="op">-</span>t[n]</span>
+<span id="cb4-9"><a href=""></a>        mil <span class="op">=</span> y[n] <span class="op">+</span> h<span class="op">/</span><span class="dv">2</span><span class="op">*</span>f(y[n], t[n])          <span class="co"># pente au milieu</span></span>
+<span id="cb4-10"><a href=""></a>        y[n<span class="op">+</span><span class="dv">1</span>] <span class="op">=</span> y[n] <span class="op">+</span> h<span class="op">*</span>f(mil, t[n]<span class="op">+</span>h<span class="op">/</span><span class="dv">2</span>)</span>
+<span id="cb4-11"><a href=""></a>    <span class="cf">return</span> y</span>
+<span id="cb4-12"><a href=""></a></span>
+<span id="cb4-13"><a href=""></a>t <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">30</span>, <span class="dv">300</span>)</span>
+<span id="cb4-14"><a href=""></a>v <span class="op">=</span> point_milieu(f, <span class="fl">0.0</span>, t)</span>
+<span id="cb4-15"><a href=""></a>vlim <span class="op">=</span> np.sqrt(m<span class="op">*</span>g<span class="op">/</span>k)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="d2a7e2e6" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href=""></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>,<span class="fl">2.9</span>))</span>
+<span id="cb5-2"><a href=""></a>ax.plot(t, v, color<span class="op">=</span><span class="st">"#34d399"</span>, lw<span class="op">=</span><span class="fl">2.4</span>, label<span class="op">=</span><span class="st">"v(t)"</span>)</span>
+<span id="cb5-3"><a href=""></a>ax.axhline(vlim, ls<span class="op">=</span><span class="st">"--"</span>, color<span class="op">=</span><span class="st">"#f87171"</span>, label<span class="op">=</span><span class="ss">f"v∞ = </span><span class="sc">{</span>vlim<span class="sc">:.1f}</span><span class="ss"> m/s"</span>)</span>
+<span id="cb5-4"><a href=""></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"t (s)"</span>, ylabel<span class="op">=</span><span class="st">"v (m/s)"</span>)<span class="op">;</span> ax.legend(fontsize<span class="op">=</span><span class="dv">9</span>)<span class="op">;</span> ax.grid(alpha<span class="op">=</span><span class="fl">.3</span>)</span>
+<span id="cb5-5"><a href=""></a>plt.show()</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="edo_v3_files/figure-revealjs/cell-6-output-1.png" width="585" height="274"></p>
+</figure>
+</div>
+</div>
+</div>
+</section></section>
+<section>
+<section id="heun-circuit-rlc-série" class="title-slide slide level1 center" data-background-color="#2a3a5e">
+<h1>Heun — Circuit RLC série</h1>
+
+</section>
+<section id="rlc-passage-au-système" class="slide level2">
+<h2>RLC — passage au système</h2>
+<p>Loi des mailles : <span class="math inline">\(e = Ri + L\dfrac{di}{dt} + s\)</span>, avec <span class="math inline">\(i = C\dfrac{ds}{dt}\)</span>.</p>
+<p>État <span class="math inline">\(X = (i, s)\)</span> :</p>
+<p><span class="math display">\[X' = F(X,t) = \begin{pmatrix} \dfrac{1}{L}\bigl(e(t) - Ri - s\bigr) \\[6pt] \dfrac{i}{C} \end{pmatrix}\]</span></p>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p>On <strong>garde le système d’ordre 1</strong> plutôt que de combiner en une équation d’ordre 2.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="rlc-③-code-heun" class="slide level2">
+<h2>RLC — ③ code Heun</h2>
+<div id="aa44a145" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href=""></a>R, L, C <span class="op">=</span> <span class="fl">50.0</span>, <span class="fl">0.1</span>, <span class="fl">1e-4</span></span>
+<span id="cb6-2"><a href=""></a>E <span class="op">=</span> <span class="fl">5.0</span><span class="op">;</span> e <span class="op">=</span> <span class="kw">lambda</span> t: E</span>
+<span id="cb6-3"><a href=""></a><span class="kw">def</span> F(X, t):</span>
+<span id="cb6-4"><a href=""></a>    i, s <span class="op">=</span> X</span>
+<span id="cb6-5"><a href=""></a>    <span class="cf">return</span> [(e(t) <span class="op">-</span> R<span class="op">*</span>i <span class="op">-</span> s)<span class="op">/</span>L,  i<span class="op">/</span>C]</span>
+<span id="cb6-6"><a href=""></a></span>
+<span id="cb6-7"><a href=""></a><span class="kw">def</span> heun(F, X0, t):</span>
+<span id="cb6-8"><a href=""></a>    X <span class="op">=</span> np.zeros((<span class="bu">len</span>(t), <span class="bu">len</span>(X0)))<span class="op">;</span> X[<span class="dv">0</span>] <span class="op">=</span> X0</span>
+<span id="cb6-9"><a href=""></a>    <span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(t)<span class="op">-</span><span class="dv">1</span>):</span>
+<span id="cb6-10"><a href=""></a>        h  <span class="op">=</span> t[n<span class="op">+</span><span class="dv">1</span>]<span class="op">-</span>t[n]</span>
+<span id="cb6-11"><a href=""></a>        K1 <span class="op">=</span> np.array(F(X[n],        t[n]))</span>
+<span id="cb6-12"><a href=""></a>        K2 <span class="op">=</span> np.array(F(X[n]<span class="op">+</span>h<span class="op">*</span>K1,   t[n]<span class="op">+</span>h))   <span class="co"># pente prédite à l'arrivée</span></span>
+<span id="cb6-13"><a href=""></a>        X[n<span class="op">+</span><span class="dv">1</span>] <span class="op">=</span> X[n] <span class="op">+</span> h<span class="op">/</span><span class="dv">2</span><span class="op">*</span>(K1<span class="op">+</span>K2)              <span class="co"># moyenne des deux pentes</span></span>
+<span id="cb6-14"><a href=""></a>    <span class="cf">return</span> X</span>
+<span id="cb6-15"><a href=""></a></span>
+<span id="cb6-16"><a href=""></a>t <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="fl">0.05</span>, <span class="dv">1000</span>)</span>
+<span id="cb6-17"><a href=""></a>X <span class="op">=</span> heun(F, [<span class="fl">0.0</span>, <span class="fl">0.0</span>], t)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="8cc6501b" class="cell" data-execution_count="7">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href=""></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>,<span class="fl">2.7</span>))</span>
+<span id="cb7-2"><a href=""></a>ax.plot(t<span class="op">*</span><span class="fl">1e3</span>, X[:,<span class="dv">1</span>], color<span class="op">=</span><span class="st">"#34d399"</span>, lw<span class="op">=</span><span class="fl">2.2</span>)</span>
+<span id="cb7-3"><a href=""></a>ax.axhline(E, ls<span class="op">=</span><span class="st">"--"</span>, color<span class="op">=</span><span class="st">"#94a3b8"</span>)</span>
+<span id="cb7-4"><a href=""></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"t (ms)"</span>, ylabel<span class="op">=</span><span class="st">"s (V)"</span>, title<span class="op">=</span><span class="st">"Tension condensateur (RLC)"</span>)<span class="op">;</span> ax.grid(alpha<span class="op">=</span><span class="fl">.3</span>)</span>
+<span id="cb7-5"><a href=""></a>plt.show()</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="edo_v3_files/figure-revealjs/cell-8-output-1.png" width="576" height="279"></p>
+</figure>
+</div>
+</div>
+</div>
+</section></section>
+<section>
+<section id="rk4-pendule-pesant" class="title-slide slide level1 center" data-background-color="#2a3a5e">
+<h1>RK4 — Pendule pesant</h1>
+
+</section>
+<section id="pendule-①-et-②-léquation" class="slide level2">
+<h2>Pendule — ① et ② l’équation</h2>
+<p>Théorème du moment cinétique : <span class="math display">\[\frac{d^2\theta}{dt^2} + \omega^2 \sin\theta = 0, \qquad \omega^2 = \frac{g}{\ell}\]</span></p>
+<p>Ordre 2 → état <span class="math inline">\(X = (\theta, \dot\theta)\)</span> :</p>
+<p><span class="math display">\[X' = F(X,t) = \begin{pmatrix} \dot\theta \\ -\omega^2 \sin\theta \end{pmatrix}\]</span></p>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Avertissement</strong></p>
+</div>
+<div class="callout-content">
+<p>Terme <span class="math inline">\(\sin\theta\)</span> (et non <span class="math inline">\(\theta\)</span>) ⟹ non linéaire : pas de solution exacte hors petites oscillations.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="pendule-③-code-rk4" class="slide level2">
+<h2>Pendule — ③ code RK4</h2>
+<div id="ba08f3d5" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href=""></a>g, L <span class="op">=</span> <span class="fl">9.81</span>, <span class="fl">1.0</span><span class="op">;</span> omega2 <span class="op">=</span> g<span class="op">/</span>L</span>
+<span id="cb8-2"><a href=""></a><span class="kw">def</span> F(X, t):</span>
+<span id="cb8-3"><a href=""></a>    theta, dtheta <span class="op">=</span> X</span>
+<span id="cb8-4"><a href=""></a>    <span class="cf">return</span> [dtheta, <span class="op">-</span>omega2<span class="op">*</span>np.sin(theta)]</span>
+<span id="cb8-5"><a href=""></a></span>
+<span id="cb8-6"><a href=""></a><span class="kw">def</span> rk4(F, X0, t):</span>
+<span id="cb8-7"><a href=""></a>    X <span class="op">=</span> np.zeros((<span class="bu">len</span>(t), <span class="bu">len</span>(X0)))<span class="op">;</span> X[<span class="dv">0</span>] <span class="op">=</span> X0</span>
+<span id="cb8-8"><a href=""></a>    <span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(t)<span class="op">-</span><span class="dv">1</span>):</span>
+<span id="cb8-9"><a href=""></a>        h, tn, Xn <span class="op">=</span> t[n<span class="op">+</span><span class="dv">1</span>]<span class="op">-</span>t[n], t[n], X[n]</span>
+<span id="cb8-10"><a href=""></a>        K1 <span class="op">=</span> np.array(F(Xn,          tn))</span>
+<span id="cb8-11"><a href=""></a>        K2 <span class="op">=</span> np.array(F(Xn<span class="op">+</span>h<span class="op">/</span><span class="dv">2</span><span class="op">*</span>K1,   tn<span class="op">+</span>h<span class="op">/</span><span class="dv">2</span>))</span>
+<span id="cb8-12"><a href=""></a>        K3 <span class="op">=</span> np.array(F(Xn<span class="op">+</span>h<span class="op">/</span><span class="dv">2</span><span class="op">*</span>K2,   tn<span class="op">+</span>h<span class="op">/</span><span class="dv">2</span>))</span>
+<span id="cb8-13"><a href=""></a>        K4 <span class="op">=</span> np.array(F(Xn<span class="op">+</span>h<span class="op">*</span>K3,     tn<span class="op">+</span>h))</span>
+<span id="cb8-14"><a href=""></a>        X[n<span class="op">+</span><span class="dv">1</span>] <span class="op">=</span> Xn <span class="op">+</span> h<span class="op">/</span><span class="dv">6</span><span class="op">*</span>(K1 <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>K2 <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>K3 <span class="op">+</span> K4)</span>
+<span id="cb8-15"><a href=""></a>    <span class="cf">return</span> X</span>
+<span id="cb8-16"><a href=""></a></span>
+<span id="cb8-17"><a href=""></a>t <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">500</span>)</span>
+<span id="cb8-18"><a href=""></a>X <span class="op">=</span> rk4(F, [np.pi<span class="op">/</span><span class="dv">3</span>, <span class="fl">0.0</span>], t)        <span class="co"># lâché à 60°</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="3fe37194" class="cell" data-execution_count="9">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href=""></a>fig,(a1,a2)<span class="op">=</span>plt.subplots(<span class="dv">1</span>,<span class="dv">2</span>,figsize<span class="op">=</span>(<span class="fl">8.5</span>,<span class="dv">3</span>))<span class="op">;</span></span>
+<span id="cb9-2"><a href=""></a>a1.plot(t, X[:,<span class="dv">0</span>], color<span class="op">=</span><span class="st">"#34d399"</span>, lw<span class="op">=</span><span class="dv">2</span>)<span class="op">;</span> a1.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"t (s)"</span>, ylabel<span class="op">=</span><span class="st">"θ (rad)"</span>, title<span class="op">=</span><span class="st">"θ(t)"</span>)<span class="op">;</span> a1.grid(alpha<span class="op">=</span><span class="fl">.3</span>)</span>
+<span id="cb9-3"><a href=""></a>a2.plot(X[:,<span class="dv">0</span>], X[:,<span class="dv">1</span>], color<span class="op">=</span><span class="st">"#3aa0ff"</span>, lw<span class="op">=</span><span class="fl">1.6</span>)<span class="op">;</span> a2.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"θ"</span>, ylabel<span class="op">=</span><span class="st">"θ'"</span>, title<span class="op">=</span><span class="st">"Portrait de phase"</span>)<span class="op">;</span> a2.grid(alpha<span class="op">=</span><span class="fl">.3</span>)</span>
+<span id="cb9-4"><a href=""></a>plt.show()</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="edo_v3_files/figure-revealjs/cell-10-output-1.png" width="712" height="302"></p>
+</figure>
+</div>
+</div>
+</div>
+</section></section>
+<section>
+<section id="odeint-orbite-dun-satellite" class="title-slide slide level1 center" data-background-color="#2a3a5e">
+<h1>odeint — Orbite d’un satellite</h1>
+
+</section>
+<section id="orbite-①-et-②-léquation" class="slide level2">
+<h2>Orbite — ① et ② l’équation</h2>
+<p>Gravitation universelle, astre fixe à l’origine, <span class="math inline">\(\vec r = (x,y)\)</span> : <span class="math display">\[\frac{d^2\vec r}{dt^2} = -\frac{GM}{\|\vec r\|^3}\,\vec r\]</span></p>
+<p>Ordre 2 en dim. 2 → état à 4 composantes <span class="math inline">\(X = (x, y, v_x, v_y)\)</span> :</p>
+<p><span class="math display">\[X' = F(X,t) = \bigl(v_x,\ v_y,\ -GM\,x/r^3,\ -GM\,y/r^3\bigr),\quad r=\sqrt{x^2+y^2}\]</span></p>
+</section>
+<section id="orbite-③-code-odeint" class="slide level2">
+<h2>Orbite — ③ code odeint</h2>
+<div id="b4c50e98" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href=""></a>GM <span class="op">=</span> <span class="fl">1.0</span>                              <span class="co"># unités réduites</span></span>
+<span id="cb10-2"><a href=""></a><span class="kw">def</span> F(X, t):</span>
+<span id="cb10-3"><a href=""></a>    x, y, vx, vy <span class="op">=</span> X</span>
+<span id="cb10-4"><a href=""></a>    r3 <span class="op">=</span> (x<span class="op">*</span>x <span class="op">+</span> y<span class="op">*</span>y)<span class="op">**</span><span class="fl">1.5</span></span>
+<span id="cb10-5"><a href=""></a>    <span class="cf">return</span> [vx, vy, <span class="op">-</span>GM<span class="op">*</span>x<span class="op">/</span>r3, <span class="op">-</span>GM<span class="op">*</span>y<span class="op">/</span>r3]</span>
+<span id="cb10-6"><a href=""></a></span>
+<span id="cb10-7"><a href=""></a>X0 <span class="op">=</span> [<span class="fl">1.0</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="fl">0.9</span>]            <span class="co"># position (1,0), vitesse (0, 0.9)</span></span>
+<span id="cb10-8"><a href=""></a>t  <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">20</span>, <span class="dv">2000</span>)</span>
+<span id="cb10-9"><a href=""></a>sol <span class="op">=</span> odeint(F, X0, t)              <span class="co"># tableau (2000, 4)</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="d7a4f264" class="cell" data-execution_count="11">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href=""></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">5.2</span>,<span class="dv">4</span>))</span>
+<span id="cb11-2"><a href=""></a>ax.plot(sol[:,<span class="dv">0</span>], sol[:,<span class="dv">1</span>], color<span class="op">=</span><span class="st">"#34d399"</span>, lw<span class="op">=</span><span class="fl">1.8</span>)</span>
+<span id="cb11-3"><a href=""></a>ax.plot(<span class="dv">0</span>, <span class="dv">0</span>, <span class="st">"o"</span>, color<span class="op">=</span><span class="st">"#fbbf24"</span>, ms<span class="op">=</span><span class="dv">12</span>)</span>
+<span id="cb11-4"><a href=""></a>ax.<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Orbite elliptique (1ère loi de Kepler)"</span>)<span class="op">;</span> ax.axis(<span class="st">"equal"</span>)<span class="op">;</span> ax.grid(alpha<span class="op">=</span><span class="fl">.3</span>)</span>
+<span id="cb11-5"><a href=""></a>plt.show()</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="edo_v3_files/figure-revealjs/cell-12-output-1.png" width="456" height="358"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Astuce</strong></p>
+</div>
+<div class="callout-content">
+<p>Vitesse plus faible que la libération ⟹ <strong>ellipse fermée</strong>. <code>odeint</code> reste précis sur des milliers de pas.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="synthèse" class="slide level2 scrollable">
+<h2>Synthèse</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 18%">
+<col style="width: 16%">
+<col style="width: 30%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Méthode</th>
+<th>Problème</th>
+<th>Domaine</th>
+<th>Type d’équation</th>
+<th>État <span class="math inline">\(X\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Euler explicite</td>
+<td>RC</td>
+<td>Électricité</td>
+<td>scalaire, ordre 1</td>
+<td><span class="math inline">\(s\)</span></td>
+</tr>
+<tr class="even">
+<td>Point milieu</td>
+<td>Chute frottement</td>
+<td>Mécanique</td>
+<td>scalaire non linéaire</td>
+<td><span class="math inline">\(v\)</span></td>
+</tr>
+<tr class="odd">
+<td>Heun</td>
+<td>RLC série</td>
+<td>Électricité</td>
+<td>système (×2)</td>
+<td><span class="math inline">\((i,s)\)</span></td>
+</tr>
+<tr class="even">
+<td>RK4</td>
+<td>Pendule pesant</td>
+<td>Mécanique</td>
+<td>ordre 2 non linéaire</td>
+<td><span class="math inline">\((\theta,\dot\theta)\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>odeint</code></td>
+<td>Orbite</td>
+<td>Astronomie</td>
+<td>ordre 2, 4 comp.</td>
+<td><span class="math inline">\((x,y,v_x,v_y)\)</span></td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p><strong>Réflexe :</strong> ① physique → équation, ② se ramener à <span class="math inline">\(X'=F(X,t)\)</span>, ③ coder <span class="math inline">\(F\)</span> une fois pour toutes.</p>
+</div>
+</div>
+</div>
+</section></section>
+<section id="questions" class="title-slide slide level1 center">
+<h1>Questions ?</h1>
+<aside class="notes">
+<p>Touche B : tableau noir. Touche C : annoter la slide.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="edo_v3_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="edo_v3_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="edo_v3_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="edo_v3_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="edo_v3_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="edo_v3_files/libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="edo_v3_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="edo_v3_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="edo_v3_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="edo_v3_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="edo_v3_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true,"theme":"whiteboard","boardmarkerWidth":4},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'slide',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1050,
+
+        height: 700,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copié");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copié");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

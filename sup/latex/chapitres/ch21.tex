@@ -1,0 +1,256 @@
+\chapter{Recherche de zéro d'une fonction}
+
+\section{v3}
+  Slide 1 : Titre  
+\subsection*{Recherche de zéro d'une fonction}
+
+Dichotomie \ensuremath{\cdot} Newton-Raphson \ensuremath{\cdot} Sécante \ensuremath{\cdot} Fausse position — CPGE Python
+1 / 16  Slide 2 : Problème général  
+\subsection*{Problème général}
+
+On cherche \$x\textasciicircum{}* \textbackslash{}in [a,b]\$ tel que \$f(x\textasciicircum{}*) = 0\$, où \$f\$ est continue sur \$[a,b]\$.
+
+\textbf{Théorème des valeurs intermédiaires (TVI) :}
+Si \$f\$ est continue sur \$[a,b]\$ et \$f(a)\textbackslash{}cdot f(b) < 0\$, alors \$\textbackslash{}exists\textbackslash{}, x\textasciicircum{}* \textbackslash{}in \textbackslash{},]a,b[\$ tel que \$f(x\textasciicircum{}*) = 0\$.
+La condition \$f(a)\textbackslash{}cdot f(b) < 0\$ signifie que \$f\$ \textbf{change de signe} sur \$[a,b]\$.
+
+\textbf{Critères d'arrêt usuels :}
+
+\begin{itemize}
+  \item Précision sur l'intervalle : \$b - a < \textbackslash{}varepsilon\$
+  \item Précision sur le résidu : \$|f(x\_n)| < \textbackslash{}varepsilon\$
+  \item Nombre maximal d'itérations : \$n \textbackslash{}leq n\_\{\textbackslash{}max\}\$
+\end{itemize}
+2 / 16  Slide 3 : Dichotomie — Principe  
+\subsection*{Dichotomie — Principe mathématique}
+
+On maintient un encadrement \$[a\_n, b\_n]\$ du zéro, que l'on divise par 2 à chaque étape.
+
+\textbf{Récurrence :}
+\[m_n = \frac{a_n + b_n}{2}\] \[\text{Si } f(a_n)\cdot f(m_n) < 0 : \quad [a_{n+1},b_{n+1}] = [a_n, m_n]\] \[\text{Sinon} : \quad [a_{n+1},b_{n+1}] = [m_n, b_n]\]
+\textbf{Analyse :}
+
+\begin{itemize}
+  \item Après \$n\$ itérations : \$b\_n - a\_n = \textbackslash{}dfrac\{b\_0 - a\_0\}\{2\textasciicircum{}n\}\$
+  \item Nombre d'itérations pour précision \$\textbackslash{}varepsilon\$ : \[\boxed{n \geq \left\lceil \log_2\!\left(\frac{b_0-a_0}{\varepsilon}\right) \right\rceil}\]
+  \item Convergence \textbf{linéaire} — ordre 1
+  \item Garantie : toujours converge si TVI satisfait
+\end{itemize}
+3 / 16  Slide 4 : Dichotomie — Code  
+\subsection*{Dichotomie — Implémentation}
+
+L'élève doit implémenter la fonction suivante :
+Signature à implémenterdef dichotomie(f, a, b, eps): """ Retourne une approximation du zéro de f dans [a, b]. Précondition : f(a) * f(b) < 0 Condition d'arrêt : b - a < eps """ ...
+\textbf{Étapes à coder :}
+
+\begin{itemize}
+  \item Boucle \texttt{while b - a > eps}
+  \item Calculer \$m = (a+b)/2\$
+  \item Tester le signe de \$f(a)\textbackslash{}cdot f(m)\$ pour choisir le sous-intervalle
+  \item Retourner \$(a+b)/2\$
+\end{itemize}
+Exemple d'appelimport math f = lambda x: x**2 - 2 zero = dichotomie(f, 1.0, 2.0, 1e-9) \# zero $\approx$ 1.41421356 ($\surd$2)4 / 16  Slide 5 : Newton-Raphson — Principe  
+\subsection*{Newton-Raphson — Principe mathématique}
+
+On remplace \$f\$ par sa \textbf{tangente} au point courant et on cherche le zéro de cette tangente.
+
+\textbf{Dérivation :}
+Tangente en \$(x\_n, f(x\_n))\$ : \[y = f(x_n) + f'(x_n)(x - x_n)\] Zéro de la tangente (\$y = 0\$) : \[0 = f(x_n) + f'(x_n)(x_{n+1} - x_n)\] \[\boxed{x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}}\]
+\textbf{Analyse :}
+
+\begin{itemize}
+  \item Convergence \textbf{quadratique} — ordre 2 : le nombre de décimales exactes double à chaque itération
+  \item Condition : \$f'(x\textasciicircum{}*) \textbackslash{}neq 0\$, et \$x\_0\$ suffisamment proche de \$x\textasciicircum{}*\$
+  \item Risque : divergence si \$x\_0\$ mal choisi ou \$f'(x\_n) \textbackslash{}approx 0\$
+\end{itemize}
+5 / 16  Slide 6 : Newton-Raphson — Code  
+\subsection*{Newton-Raphson — Implémentation}
+Signature à implémenterdef newton(f, df, x0, eps, n\_max=100): """ Retourne une approximation du zéro de f. df : dérivée de f x0 : point initial Condition d'arrêt : |f(x)| < eps ou n > n\_max """ ...
+\textbf{Étapes à coder :}
+
+\begin{itemize}
+  \item Boucle \texttt{for} jusqu'à \texttt{n\_max} itérations
+  \item Calculer \$f(x)\$ et \$f'(x)\$
+  \item Vérifier \$|f'(x)| > 0\$ (sinon lever une exception)
+  \item Mettre à jour \$x \textbackslash{}leftarrow x - f(x)/f'(x)\$
+  \item Tester \$|f(x)| < \textbackslash{}varepsilon\$ pour arrêter
+\end{itemize}
+Exemple d'appelf = lambda x: x**2 - 2 df = lambda x: 2*x zero = newton(f, df, x0=1.5, eps=1e-12) \# Convergence en \textasciitilde{}5 itérations seulement6 / 16  Slide 7 : Sécante — Principe  
+\subsection*{Méthode de la sécante — Principe mathématique}
+
+On approche la dérivée \$f'(x\_n)\$ par un \textbf{taux d'accroissement} entre deux points consécutifs, évitant ainsi le calcul analytique de \$f'\$.
+
+\textbf{Approximation :}
+\[f'(x_n) \approx \frac{f(x_n) - f(x_{n-1})}{x_n - x_{n-1}}\] En substituant dans la formule de Newton : \[\boxed{x_{n+1} = x_n - f(x_n)\cdot\frac{x_n - x_{n-1}}{f(x_n) - f(x_{n-1})}}\]
+\textbf{Analyse :}
+
+\begin{itemize}
+  \item Nécessite \textbf{deux points initiaux} \$x\_0\$ et \$x\_1\$ (pas d'encadrement requis)
+  \item Convergence \textbf{super-linéaire} — ordre \$\textbackslash{}varphi = \textbackslash{}frac\{1+\textbackslash{}sqrt\{5\}\}\{2\} \textbackslash{}approx 1.618\$ (nombre d'or)
+  \item Avantage : pas de calcul de \$f'\$ — seulement deux évaluations de \$f\$ par itération
+  \item Risque : si \$f(x\_n) = f(x\_\{n-1\})\$, division par zéro
+\end{itemize}
+7 / 16  Slide 8 : Sécante — Code  
+\subsection*{Méthode de la sécante — Implémentation}
+Signature à implémenterdef secante(f, x0, x1, eps, n\_max=100): """ Retourne une approximation du zéro de f. x0, x1 : deux points initiaux distincts Condition d'arrêt : |f(x)| < eps ou n > n\_max """ ...
+\textbf{Étapes à coder :}
+
+\begin{itemize}
+  \item Calculer \$f(x\_0)\$ et \$f(x\_1)\$
+  \item Boucle \texttt{for} : calculer \$x\_2\$ par la formule de la sécante
+  \item Vérifier \$|f(x\_1) - f(x\_0)| > 0\$ (sinon lever une exception)
+  \item Décaler : \$x\_0 \textbackslash{}leftarrow x\_1\$, \$x\_1 \textbackslash{}leftarrow x\_2\$
+  \item Tester \$|f(x\_2)| < \textbackslash{}varepsilon\$ pour arrêter
+\end{itemize}
+Exemple d'appelf = lambda x: math.cos(x) - x zero = secante(f, x0=0.0, x1=1.0, eps=1e-11) \# Zéro du cosinus fixe $\approx$ 0.73908513328 / 16  Slide 9 : Fausse position — Principe  
+\subsection*{Fausse position (Regula falsi) — Principe mathématique}
+
+Hybride entre dichotomie et sécante : on garde un \textbf{encadrement} \$[a\_n, b\_n]\$ garantissant la présence du zéro, mais on utilise la \textbf{sécante} au lieu du milieu.
+
+\textbf{Formule :}
+Point d'intersection de la sécante avec l'axe \$x\$ : \[c_n = b_n - f(b_n)\cdot\frac{b_n - a_n}{f(b_n) - f(a_n)}\] Mise à jour de l'encadrement (même règle que la dichotomie) : \[\text{Si } f(a_n)\cdot f(c_n) < 0 : [a_{n+1}, b_{n+1}] = [a_n, c_n]\] \[\text{Sinon} : [a_{n+1}, b_{n+1}] = [c_n, b_n]\]
+\textbf{Analyse :}
+
+\begin{itemize}
+  \item Convergence \textbf{garantie} (encadrement maintenu, comme dichotomie)
+  \item Convergence généralement \textbf{plus rapide} que la dichotomie
+  \item Peut stagner si un côté de l'encadrement ne bouge plus (variante Illinois)
+\end{itemize}
+9 / 16  Slide 10 : Fausse position — Code  
+\subsection*{Fausse position — Implémentation}
+Signature à implémenterdef fausse\_position(f, a, b, eps, n\_max=100): """ Retourne une approximation du zéro de f dans [a, b]. Précondition : f(a) * f(b) < 0 Condition d'arrêt : |f(c)| < eps ou n > n\_max """ ...
+\textbf{Étapes à coder :}
+
+\begin{itemize}
+  \item Calculer \$c = b - f(b)\textbackslash{}cdot(b-a)/(f(b)-f(a))\$
+  \item Tester le signe de \$f(a)\textbackslash{}cdot f(c)\$ pour mettre à jour \$[a,b]\$
+  \item Tester \$|f(c)| < \textbackslash{}varepsilon\$ pour arrêter
+  \item Retourner \$c\$
+\end{itemize}
+Exemple d'appelf = lambda x: x**3 - x - 2 zero = fausse\_position(f, 1.0, 2.0, eps=1e-9) \# zero $\approx$ 1.5213797 (racine réelle de x$^3$ - x - 2)10 / 16  Slide 11 : Nombre d'itérations  
+\subsection*{Analyse — Nombre d'itérations (dichotomie)}
+
+Pour la dichotomie, on peut calculer \emph{exactement} \$n\$ avant de lancer l'algorithme.
+Après \$n\$ itérations : \$b\_n - a\_n = (b\_0 - a\_0)/2\textasciicircum{}n\$ \[b_n - a_n \leq \varepsilon \iff 2^n \geq \frac{b_0 - a_0}{\varepsilon} \iff n \geq \log_2\!\left(\frac{b_0-a_0}{\varepsilon}\right)\] \[\boxed{n_{\min} = \left\lceil \log_2\!\left(\frac{b_0-a_0}{\varepsilon}\right) \right\rceil}\]
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{\$b\_0 - a\_0\$} & \textbf{\$\textbackslash{}varepsilon\$} & \textbf{\$n\_\{\textbackslash{}min\}\$} \\
+\midrule
+1 & \$10\textasciicircum{}\{-3\}\$ & 10 \\
+1 & \$10\textasciicircum{}\{-6\}\$ & 20 \\
+1 & \$10\textasciicircum{}\{-9\}\$ & 30 \\
+2 & \$10\textasciicircum{}\{-9\}\$ & 31 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pythonimport math def n\_iterations\_dicho(a, b, eps): return math.ceil(math.log2((b - a) / eps))11 / 16  Slide 12 : Tableau comparatif  
+\subsection*{Comparaison des quatre méthodes}
+
+\begin{center}\small
+\begin{tabular}{lllll}
+\toprule
+\textbf{Méthode} & \textbf{Données requises} & \textbf{Convergence} & \textbf{Garantie} & \textbf{Itérations typ.} \\
+\midrule
+\textbf{Dichotomie} & \$f\$, encadrement \$[a,b]\$ & Linéaire (ordre 1) & Toujours & \textasciitilde{}30 \\
+\textbf{Newton-Raphson} & \$f\$, \$f'\$, point \$x\_0\$ & Quadratique (ordre 2) & Si \$f'(x\textasciicircum{}*)\textbackslash{}neq 0\$ & \textasciitilde{}5–6 \\
+\textbf{Sécante} & \$f\$, deux points \$x\_0,x\_1\$ & Super-linéaire (\$\textbackslash{}varphi\textbackslash{}approx1.618\$) & Non garantie & \textasciitilde{}8–10 \\
+\textbf{Fausse position} & \$f\$, encadrement \$[a,b]\$ & Super-linéaire & Toujours & \textasciitilde{}10–15 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Stratégie recommandée :}
+
+\begin{itemize}
+  \item Commencer par la \textbf{dichotomie} pour localiser le zéro
+  \item Affiner avec \textbf{Newton} si \$f'\$ est disponible
+  \item Utiliser la \textbf{sécante} si \$f'\$ est difficile à calculer
+  \item Préférer la \textbf{fausse position} si on veut garantie + vitesse
+\end{itemize}
+12 / 16  Slide 13 : Critères d'arrêt  
+\subsection*{Critères d'arrêt et pièges numériques}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Critère} & \textbf{Condition} & \textbf{Quand l'utiliser} \\
+\midrule
+Résidu & \$|f(x\_n)| < \textbackslash{}varepsilon\$ & Toujours \\
+Pas & \$|x\_\{n+1\} - x\_n| < \textbackslash{}varepsilon\$ & Newton, sécante \\
+Intervalle & \$b\_n - a\_n < \textbackslash{}varepsilon\$ & Dichotomie, fausse position \\
+Itérations max & \$n > n\_\{\textbackslash{}max\}\$ & Sécurité, toujours \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{ Pièges :}
+
+\begin{itemize}
+  \item \textbf{Division par zéro :} Newton échoue si \$f'(x\_n) = 0\$ — à tester avant chaque itération
+  \item \textbf{Sécante :} si \$f(x\_n) \textbackslash{}approx f(x\_\{n-1\})\$, le dénominateur est quasi-nul
+  \item \textbf{Imprécision machine :} \$\textbackslash{}varepsilon < 10\textasciicircum{}\{-15\}\$ est sans effet (limite float64)
+  \item \textbf{Divergence :} Newton peut osciller si \$x\_0\$ trop éloigné de \$x\textasciicircum{}*\$
+\end{itemize}
+13 / 16  Slide 14 : Application physique  
+\subsection*{Application — Loi de refroidissement de Newton}
+
+La température d'un objet suit :
+
+\[T(t) = T_{\text{amb}} + (T_0 - T_{\text{amb}})\,e^{-kt}\]
+
+On cherche \$t\textasciicircum{}*\$ tel que \$T(t\textasciicircum{}*) = T\_\{\textbackslash{}text\{cible\}\}\$, soit le zéro de :
+
+\[f(t) = T_{\text{amb}} + (T_0 - T_{\text{amb}})\,e^{-kt} - T_{\text{cible}}\]
+
+\textbf{Solution analytique (vérification) :}
+\[t^* = -\frac{1}{k}\ln\!\left(\frac{T_{\text{cible}} - T_{\text{amb}}}{T_0 - T_{\text{amb}}}\right)\]Résolution numérique — À implémenterimport math T\_amb, T0, k = 20, 100, 0.05 T\_cible = 50 def f(t): return T\_amb + (T0 - T\_amb) * math.exp(-k * t) - T\_cible def df(t): return -(T0 - T\_amb) * k * math.exp(-k * t) \# Utiliser newton(f, df, x0=10, eps=1e-10) ou dichotomie(f, 0, 100, 1e-10)14 / 16  Slide 15 : Exemple complet — toutes méthodes  
+\subsection*{Exemple — \$f(x) = x\textasciicircum{}3 - x - 2\$ sur \$[1, 2]\$}
+
+Racine réelle unique : \$x\textasciicircum{}* \textbackslash{}approx 1.5213797\textbackslash{}ldots\$
+Dichotomie \& Fausse positionf = lambda x: x**3 - x - 2 \# Dichotomie z1 = dichotomie(f, 1, 2, 1e-9) \# Fausse position z2 = fausse\_position(f, 1, 2, 1e-9) print(f"Dicho : \{z1:.10f\}") print(f"Fausse pos. : \{z2:.10f\}")Newton \& Sécantedf = lambda x: 3*x**2 - 1 \# Newton-Raphson z3 = newton(f, df, x0=1.5, eps=1e-12) \# Sécante z4 = secante(f, x0=1.0, x1=2.0, eps=1e-11) print(f"Newton : \{z3:.10f\}") print(f"Sécante : \{z4:.10f\}")
+\textbf{Résultats attendus :}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Méthode} & \textbf{Résultat} & \textbf{Itérations} \\
+\midrule
+Dichotomie & 1.5213797069 & 30 \\
+Fausse position & 1.5213797069 & 14 \\
+Newton & 1.5213797069 & 5 \\
+Sécante & 1.5213797069 & 8 \\
+\bottomrule
+\end{tabular}
+\end{center}
+15 / 16  Slide 16 : Résumé  
+\subsection*{Résumé — Formules à retenir}
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Méthode} & \textbf{Formule itérative} \\
+\midrule
+\textbf{Dichotomie} & \$m\_n = \textbackslash{}dfrac\{a\_n+b\_n\}\{2\}\$, puis mise à jour de \$[a,b]\$ selon le signe \\
+\textbf{Newton-Raphson} & \$x\_\{n+1\} = x\_n - \textbackslash{}dfrac\{f(x\_n)\}\{f'(x\_n)\}\$ \\
+\textbf{Sécante} & \$x\_\{n+1\} = x\_n - f(x\_n)\textbackslash{}cdot\textbackslash{}dfrac\{x\_n - x\_\{n-1\}\}\{f(x\_n)-f(x\_\{n-1\})\}\$ \\
+\textbf{Fausse position} & \$c\_n = b\_n - f(b\_n)\textbackslash{}cdot\textbackslash{}dfrac\{b\_n-a\_n\}\{f(b\_n)-f(a\_n)\}\$, puis mise à jour de \$[a,b]\$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+À retenirDichotomie : garantie , lente, n = log((b-a)/$\varepsilon$) Newton : rapide , nécessite f', x proche de x* Sécante : rapide , sans f', pas de garantie Fausse pos. : garantie , plus rapide que dichotomie16 / 16  Navigation  $\leftarrow$Slideshow$\rightarrow$
+\section{Védio Méthodes Numérique pour f(x)=0}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://www.youtube.com/embed/CqEay2ZeMHU}
+\end{videobox}
+
+\section*{Ressources et activit\'es associ\'ees}
+\begin{itemize}
+  \item Ressource - Recherche de zéro d'une fonction
+  \item Livre - Recherche de zéro d'une fornction
+  \item Quiz - TD/TP Recherche d'un zéro d'une fonction
+  \item Quiz - TP Recherche zero
+  \item Quiz - TP Equations f(x)=0
+\end{itemize}

@@ -1,0 +1,234 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{textcomp}
+\definecolor{primary}{HTML}{026573}
+\definecolor{primdark}{HTML}{014A55}
+\definecolor{codebg}{HTML}{F1F5F6}
+\definecolor{rulegray}{HTML}{C9D4D6}
+\definecolor{calloutbg}{HTML}{F0F7F8}
+\hypersetup{colorlinks=true, linkcolor=primdark, urlcolor=primary}
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{primdark}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{primary},
+  language=Python,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single, framerule=0pt,
+  rulecolor=\color{codebg},
+  xleftmargin=8pt, xrightmargin=8pt,
+  aboveskip=10pt, belowskip=10pt,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1 {à}{{\`a}}1 {â}{{\^a}}1
+           {î}{{\^\i}}1 {ï}{{\"\i}}1 {ô}{{\^o}}1 {ö}{{\"o}}1 {ù}{{\`u}}1 {û}{{\^u}}1
+           {ü}{{\"u}}1 {ç}{{\c c}}1 {É}{{\'E}}1 {È}{{\`E}}1 {À}{{\`A}}1 {Ç}{{\c C}}1
+           {°}{{$^\circ$}}1 {’}{{'}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+           {–}{{--}}1 {—}{{---}}1 {×}{{$\times$}}1 {π}{{$\pi$}}1,
+}
+\newtcolorbox{remarquebox}{colback=calloutbg, colframe=primary,
+  boxrule=0pt, leftrule=3pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt}
+\newtcolorbox{videobox}{colback=white, colframe=primary, title=Vid\'eo,
+  boxrule=0.6pt, arc=3pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  coltitle=white, colbacktitle=primary, fonttitle=\bfseries}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{primdark} Informatique MPSI/PCSI --- Chapitre 14}
+\fancyhead[R]{\small\color{primdark} La récursivité}
+\fancyfoot[C]{\small\thepage}
+\fancyfoot[L]{\scriptsize Pr. Zouhair El Hadiq}
+\fancyfoot[R]{\scriptsize \'Edition 2025--2026}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}
+{\color{primary}\rule{\linewidth}{1.2pt}}\\[10pt]
+{\large\scshape Informatique MPSI / PCSI}\\[4pt]
+{\small Partie III --- Algorithmique}\\[14pt]
+{\Huge\bfseries\color{primdark} Chapitre 14}\\[8pt]
+{\LARGE\bfseries La récursivité}\\[12pt]
+{\small Pr. Zouhair El Hadiq \quad---\quad Programme officiel AP1 \quad---\quad \'Edition 2025--2026}\\[6pt]
+{\color{primary}\rule{\linewidth}{1.2pt}}
+\end{center}
+\vspace{8pt}
+\tableofcontents
+\vspace{12pt}
+
+\section{Résumé Récursivité(Védio)}
+
+\subsection*{Les Fonctions en Python}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://www.youtube.com/embed/r3oJ3cRCgUc}
+\end{videobox}
+
+\section{Les fonctions récursives en Python}
+
+\subsection*{Les fonctions récursives en Python}
+
+Une fonction est \textbf{récursive} lorsqu'elle s'appelle elle-même pour résoudre un problème.
+
+Ce concept repose sur la décomposition d'un problème complexe en sous-problèmes plus simples de même nature.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{1. Structure d'une fonction récursive}
+
+Une fonction récursive doit impérativement comporter deux parties pour fonctionner correctement :
+
+\begin{itemize}
+  \item \textbf{Le cas de base (Initialisation) :} C'est la condition qui arrête la récursivité (ex: $n = 0$).
+  \item \textbf{La relation de récurrence :} L'étape où la fonction s'appelle elle-même avec une valeur modifiée.
+\end{itemize}
+
+\begin{lstlisting}
+def fact(n):
+    if n == 0:          # Initialisation
+        return 1        # 0! = 1
+    else:               # Relation de récurrence
+        return n * fact(n-1)
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{2. La Pile d'exécution (Explication des appels récursives)}
+
+Les appels successifs sont stockés dans une \textbf{pile d'exécution}.
+
+~Dans cette représentation, chaque nouvel appel vient s'ajouter au-dessus des précédents.
+
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Ordre} & \textbf{Étape de l'appel} & \textbf{État de la Pile (Sommet en haut)} & \textbf{Valeur retournée} \\
+\midrule
+4 & \textbf{Cas de base} \texttt{fact(0)} & \texttt{1} & \textbf{1} \\
+3 & Appel de \texttt{fact(1)} & \texttt{1 *
+            fact(0)} & $1 \times 1 = 1$ \\
+2 & Appel de \texttt{fact(2)} & \texttt{2 *
+            fact(1)} & $2 \times 1 = 2$ \\
+1 & Appel initial \texttt{fact(3)} & \texttt{3 *
+            fact(2)} & $3 \times 2 = 6$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Résultat final :} La pile se dépile du haut vers le bas, propageant la valeur \textbf{6} jusqu'à l'appelant initial.
+
+\section{Récursivité Terminale (Tail Recursion)}
+
+\subsection*{Récursivité Terminale (Tail Recursion)}
+
+Une définition de fonction \textbf{f} est dite \textbf{récursive terminale} quand tout appel récursif est de la forme \texttt{return f(...);}.
+
+Autrement dit, la valeur retournée est directement la valeur obtenue par l'appel récursif, sans qu'aucune opération supplémentaire ne soit effectuée sur ce résultat.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{1. Comparaison : Terminal vs Non-terminal}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Type} & \textbf{Exemple de code} & \textbf{Explication} \\
+\midrule
+\textbf{Non-terminal} & \texttt{return n * f(n-1)} & Il y a une multiplication par \textbf{n} après l'appel récursif. \\
+\textbf{Terminal} & \texttt{return f(n-1, n*a)} & La valeur est retournée directement. Le paramètre \textbf{a} sert d'\textbf{accumulateur}. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{2. Mécanisme et Optimisation}
+
+L'avantage majeur de la récursivité terminale est l'\textbf{optimisation de l'espace mémoire} :
+
+\begin{itemize}
+  \item Dans un appel terminal, la suite de retours est en fait une simple \textbf{suite d'égalités}.
+  \item De nombreux langages (Scheme, CAML) exécutent ces programmes en \textbf{espace constant}, comme s'il s'agissait d'une boucle itérative.
+  \item Il est très facile de \textbf{dérécursiver} une fonction terminale pour la transformer en boucle \texttt{while}.
+\end{itemize}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{3. Exemple de Dérécursivation}
+
+Voici comment transformer la factorielle récursive terminale en une version itérative optimisée :
+
+\begin{lstlisting}
+Version itérative (Dérécursivée)
+def fact_iter(n):
+a = 1            # L'accumulateur
+while n > 1:
+a = n * a    # Mise à jour de l'accumulateur
+n = n - 1    # Mise à jour du compteur
+return a
+\end{lstlisting}
+
+\section{La Récursivité Croisée (ou Mutuelle)}
+
+\subsection*{La Récursivité Croisée (ou Mutuelle)}
+
+On parle de \textbf{récursivité croisée} (ou mutuelle) lorsque deux ou plusieurs fonctions sont définies l'une par rapport à l'autre .
+
+~Au lieu qu'une fonction \texttt{f} s'appelle elle-même, la fonction \texttt{f} appelle une fonction \texttt{g}, qui à son tour appelle \texttt{f} .
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{1. Exemple classique : Parité d'un entier}
+
+Un exemple simple consiste à déterminer si un nombre est pair ou impair en utilisant deux fonctions qui s'entrelacent :
+
+\begin{lstlisting}
+def est_pair(n):
+    if n == 0:
+        return True
+    return est_impair(n - 1)  # Appelle l'autre fonction
+
+def est_impair(n):
+    if n == 0:
+        return False
+    return est_pair(n - 1)    # Rappelle la première fonction
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{2. Fonctionnement de la pile}
+
+Dans ce mode de récursivité, la pile d'exécution alterne entre les cadres (frames) des différentes fonctions impliquées . Chaque appel consomme de l'espace mémoire jusqu'à ce que l'une des fonctions atteigne son propre cas de base .
+
+\section{Correction TD (Védio)}
+
+\subsection*{Les Fonctions en Python}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://www.youtube.com/embed/DB5gVh7nLig}
+\end{videobox}
+
+\section*{Ressources et activit\'es associ\'ees}
+\begin{itemize}
+  \item Quiz - TD Fonctions récursives
+  \item Lien - http://pascal.delahaye1.free.fr/cpge/informatique/caml/cours05.pdf
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,1079 @@
+---
+title: "Correction des Algorithmes"
+subtitle: "Invariants de boucle et démonstration par récurrence — Itératif et Récursif"
+author: "Zouhair"
+date: today
+lang: fr
+format:
+  revealjs:
+    theme: white
+    slide-number: c/t
+    chalkboard:
+      theme: whiteboard
+      boardmarker-width: 4
+      buttons: true
+    katex: true
+    transition: slide
+    code-line-numbers: true
+    incremental: false
+    footer: "CPGE — Option Informatique — Correction des algorithmes"
+    highlight-style: github
+---
+
+```{=html}
+<style>
+  /* Optimisations pour projection — texte agrandi */
+  .reveal { font-size: 38px; }
+  .reveal h1 { color: #5b21b6; font-weight: 700; font-size: 1.7em; }
+  .reveal h2 { color: #5b21b6; font-weight: 600; font-size: 1.5em; }
+  .reveal h3 { color: #0891b2; font-size: 1.25em; }
+  .reveal strong { color: #5b21b6; }
+  .reveal a { color: #0891b2; text-decoration: underline; }
+  .reveal p, .reveal li { font-size: 1em; line-height: 1.5; }
+  .reveal blockquote {
+    background: #fff8e1;
+    border-left: 6px solid #f59e0b;
+    padding: 22px 28px;
+    border-radius: 8px;
+    font-style: italic;
+    font-size: 1.05em;
+    line-height: 1.55;
+    margin: 18px 0;
+    color: #1a1a1a;
+  }
+  .reveal .callout { box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin: 18px 0; }
+  .reveal .callout-title { font-size: 1.1em !important; font-weight: 700 !important; padding: 10px 16px !important; }
+  .reveal .callout-body, .reveal .callout-body p, .reveal .callout-body li {
+    font-size: 1em !important; line-height: 1.55 !important;
+  }
+  .reveal pre {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 8px;
+    border-left: 5px solid #5b21b6;
+    margin: 18px 0;
+  }
+  .reveal pre code { font-size: 0.78em; line-height: 1.55; padding: 16px 20px; }
+  .reveal code:not(pre code) {
+    background: #f1f3f5;
+    color: #5b21b6;
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-weight: 500;
+    font-size: 0.9em;
+  }
+  .reveal table th { background: #5b21b6; color: white; padding: 12px 16px; }
+  .reveal table td { padding: 10px 16px; }
+  .reveal .katex { font-size: 1.15em !important; }
+  .reveal .katex-display { font-size: 1.25em !important; margin: 18px 0; }
+  .reveal section[data-background-color] h1,
+  .reveal section[data-background-color] h2,
+  .reveal section[data-background-color] p,
+  .reveal section[data-background-color] strong { color: #ffffff !important; }
+  .reveal .footer { color: #555 !important; font-size: 0.55em; }
+</style>
+```
+
+# 1. Introduction {background-color="#5b21b6"}
+
+## Qu'est-ce qu'un algorithme correct ?
+
+Un algorithme n'a de valeur que s'il **calcule effectivement** ce qu'il prétend calculer.
+
+::: {.fragment}
+La **correction** se décompose en deux volets indissociables.
+:::
+
+## Définition
+
+::: {.callout-note}
+## 📘 Correction d'un algorithme
+
+Un algorithme est **correct** s'il vérifie :
+
+1. **Correction partielle** : *si* l'algorithme termine, alors la sortie satisfait
+   la spécification attendue.
+
+2. **Terminaison** : pour toute entrée valide, l'algorithme s'arrête en temps fini.
+
+$$\boxed{\text{Correction totale} = \text{Correction partielle} + \text{Terminaison}}$$
+:::
+
+## Hoare — La formule
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« It is not enough to know that a program works; one must **prove** that it works.
+The proof divides into two halves: partial correctness and termination. »
+
+— *C. A. R. Hoare, CACM, vol. 12, n°10, 1969.*
+:::
+
+## Trois cours, une même question
+
+| Cours | Question | Outil |
+|-------|----------|-------|
+| Terminaison itérative | La boucle s'arrête ? | Variant |
+| Terminaison récursive | La fonction termine ? | Mesure |
+| **Ce cours** | Le résultat est juste ? | **Invariant + récurrence** |
+
+::: {.fragment}
+On suppose la terminaison acquise et l'on prouve la **correction partielle**.
+:::
+
+## Dijkstra — Tester ≠ prouver
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« Program testing can be used to show the **presence of bugs**, but never to show
+their **absence**. »
+
+— *E. W. Dijkstra, Notes on Structured Programming, 1972.*
+:::
+
+# 2. Triplets de Hoare {background-color="#5b21b6"}
+
+## Le cadre formel
+
+Pour parler rigoureusement de correction, on a besoin d'un langage permettant
+d'exprimer « ce que fait » un fragment de programme.
+
+::: {.fragment}
+**Tony Hoare** a introduit en 1969 un formalisme devenu universel.
+:::
+
+## Définition
+
+::: {.callout-note}
+## 📘 Triplet de Hoare
+
+Un triplet de Hoare est une expression de la forme
+
+$$\boxed{\{P\}\;\; S\;\; \{Q\}}$$
+
+- $P$ : **précondition** (vraie *avant* exécution)
+- $S$ : fragment de programme
+- $Q$ : **postcondition** (vraie *après* exécution)
+
+**Signification** : si $P$ vraie avant et $S$ termine, alors $Q$ vraie après.
+:::
+
+## Exemple introductif
+
+```python
+# {n >= 0}
+factorielle = 1
+for i in range(1, n+1):
+    factorielle = factorielle * i
+# {factorielle = n!}
+```
+
+::: {.fragment}
+*Si $n$ est entier naturel à l'entrée et si le programme termine,
+alors* `factorielle` *contient $n!$ à la sortie.*
+:::
+
+## En pratique CPGE
+
+::: {.callout-warning}
+On ne demande pas la maîtrise formelle de la logique de Hoare.
+
+On attend que l'élève sache **identifier** :
+
+- la **précondition** : ce que je suppose à l'entrée
+- la **postcondition** : ce que je dois garantir à la sortie
+:::
+
+# 3. Invariant de Boucle (Cas Itératif) {background-color="#5b21b6"}
+
+## Cadre
+
+Considérons une boucle générique :
+
+```python
+while B:
+    S
+```
+
+Notons $\sigma_n$ l'état du programme au début de la $n$-ième itération.
+
+## Définition
+
+::: {.callout-note}
+## 📘 Invariant de boucle
+
+Une propriété $I$ portant sur les variables du programme est un **invariant** si :
+
+1. **(Initialisation)** $I$ est vraie *avant* la première itération.
+
+2. **(Conservation)** Si $I$ vraie et $B$ vraie avant une itération et $S$ termine,
+   alors $I$ vraie après l'itération.
+:::
+
+::: {.fragment}
+*L'invariant est une propriété qui se maintient à chaque tour de boucle.*
+:::
+
+## Gries — Le cœur de la vérification
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« The invariant of a loop captures what is **true throughout** the loop's execution.
+Finding the right invariant is the **central intellectual task** of program verification. »
+
+— *D. Gries, The Science of Programming, Springer, 1981, chap. 11.*
+:::
+
+## Exemple intuitif — Somme des entiers
+
+```python
+# Précondition : n >= 0
+s, i = 0, 0
+while i < n:
+    i = i + 1
+    s = s + i
+# Postcondition : s = n*(n+1)/2
+```
+
+## Invariant {.scrollable}
+
+::: {.callout-important}
+## ♻ Invariant proposé
+
+$$I :\; s = \frac{i(i+1)}{2} \quad \text{avec} \quad 0 \leq i \leq n$$
+:::
+
+::: {.fragment}
+**Initialisation** : $s = 0$, $i = 0$. On a $\frac{0 \cdot 1}{2} = 0$. ✓
+:::
+
+::: {.fragment}
+**Conservation** : après $i' = i+1$, $s' = s + i' = \frac{i(i+1)}{2} + (i+1) = \frac{(i+1)(i+2)}{2} = \frac{i'(i'+1)}{2}$. ✓
+:::
+
+::: {.fragment}
+**Sortie** : $i = n$ donc $s = \frac{n(n+1)}{2}$. ✓
+:::
+
+# 4. Théorème Fondamental {background-color="#5b21b6"}
+
+## Théorème de correction partielle {.scrollable}
+
+::: {.callout-important}
+## 🎯 Théorème fondamental de l'invariant
+
+Soit $I$ un invariant. On suppose :
+
+1. **(Init.)** $I$ vraie en entrée
+2. **(Cons.)** Si $I \wedge B$ et $S$ termine, alors $I$ après
+3. **(Sortie)** $I \wedge \neg B \Longrightarrow Q$
+
+Alors $\{P\}\;\text{while B: S}\;\{Q\}$ est **partiellement correct**
+(sous $P \Rightarrow I$ en entrée).
+:::
+
+## Lecture intuitive
+
+L'invariant joue un rôle de **contrat**.
+
+À la sortie, on dispose de **deux** informations :
+
+::: {.columns}
+::: {.column width="48%"}
+**L'invariant $I$**
+
+(n'a jamais cessé d'être vrai)
+:::
+::: {.column width="48%"}
+**La négation $\neg B$**
+
+(sinon on ne serait pas sorti)
+:::
+:::
+
+::: {.fragment}
+Leur conjonction $I \wedge \neg B$ doit suffire à établir $Q$.
+:::
+
+## Knuth — La règle d'or
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« Find the right loop invariant, and the proof **writes itself**. »
+
+— *D. E. Knuth, TAOCP Vol. 1, §1.2.1, Addison-Wesley, 1997.*
+:::
+
+## Schéma général
+
+```
+# {P}
+init                # établit I
+# {I}
+while B:
+    # {I ∧ B}
+    S               # préserve I
+    # {I}
+# {I ∧ ¬B}  ⇒  {Q}
+```
+
+# 5. Démonstration {background-color="#5b21b6"}
+
+## Énoncé
+
+::: {.callout-important}
+## 🎯 À démontrer
+
+Si la boucle `while B: S` termine, alors $Q$ est vraie à la sortie.
+:::
+
+::: {.fragment}
+**Stratégie** : récurrence sur le nombre $n$ d'itérations effectuées.
+:::
+
+## Récurrence — Base
+
+::: {.fragment}
+Posons $\mathcal{P}(n) : I(\sigma_n)$ vraie, où $\sigma_n$ est l'état avant l'itération $n$.
+:::
+
+::: {.fragment}
+**Base $\mathcal{P}(1)$** : avant la première itération, $I(\sigma_1)$ par hypothèse
+d'initialisation. ✓
+:::
+
+## Récurrence — Hérédité {.scrollable}
+
+::: {.fragment}
+Supposons $\mathcal{P}(n)$ : $I(\sigma_n)$ vraie.
+:::
+
+::: {.fragment}
+Si la boucle entre dans une $(n+1)$-ième itération, $B(\sigma_n)$ est vraie.
+:::
+
+::: {.fragment}
+Par **conservation** : comme $I(\sigma_n) \wedge B(\sigma_n)$, et $S$ termine vers $\sigma_{n+1}$,
+on a $I(\sigma_{n+1})$ vraie. Donc $\mathcal{P}(n+1)$. ✓
+:::
+
+## Conclusion
+
+::: {.fragment}
+Soit $N$ le nombre total d'itérations. À la sortie : $\neg B(\sigma_{N+1})$
+et $I(\sigma_{N+1})$ (par récurrence).
+:::
+
+::: {.fragment}
+Par l'hypothèse (Sortie) : $Q(\sigma_{N+1})$. $\blacksquare$
+:::
+
+::: {.fragment .callout-warning}
+Le théorème **ne dit rien** sur la terminaison. Pour la correction *totale*,
+il faut conjuguer avec un variant.
+:::
+
+# 6. Exemple 1 — Factorielle Itérative {background-color="#5b21b6"}
+
+## Spécification
+
+::: {.callout-note}
+**Précondition** : $n \in \mathbb{N}$
+
+**Postcondition** : `resultat` $= n!$
+:::
+
+## Code Python
+
+```python
+def factorielle(n: int) -> int:
+    assert n >= 0          # P : n ≥ 0
+    resultat = 1
+    k = 1
+    while k <= n:
+        resultat = resultat * k
+        k = k + 1
+    return resultat       # Q : resultat = n!
+```
+
+## Invariant choisi
+
+::: {.callout-important}
+## ♻ Invariant
+
+$$I :\; \mathrm{resultat} = (k-1)! \quad \text{et} \quad 1 \leq k \leq n+1$$
+:::
+
+## Vérification — Initialisation
+
+::: {.fragment}
+Avant la boucle : $\mathrm{resultat} = 1$, $k = 1$.
+
+$(k-1)! = 0! = 1 = \mathrm{resultat}$ ✓
+
+$1 \leq 1 \leq n+1$ ✓
+:::
+
+## Vérification — Conservation {.scrollable}
+
+::: {.fragment}
+Supposons $I$ vrai et $k \leq n$ en entrée.
+:::
+
+::: {.fragment}
+Après l'itération : $\mathrm{resultat}' = \mathrm{resultat} \cdot k = (k-1)! \cdot k = k!$
+:::
+
+::: {.fragment}
+$k' = k + 1$, donc $\mathrm{resultat}' = k! = (k'-1)!$ ✓
+
+$1 \leq k' \leq n+1$ ✓
+:::
+
+## Vérification — Sortie
+
+::: {.fragment}
+À la sortie : $\neg(k \leq n)$ donc $k > n$, soit $k \geq n+1$.
+:::
+
+::: {.fragment}
+Combiné à $k \leq n+1$ : $k = n+1$.
+:::
+
+::: {.fragment}
+L'invariant donne $\mathrm{resultat} = (n+1-1)! = n!$ ✓
+:::
+
+::: {.fragment .callout-tip}
+L'algorithme est **partiellement correct**.
+:::
+
+# 7. Exemple 2 — Euclide Itératif {background-color="#5b21b6"}
+
+## Spécification
+
+::: {.callout-note}
+**Précondition** : $a, b \in \mathbb{N}$, non tous deux nuls
+
+**Postcondition** : le retour $= \gcd(a, b)$
+:::
+
+## Code Python
+
+```python
+def pgcd(a: int, b: int) -> int:
+    assert a >= 0 and b >= 0 and (a, b) != (0, 0)
+    x, y = a, b
+    while y != 0:
+        x, y = y, x % y
+    return x
+```
+
+## Invariant choisi
+
+::: {.callout-important}
+## ♻ Invariant
+
+$$I :\; \gcd(x, y) = \gcd(a, b) \quad \text{et} \quad x, y \in \mathbb{N}$$
+:::
+
+::: {.fragment}
+*Les couples successifs conservent le PGCD initial.*
+:::
+
+## Initialisation
+
+Avant la boucle : $(x, y) = (a, b)$
+
+$\gcd(x, y) = \gcd(a, b)$ ✓
+
+## Conservation — Lemme clé
+
+::: {.callout-tip}
+## 🔹 Lemme arithmétique
+
+Pour tout $a \in \mathbb{Z}$ et $b \in \mathbb{N}^*$ :
+
+$$\gcd(a, b) = \gcd(b, a \bmod b)$$
+:::
+
+## Démonstration du lemme
+
+::: {.fragment}
+Soit $r = a \bmod b$ et $q$ tel que $a = bq + r$.
+:::
+
+::: {.fragment}
+Tout diviseur de $a$ et $b$ divise $r = a - bq$.
+:::
+
+::: {.fragment}
+Réciproquement, tout diviseur de $b$ et $r$ divise $a = bq + r$.
+:::
+
+::: {.fragment}
+Les ensembles de diviseurs communs coïncident → PGCD identiques. $\blacksquare$
+:::
+
+## Conservation et Sortie
+
+::: {.fragment}
+**Conservation** : $(x', y') = (y, x \bmod y)$, par le lemme,
+$\gcd(x', y') = \gcd(x, y) = \gcd(a, b)$. ✓
+:::
+
+::: {.fragment}
+**Sortie** : $y = 0$. L'invariant donne $\gcd(x, 0) = \gcd(a, b)$.
+Or $\gcd(x, 0) = x$. Donc `return x` retourne $\gcd(a, b)$. ✓
+:::
+
+# 8. Exemple 3 — Dichotomie {background-color="#5b21b6"}
+
+## Spécification
+
+::: {.callout-note}
+**Précondition** : `tab` trié croissant, $n = \mathrm{len(tab)}$
+
+**Postcondition** : retour `True` ssi $x \in \mathrm{tab}$
+:::
+
+## Code Python
+
+```python
+def dichotomie(tab: list, x) -> bool:
+    g, d = 0, len(tab) - 1
+    while g <= d:
+        m = (g + d) // 2
+        if tab[m] == x: return True
+        elif tab[m] < x: g = m + 1
+        else: d = m - 1
+    return False
+```
+
+## Invariant choisi
+
+::: {.callout-important}
+## ♻ Invariant
+
+$$I :\; \big(x \in \mathrm{tab}\big) \iff \big(\exists i \in [\![g, d]\!],\, \mathrm{tab}[i] = x\big)$$
+:::
+
+::: {.fragment}
+*Si $x$ est dans le tableau, il est dans $\mathrm{tab}[g..d]$.*
+:::
+
+## Conservation — Cas `tab[m] < x` {.scrollable}
+
+::: {.fragment}
+Par tri croissant, pour tout $i \leq m$ : $\mathrm{tab}[i] \leq \mathrm{tab}[m] < x$.
+:::
+
+::: {.fragment}
+Donc $\mathrm{tab}[i] \neq x$ pour $i \leq m$.
+:::
+
+::: {.fragment}
+Si $x \in \mathrm{tab}$, alors $x \in \mathrm{tab}[m+1..d]$.
+
+Avec $g' = m+1$, $d' = d$ : invariant préservé. ✓
+:::
+
+## Conservation — Cas `tab[m] > x`
+
+Symétrique. Pour tout $i \geq m$ : $\mathrm{tab}[i] \geq \mathrm{tab}[m] > x$.
+
+::: {.fragment}
+Avec $g' = g$, $d' = m-1$ : invariant préservé. ✓
+:::
+
+## Sortie
+
+::: {.fragment}
+À la sortie : $g > d$, donc $[\![g, d]\!] = \emptyset$.
+:::
+
+::: {.fragment}
+L'invariant donne :
+
+$$x \in \mathrm{tab} \iff (\exists i \in \emptyset, \cdots) \iff \mathrm{Faux}$$
+:::
+
+::: {.fragment}
+Donc $x \notin \mathrm{tab}$ et l'on retourne `False`. ✓
+:::
+
+# 9. Correction Récursive {background-color="#5b21b6"}
+
+## Principe — Récurrence forte
+
+La preuve de correction d'une fonction récursive $f$ repose sur le **principe de
+récurrence forte** appliqué à la mesure $\mu$ de l'entrée.
+
+## Schéma général {.scrollable}
+
+::: {.callout-important}
+## 🎯 Schéma
+
+Soit $f : X \to Y$ avec mesure $\mu : X \to \mathbb{N}$ strictement décroissante
+à chaque appel récursif. Soit $\Phi$ la spécification.
+
+Pour démontrer $f$ correcte :
+
+1. **Base** : pour $\mu(x)$ minimal (cas de base), $\Phi(x, f(x))$ direct.
+
+2. **Hérédité** : pour $\mu(x) > $ min, supposer $\Phi(x', f(x'))$ pour
+   tout $x'$ avec $\mu(x') < \mu(x)$, en déduire $\Phi(x, f(x))$.
+:::
+
+## Analogie Itératif ↔ Récursif
+
+| Aspect | Itératif | Récursif |
+|--------|----------|----------|
+| Outil | Invariant | Hypothèse de récurrence |
+| Étape 1 | Initialisation | Cas de base |
+| Étape 2 | Conservation | Hérédité |
+| Étape 3 | Sortie (utiliser $\neg B$) | Combiner les retours |
+| Justification | Récurrence sur $n$ itérations | Récurrence forte sur $\mu(x)$ |
+
+## Hoare — La puissance de l'induction
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« The correctness of a recursive program is established by **mathematical induction**
+on the size of its argument. This is one of the most powerful proof techniques
+in computer science. »
+
+— *C. A. R. Hoare, Procedures and Parameters: An Axiomatic Approach, Springer, 1971.*
+:::
+
+# 10. Exemple — Factorielle Récursive {background-color="#5b21b6"}
+
+## Spécification
+
+::: {.callout-note}
+**Précondition** : $n \in \mathbb{N}$
+
+**Postcondition** : $\mathrm{factorielle}(n) = n!$
+:::
+
+## Code Python
+
+```python
+def factorielle(n: int) -> int:
+    assert n >= 0
+    if n == 0:
+        return 1
+    return n * factorielle(n - 1)
+```
+
+## Démonstration — Base
+
+::: {.fragment}
+Soit $\mathcal{P}(n) : \mathrm{factorielle}(n) = n!$.
+:::
+
+::: {.fragment}
+**Base** $\mathcal{P}(0)$ : le code retourne $1$. Or $0! = 1$.
+
+$\mathrm{factorielle}(0) = 1 = 0!$ ✓
+:::
+
+## Démonstration — Hérédité
+
+::: {.fragment}
+Soit $n \geq 1$. Supposons $\mathcal{P}(k)$ pour tout $0 \leq k < n$.
+:::
+
+::: {.fragment}
+En particulier : $\mathrm{factorielle}(n-1) = (n-1)!$.
+:::
+
+::: {.fragment}
+Le code calcule :
+
+$$\mathrm{factorielle}(n) = n \cdot \mathrm{factorielle}(n-1) = n \cdot (n-1)! = n!$$ ✓
+:::
+
+::: {.fragment .callout-tip}
+Par récurrence forte : $\mathcal{P}(n)$ vrai pour tout $n \in \mathbb{N}$. $\blacksquare$
+:::
+
+# 11. Exemple — Exponentiation Rapide {background-color="#5b21b6"}
+
+## Spécification
+
+::: {.callout-note}
+**Précondition** : $x \in \mathbb{R}$, $n \in \mathbb{N}$
+
+**Postcondition** : $\mathrm{expo\_rapide}(x, n) = x^n$
+:::
+
+## Code Python
+
+```python
+def expo_rapide(x: float, n: int) -> float:
+    assert n >= 0
+    if n == 0:
+        return 1
+    if n % 2 == 0:
+        y = expo_rapide(x, n // 2)
+        return y * y
+    return x * expo_rapide(x, n - 1)
+```
+
+## Cas pair {.scrollable}
+
+::: {.fragment}
+Soit $\mathcal{P}(n) : \forall x,\, \mathrm{expo\_rapide}(x, n) = x^n$.
+:::
+
+::: {.fragment}
+**Base** : $\mathcal{P}(0)$ : retour $1 = x^0$. ✓
+:::
+
+::: {.fragment}
+**Hérédité, cas $n$ pair** : $m = n/2 < n$.
+
+Par HR : $\mathrm{expo\_rapide}(x, m) = x^m$.
+
+Retour : $y \cdot y = x^m \cdot x^m = x^{2m} = x^n$. ✓
+:::
+
+## Cas impair
+
+::: {.fragment}
+**Cas $n$ impair** : $n - 1 < n$.
+
+Par HR : $\mathrm{expo\_rapide}(x, n-1) = x^{n-1}$.
+
+Retour : $x \cdot x^{n-1} = x^n$. ✓
+:::
+
+## Vérification
+
+```
+expo_rapide(2, 10) = expo_rapide(2, 5)²       (10 pair)
+expo_rapide(2, 5)  = 2 · expo_rapide(2, 4)    (5 impair)
+expo_rapide(2, 4)  = expo_rapide(2, 2)²       (4 pair)
+expo_rapide(2, 2)  = expo_rapide(2, 1)²       (2 pair)
+expo_rapide(2, 1)  = 2 · expo_rapide(2, 0)    (1 impair)
+expo_rapide(2, 0)  = 1
+```
+
+Calcul : $(2 \cdot 1)² = 4$, $4² = 16$, $2 \cdot 16 = 32$, $32² = 1024 = 2^{10}$ ✓
+
+# 12. Exemple — Tri Fusion {background-color="#5b21b6"}
+
+## Spécification
+
+::: {.callout-note}
+**Précondition** : $L$ liste finie d'éléments comparables
+
+**Postcondition** : retour = permutation triée de $L$
+:::
+
+## Code Python {.scrollable}
+
+```python
+def tri_fusion(L: list) -> list:
+    if len(L) <= 1:
+        return L
+    m = len(L) // 2
+    G = tri_fusion(L[:m])
+    D = tri_fusion(L[m:])
+    return fusionner(G, D)
+
+def fusionner(A: list, B: list) -> list:
+    res, i, j = [], 0, 0
+    while i < len(A) and j < len(B):
+        if A[i] <= B[j]:
+            res.append(A[i]); i += 1
+        else:
+            res.append(B[j]); j += 1
+    return res + A[i:] + B[j:]
+```
+
+## Étape 1 — Correction de `fusionner`
+
+::: {.callout-important}
+## ♻ Invariant
+
+`res` est une permutation triée de $A[0..i-1] \cup B[0..j-1]$.
+
+Tous les éléments restants ($A[i:]$, $B[j:]$) sont $\geq$ ceux de `res`.
+:::
+
+## Vérification de `fusionner` {.scrollable}
+
+::: {.fragment}
+**Init.** : `res = []`, $i = j = 0$. Vide trivialement trié. ✓
+:::
+
+::: {.fragment}
+**Cons.** : on prend le plus petit entre $A[i]$ et $B[j]$, on l'ajoute (qui reste
+trié car cet élément est $\geq$ tous ceux déjà dans `res`). ✓
+:::
+
+::: {.fragment}
+**Sortie** : le reste de la liste non vidée est trié et $\geq$ tous les éléments
+de `res`. La concaténation reste triée. ✓
+:::
+
+## Étape 2 — Correction de `tri_fusion` {.scrollable}
+
+::: {.fragment}
+Soit $\mathcal{P}(n)$ : pour toute liste $L$ de longueur $n$, $\mathrm{tri\_fusion}(L)$
+est une permutation triée de $L$.
+:::
+
+::: {.fragment}
+**Base** ($n \leq 1$) : le code retourne $L$, trivialement trié. ✓
+:::
+
+::: {.fragment}
+**Hérédité** ($n \geq 2$) : $|L_g| = m < n$ et $|L_d| = n - m < n$.
+
+Par HR : $G$ et $D$ sont des permutations triées de $L_g$ et $L_d$.
+
+Par l'étape 1 : $\mathrm{fusionner}(G, D)$ est triée et contient les mêmes éléments
+que $L_g \cup L_d = L$. ✓
+:::
+
+## CLRS — La beauté de l'induction
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« Inductive correctness proofs for **divide-and-conquer algorithms** are among the
+most satisfying in computer science. »
+
+— *T. H. Cormen et al., CLRS, MIT Press, 2009, chap. 4.*
+:::
+
+# 13. Méthodologie Comparée {background-color="#5b21b6"}
+
+## Trouver un invariant — 5 étapes
+
+::: {.callout-note}
+## 📘 Recette pour le cas itératif
+
+1. Écrire la postcondition $Q$
+2. Identifier les variables clés
+3. « Affaiblir » $Q$ en remplaçant un objet final par une variable courante
+4. Vérifier la conservation par le corps de boucle
+5. Vérifier que $I \wedge \neg B \Rightarrow Q$
+:::
+
+## Schéma récursif — 3 étapes
+
+::: {.callout-note}
+## 📘 Recette pour le cas récursif
+
+1. Spécifier la fonction par pré/post-conditions
+2. Pour chaque cas de base : prouver que le retour direct satisfait la spécification
+3. Pour chaque cas récursif : poser l'HR, montrer que la combinaison donne le bon résultat
+:::
+
+## Tableau comparatif
+
+| Question | Itératif | Récursif |
+|----------|----------|----------|
+| Outil principal | Invariant $I$ | Hypothèse de récurrence |
+| Trois étapes | Init, Cons, Sortie | Base, Hérédité, Conclusion |
+| Mesure | $n$ itérations | $\mu(x)$ taille argument |
+| Lien terminaison | Variant | Mesure (même outil) |
+
+## Gries — Le bon angle d'attaque
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« Two programmer attitudes prevent successful verification:
+(1) attempting to invent an invariant *after* the code is written,
+(2) believing the code is "obviously correct".
+
+The invariant should **guide the code**, not the reverse. »
+
+— *D. Gries, The Science of Programming, Springer, 1981.*
+:::
+
+# 14. Exercices Corrigés {background-color="#5b21b6"}
+
+## Ex 1 — Somme d'un tableau
+
+```python
+def somme(tab):
+    s, i = 0, 0
+    while i < len(tab):
+        s += tab[i]; i += 1
+    return s
+```
+
+::: {.fragment}
+**Invariant** : $s = \sum_{k=0}^{i-1} \mathrm{tab}[k]$, $0 \leq i \leq n$
+
+À la sortie : $i = n$, donc $s = \sum_{k=0}^{n-1} \mathrm{tab}[k]$ ✓
+:::
+
+## Ex 2 — Maximum d'un tableau
+
+```python
+def maxi(tab):
+    assert len(tab) > 0
+    m, i = tab[0], 1
+    while i < len(tab):
+        if tab[i] > m: m = tab[i]
+        i += 1
+    return m
+```
+
+::: {.fragment}
+**Invariant** : $m = \max(\mathrm{tab}[0..i-1])$, $1 \leq i \leq n$
+
+À la sortie : $m = \max(\mathrm{tab})$ ✓
+:::
+
+## Ex 3 — Somme récursive
+
+```python
+def somme(L):
+    if L == []: return 0
+    return L[0] + somme(L[1:])
+```
+
+::: {.fragment}
+**Propriété** : $\mathrm{somme}(L) = \sum_{x \in L} x$
+
+**Base** : $L = []$, retour $0 = \sum_{\emptyset}$ ✓
+
+**Hérédité** : $\mathrm{somme}(L) = L[0] + \mathrm{somme}(L[1:]) = L[0] + \sum_{L[1:]} = \sum_L$ ✓
+:::
+
+## Ex 4 — Inverse récursif {.scrollable}
+
+```python
+def inverse(L):
+    if L == []: return []
+    return inverse(L[1:]) + [L[0]]
+```
+
+::: {.fragment}
+**Propriété** : $\mathrm{inverse}(L) = \overline{L}$ (miroir)
+
+**Base** : $L = []$, retour $[]$ ✓
+
+**Hérédité** : $\mathrm{inverse}(L) = \overline{L[1:]} + [L[0]] = \overline{L}$ ✓
+:::
+
+# 15. Erreurs Fréquentes {background-color="#b91c1c"}
+
+## Pour les invariants {.scrollable}
+
+::: {.callout-warning}
+## ⚠ Pièges
+
+- **Invariant trop faible** : ne suffit pas à entraîner $Q$ avec $\neg B$
+- **Invariant trop fort** : ne se conserve pas
+- **Oublier les bornes** : $0 \leq i \leq n$ est souvent indispensable
+- **Confondre invariant et variant** : reste vrai vs. décroît
+:::
+
+## Pour la récurrence forte
+
+::: {.callout-warning}
+## ⚠ Pièges
+
+- **Oublier le cas de base** : la base est indispensable
+- **HR mal énoncée** : pour *tous* les $k < n$, pas seulement $k = n-1$
+- **Confondre $n$ avec $\mu(x)$** : la récurrence porte sur la mesure
+- **Récurrence circulaire** : l'appel doit porter sur un argument plus petit
+:::
+
+## Pour les deux
+
+::: {.callout-warning}
+## ⚠ Pièges communs
+
+- **Correction ≠ terminaison** : une boucle infinie peut être partiellement correcte !
+- **Tests ≠ preuve** : « Testing shows the *presence*, not the *absence* of bugs »
+:::
+
+## Knuth — L'humour final
+
+::: {.callout-tip icon="false"}
+## ❝ Citation célèbre
+
+« Beware of bugs in the above code; I have only **proved it correct, not tried it**. »
+
+— *D. E. Knuth, mémo à Peter van Emde Boas, 1977.*
+
+*Même une preuve correcte n'élimine pas les bugs d'implémentation !*
+:::
+
+# 16. Bibliographie {background-color="#5b21b6"}
+
+## Références fondamentales {.scrollable}
+
+1. **C. A. R. Hoare** — *An Axiomatic Basis for Computer Programming*, CACM, 1969
+2. **R. W. Floyd** — *Assigning Meanings to Programs*, AMS, 1967
+3. **E. W. Dijkstra** — *A Discipline of Programming*, Prentice-Hall, 1976
+4. **D. Gries** — *The Science of Programming*, Springer, 1981
+5. **D. E. Knuth** — *TAOCP*, Vol. 1 & 2, Addison-Wesley, 1997-98
+
+## Références secondaires {.scrollable}
+
+6. **T. Cormen et al.** — *CLRS*, MIT Press, 2009
+7. **K. R. Apt et al.** — *Verification of Sequential and Concurrent Programs*, Springer, 2009
+8. **J. Bentley** — *Programming Pearls*, Addison-Wesley, 2000
+9. **S. Conchon, J. Filliâtre** — *Apprendre à programmer avec OCaml*, Eyrolles, 2014
+10. **L. Sartre, T. Mestiri** — *Informatique pour tous en CPGE*, Ellipses, 2019
+
+## Lien avec les autres cours {background-color="#0891b2"}
+
+| Cours | Question | Outil |
+|-------|----------|-------|
+| 1. Terminaison itérative | S'arrête ? | **Variant** |
+| 2. Terminaison récursive | S'arrête ? | **Mesure** |
+| **3. Correction** (ce cours) | Calcule bien ? | **Invariant + Récurrence** |
+
+::: {.fragment}
+Boîte à outils **complète** pour la correction totale.
+:::
+
+## Conclusion {background-color="#5b21b6"}
+
+::: {.callout-tip}
+## 🎓 Ce qu'il faut retenir
+
+1. **Correction totale** = correction partielle + terminaison
+
+2. **Triplet de Hoare** : $\{P\}\; S\; \{Q\}$
+
+3. **Invariant** : Initialisation + Conservation + Sortie ⇒ $Q$
+
+4. **Récurrence forte** : Base + Hérédité sur $\mu(x)$
+
+5. **L'invariant guide le code**, pas l'inverse !
+:::
+
+## Fin du cours {background-color="#0891b2"}
+
+::: {.r-fit-text}
+🔍 ✓ 📜
+
+**Merci de votre attention**
+
+Bonne préparation aux concours !
+:::
+
+::: {.notes}
+Rappels finaux :
+- Synthèse des 3 cours de la série (terminaison itérative + récursive + correction)
+- Refaire les exercices : somme, max, recherche, tri
+- Préparer la séance suivante : analyse de complexité
+- Insister sur la triple analyse : précondition / invariant / postcondition
+:::

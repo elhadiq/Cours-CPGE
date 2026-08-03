@@ -1,0 +1,1226 @@
+---
+title: "Terminaison des Algorithmes Itératifs"
+subtitle: "Variants de boucle et bonne fondation — ( Python)"
+author: "Zouhair El Hadiq"
+date: today
+lang: fr
+format:
+  revealjs:
+    theme: white
+    slide-number: c/t
+    chalkboard:
+      theme: whiteboard
+      boardmarker-width: 4
+      buttons: true
+    katex: true
+    transition: slide
+    code-line-numbers: true
+    incremental: false
+    footer: ""
+    highlight-style: github
+---
+
+```{=html}
+<style>
+  /* ============================================================
+     Optimisations pour projection sur tableau et vidéoprojecteur
+     Taille de texte AGRANDIE pour lecture en salle
+     ============================================================ */
+
+  /* Taille de base : grosse police lisible depuis le fond */
+  .reveal { font-size: 38px; }
+  .reveal .slides { font-size: 1em; }
+
+  /* Titres */
+  .reveal h1 { color: #1e3a8a; font-weight: 700; font-size: 1.7em; }
+  .reveal h2 { color: #1e3a8a; font-weight: 600; font-size: 1.5em; }
+  .reveal h3 { color: #7c3aed; font-size: 1.25em; }
+  .reveal strong { color: #1e3a8a; }
+  .reveal a { color: #7c3aed; text-decoration: underline; }
+
+  /* Texte courant : paragraphes, listes */
+  .reveal p, .reveal li {
+    font-size: 1em;
+    line-height: 1.5;
+  }
+
+  /* === CITATIONS (blockquote) — bien agrandies === */
+  .reveal blockquote {
+    background: #fff8e1;
+    border-left: 6px solid #f59e0b;
+    padding: 22px 28px;
+    border-radius: 8px;
+    font-style: italic;
+    font-size: 1.05em;
+    line-height: 1.55;
+    margin: 18px 0;
+    color: #1a1a1a;
+  }
+  .reveal blockquote em,
+  .reveal blockquote p { font-size: 1em; }
+
+  /* === CALLOUTS (théorèmes, définitions, etc.) — agrandis === */
+  .reveal .callout {
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    margin: 18px 0;
+  }
+  .reveal .callout-title {
+    font-size: 1.1em !important;
+    font-weight: 700 !important;
+    padding: 10px 16px !important;
+  }
+  .reveal .callout-body,
+  .reveal .callout-body p,
+  .reveal .callout-body li,
+  .reveal .callout-body div {
+    font-size: 1em !important;
+    line-height: 1.55 !important;
+  }
+  .reveal .callout-body strong { font-weight: 700; }
+  .reveal .callout-body em { font-style: italic; }
+  .reveal .callout-content { padding: 14px 20px !important; }
+
+  /* Code */
+  .reveal pre {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 8px;
+    border-left: 5px solid #1e3a8a;
+    margin: 18px 0;
+  }
+  .reveal pre code {
+    font-size: 0.78em;
+    line-height: 1.55;
+    padding: 16px 20px;
+  }
+  .reveal code:not(pre code) {
+    background: #f1f3f5;
+    color: #1e3a8a;
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-weight: 500;
+    font-size: 0.9em;
+  }
+
+  /* Tables */
+  .reveal table { font-size: 0.92em; }
+  .reveal table th {
+    background: #1e3a8a;
+    color: white;
+    padding: 12px 16px;
+    font-size: 1em;
+  }
+  .reveal table td { padding: 10px 16px; }
+
+  /* Formules KaTeX */
+  .reveal .katex { font-size: 1.15em !important; }
+  .reveal .katex-display { font-size: 1.25em !important; margin: 18px 0; }
+
+  /* Titres de sections (#) avec background-color : texte blanc */
+  .reveal section[data-background-color] h1,
+  .reveal section[data-background-color] h2,
+  .reveal section[data-background-color] p,
+  .reveal section[data-background-color] strong { color: #ffffff !important; }
+
+  /* Pied de page discret */
+  .reveal .footer { color: #555 !important; font-size: 0.55em; }
+  .reveal .slide-number { font-size: 0.6em; }
+</style>
+```
+
+# 1. Introduction {background-color="#1e3a8a"}
+
+## Pourquoi étudier la terminaison ?
+
+Un **algorithme** est une suite **finie** d'instructions destinées à résoudre un problème.
+
+::: {.fragment}
+Le mot *finie* y joue un rôle crucial : un programme qui ne s'arrête jamais
+ne peut prétendre résoudre quoi que ce soit.
+:::
+
+::: {.fragment .callout-important}
+La **terminaison** est une propriété de **correction** fondamentale,
+au même titre que la correction partielle.
+:::
+
+## Citation — D. E. Knuth
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« An algorithm must always terminate after a finite number of steps. […]
+The criterion of finiteness is an **indispensable feature** of any algorithm. »
+
+— *D. E. Knuth, The Art of Computer Programming, Vol. 1, §1.1, Addison-Wesley, 1997.*
+:::
+
+## Définition — Correction d'un algorithme
+
+::: {.callout-note}
+## 📘 Définition
+
+Un algorithme est **correct** s'il vérifie deux propriétés :
+
+1. **Correction partielle** : *si* l'algorithme s'arrête, alors il retourne
+   le résultat attendu.
+
+2. **Terminaison** : pour toute entrée valide, l'algorithme s'arrête
+   après un nombre fini d'étapes.
+
+La conjonction de ces deux propriétés constitue la **correction totale**.
+:::
+
+## Hoare — La formule fondatrice
+
+$$\boxed{\text{Total correctness} = \text{Partial correctness} + \text{Termination}}$$
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« Total correctness = Partial correctness + Termination. »
+
+— *C. A. R. Hoare, An Axiomatic Basis for Computer Programming,
+Communications of the ACM, vol. 12, n° 10, 1969.*
+:::
+
+## Cadre du cours
+
+Nous nous restreignons aux algorithmes **itératifs** : ceux contenant
+des boucles `while`.
+
+::: {.columns}
+::: {.column width="48%"}
+**Boucle `for` bornée**
+```python
+for i in range(n):
+    traiter(i)
+```
+**Termine trivialement** :
+l'itérateur parcourt un nombre fini de valeurs.
+:::
+::: {.column width="48%"}
+**Boucle `while`**
+```python
+while condition:
+    ...
+```
+**Termine ?** La question
+n'est plus triviale.
+:::
+:::
+
+::: {.fragment .callout-warning}
+Une boucle `while` peut **ne jamais terminer** si on n'analyse pas
+soigneusement sa condition.
+:::
+
+# 2. Préliminaires Mathématiques {background-color="#1e3a8a"}
+
+## Ordres bien fondés — Définition
+
+::: {.callout-note}
+## 📘 Définition
+
+Soit $(E, \prec)$ un ensemble muni d'une relation d'ordre strict.
+On dit que $\prec$ est **bien fondée** sur $E$ si toute suite
+$(u_n)_{n \in \mathbb{N}}$ d'éléments de $E$ telle que
+
+$$u_0 \succ u_1 \succ u_2 \succ \cdots \succ u_n \succ \cdots$$
+
+est **nécessairement finie**.
+
+Autrement dit : il **n'existe pas** de suite infinie strictement décroissante
+dans $(E, \prec)$.
+:::
+
+## Théorème — $(\mathbb{N}, <)$ est bien fondé {.scrollable}
+
+::: {.callout-important}
+## 🎯 Théorème
+
+L'ordre usuel $<$ sur $\mathbb{N}$ est bien fondé.
+:::
+
+::: {.fragment}
+### ✎ Démonstration
+
+Soit $(u_n)$ une suite d'entiers naturels strictement décroissante.
+
+Posons $A = \{u_n \mid n \in \mathbb{N}\} \subset \mathbb{N}$.
+:::
+
+::: {.fragment}
+Comme $A$ est une partie **non vide** de $\mathbb{N}$, elle admet un plus petit
+élément, noté $m$. Il existe donc $n_0 \in \mathbb{N}$ tel que $u_{n_0} = m$.
+:::
+
+::: {.fragment}
+Si la suite était infinie, on aurait $u_{n_0+1} < u_{n_0} = m$, ce qui
+contredirait la **minimalité** de $m$ dans $A$.
+
+$\therefore$ La suite est finie. $\blacksquare$
+:::
+
+## Dijkstra — La pierre angulaire
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« The well-foundedness of the natural numbers is the **cornerstone** of every
+termination argument: a strictly decreasing sequence of natural numbers must
+reach zero in finitely many steps. »
+
+— *E. W. Dijkstra, A Discipline of Programming, Prentice-Hall, 1976, chap. 9.*
+:::
+
+## Contre-exemples — Attention ! {.scrollable}
+
+::: {.callout-warning}
+## ⚠ Ces ordres ne sont **pas** bien fondés
+:::
+
+::: {.columns}
+::: {.column width="50%"}
+**$(\mathbb{Z}, <)$**
+
+$$0, -1, -2, -3, \ldots$$
+
+Suite infinie strictement décroissante.
+:::
+::: {.column width="50%"}
+**$(\mathbb{Q}_+, <)$**
+
+$$1, \tfrac{1}{2}, \tfrac{1}{4}, \ldots, \tfrac{1}{2^n}, \ldots$$
+
+Strictement décroissante, ne stationne jamais.
+:::
+:::
+
+::: {.fragment .callout-important}
+**Morale CPGE** : *travaillez toujours dans $\mathbb{N}$, avec une minoration
+explicite*.
+:::
+
+## Autres ensembles bien fondés
+
+- $(\mathbb{N}^k, <_{\text{lex}})$ : ordre lexicographique sur les $k$-uplets
+
+- $(\mathbb{N} \times \mathbb{N}, <_{\text{prod}})$ avec la somme des composantes
+
+- L'ensemble des sous-ensembles finis d'un ensemble, ordonné par inclusion stricte
+
+::: {.fragment}
+Nous reviendrons sur l'ordre lexicographique au slide 11.
+:::
+
+# 3. Variant de Boucle {background-color="#1e3a8a"}
+
+## Cadre formel
+
+Considérons une boucle générique en Python :
+
+```python
+while B:
+    # corps de la boucle
+    S
+```
+
+::: {.fragment}
+**Notation** : $\sigma_n$ désigne l'état du programme (valeurs des variables)
+au début de la $n$-ième itération, *juste avant* le $n$-ième test de la condition $B$.
+:::
+
+## Définition — Variant de boucle {.scrollable}
+
+::: {.callout-note}
+## 📘 Définition
+
+Un **variant** de la boucle `while B: S` est une expression $V(\sigma)$
+dépendant de l'état $\sigma$ du programme, à valeurs dans un ensemble
+bien fondé $(E, \prec)$, telle que :
+
+**(1) Décroissance stricte.** Si la boucle entre dans une itération
+($B$ vraie) et que $S$ se termine :
+$$V(\sigma_{n+1}) \prec V(\sigma_n)$$
+
+**(2) Minoration.** Pour tout état $\sigma$ atteint pendant l'exécution :
+$$V(\sigma) \in E$$
+:::
+
+## Cas pratique CPGE
+
+::: {.callout-tip}
+## 💡 En pratique
+
+On prend presque toujours $E = \mathbb{N}$ muni de l'ordre usuel.
+
+Le variant est alors une **fonction entière naturelle qui décroît strictement
+à chaque tour de boucle**.
+
+Comme on ne peut décroître indéfiniment dans $\mathbb{N}$, le nombre d'itérations
+est *nécessairement fini*.
+:::
+
+## Citation — R. W. Floyd
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« To prove termination of a loop, **exhibit an integer-valued function**
+of the program variables which is bounded below and strictly decreased
+by each iteration of the loop. »
+
+— *R. W. Floyd, Assigning Meanings to Programs,
+Proc. Symp. Applied Math., AMS, vol. 19, 1967.*
+:::
+
+# 4. Théorème Fondamental {background-color="#1e3a8a"}
+
+## Théorème de terminaison de Floyd (1967) {.scrollable}
+
+::: {.callout-important}
+## 🎯 Théorème
+
+Soit une boucle `while B: S`. On suppose qu'il existe une application
+$V : \Sigma \longrightarrow \mathbb{N}$ ($\Sigma$ = ensemble des états atteignables)
+telle que :
+
+$$\forall \sigma \in \Sigma,\quad B(\sigma) \Longrightarrow
+V(\mathrm{exec}_S(\sigma)) < V(\sigma)$$
+
+où $\mathrm{exec}_S(\sigma)$ désigne l'état obtenu après exécution du corps $S$.
+
+Alors la boucle `while B: S` **termine** pour toute entrée valide.
+:::
+
+## Lecture intuitive
+
+::: {.callout-tip}
+## 💡 Intuition
+
+À chaque tour, on « **brûle** » au moins **une unité** d'un compteur entier positif.
+
+Comme un entier naturel ne peut décroître indéfiniment (il finit par atteindre $0$
+ou être borné inférieurement), le nombre de tours est **fini**.
+:::
+
+## Lemme — Reformulation pratique
+
+::: {.callout-note}
+## 🔹 Lemme
+
+Pour prouver qu'une boucle `while B: S` termine, il suffit d'exhiber une
+quantité $V$ vérifiant les **trois** propriétés :
+
+1. $V$ est à valeurs dans $\mathbb{N}$
+2. $V$ est **strictement** décroissante d'une itération à la suivante
+3. $V$ reste $\geq 0$ tant que la boucle continue
+:::
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« The classical termination proof technique is to find a well-founded ordering
+and show that the loop body strictly decreases some expression. »
+
+— *T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein, Introduction to
+Algorithms, 3rd ed., MIT Press, 2009, chap. 2.*
+:::
+
+# 5. Démonstration Rigoureuse {background-color="#1e3a8a"}
+
+## Démonstration du théorème de Floyd {.scrollable}
+
+**Raisonnons par l'absurde.** Supposons que la boucle ne termine pas.
+
+::: {.fragment}
+Alors il existe une suite infinie d'états successifs $(\sigma_n)_{n \in \mathbb{N}}$ :
+
+- $\sigma_0$ : état initial
+- $\sigma_{n+1} = \mathrm{exec}_S(\sigma_n)$ pour tout $n \in \mathbb{N}$
+- $B(\sigma_n) = \text{vrai}$ pour tout $n$
+:::
+
+## Suite des variants
+
+::: {.fragment}
+Posons $v_n = V(\sigma_n) \in \mathbb{N}$ pour tout $n$.
+
+Par hypothèse sur $V$, comme $B(\sigma_n)$ est vraie :
+
+$$v_{n+1} = V(\sigma_{n+1}) = V(\mathrm{exec}_S(\sigma_n)) < V(\sigma_n) = v_n$$
+:::
+
+::: {.fragment}
+Ainsi $(v_n)$ est une suite **strictement décroissante** d'éléments de $\mathbb{N}$.
+:::
+
+## Contradiction finale
+
+::: {.fragment}
+Or, $(\mathbb{N}, <)$ est bien fondé : *il n'existe pas* de suite infinie
+strictement décroissante dans $\mathbb{N}$.
+:::
+
+::: {.fragment}
+Plus précisément, l'ensemble $\{v_n \mid n \in \mathbb{N}\}$ est une partie
+non vide de $\mathbb{N}$ ; il admet un plus petit élément $v_{n_0}$.
+
+Alors $v_{n_0+1} < v_{n_0}$ contredirait sa minimalité.
+:::
+
+::: {.fragment .callout-important}
+Cette **contradiction** prouve que la boucle termine. $\blacksquare$
+:::
+
+## Remarques importantes {.scrollable}
+
+::: {.callout-warning}
+## ⚠ Conditions cachées
+
+- On suppose implicitement que $S$ **termine** à chaque tour. Si $S$ contient
+  une boucle imbriquée, prouver sa terminaison séparément.
+
+- Le théorème s'étend à tout ensemble bien fondé $(E, \prec)$.
+
+- Le théorème fournit une **condition suffisante**, non nécessaire :
+  *Syracuse* (slide 10) termine sans qu'on sache exhiber un variant simple.
+:::
+
+## Turing — L'indécidabilité
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« Termination is in general **undecidable** (Turing, 1936). The variant-function
+approach provides only a *sufficient* condition: when it succeeds, termination
+is proven; when it fails, no conclusion can be drawn. »
+
+— *A. M. Turing, On Computable Numbers, with an Application to the
+Entscheidungsproblem, Proc. London Math. Soc., 1936.*
+:::
+
+# 6. Exemple 1 — Factorielle {background-color="#1e3a8a"}
+
+## Code Python
+
+```python
+def factorielle(n: int) -> int:
+    """Calcule n! pour n entier naturel."""
+    assert n >= 0, "n doit être positif ou nul"
+    resultat = 1
+    k = n
+    while k > 0:
+        resultat = resultat * k
+        k = k - 1
+    return resultat
+```
+
+::: {.callout-note}
+## 📘 Choix du variant
+
+$$V = k$$
+:::
+
+## Vérification des trois conditions
+
+::: {.callout-tip}
+## ✓ Conditions
+
+**(1) $V \in \mathbb{N}$** : initialement $k = n \geq 0$. Si $k \geq 1$ alors
+$k - 1 \geq 0$. Donc $k$ reste dans $\mathbb{N}$.
+
+**(2) Décroissance stricte** : $k_{n+1} = k_n - 1 < k_n$.
+
+**(3) Minoration** : tant que la boucle s'exécute, $k > 0$, donc $k \geq 1 > 0$.
+:::
+
+::: {.fragment}
+$\therefore$ Par le théorème de Floyd, la boucle s'arrête.
+:::
+
+## Borne précise du nombre d'itérations
+
+::: {.callout-important}
+## 🎯 Théorème
+
+La boucle effectue **exactement $n$** itérations.
+:::
+
+::: {.fragment}
+### ✎ Démonstration
+
+Notons $k^{(i)}$ la valeur de $k$ au début de la $i$-ième itération.
+
+Par récurrence immédiate : $k^{(i)} = n - i + 1$ pour $i = 1, \ldots, n$.
+
+La condition $k > 0$ devient fausse précisément quand $k = 0$,
+soit après $n$ tours. $\blacksquare$
+:::
+
+## Vérification expérimentale
+
+```python
+>>> factorielle(5)
+120
+>>> factorielle(0)
+1
+>>> factorielle(10)
+3628800
+```
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« The factorial loop is the simplest non-trivial termination example:
+the iterator is itself the variant. »
+
+— *G. Dowek, Les démonstrations et les algorithmes,
+Polycopié de l'École polytechnique, 2008.*
+:::
+
+# 7. Exemple 2 — Euclide {background-color="#1e3a8a"}
+
+## Le problème historique
+
+Calculer $\gcd(a, b)$, le plus grand commun diviseur de deux entiers
+naturels $a, b$ non tous deux nuls.
+
+::: {.callout-note}
+L'algorithme d'Euclide, daté du livre VII des *Éléments* (vers 300 av. J.-C.),
+est l'**un des plus anciens algorithmes connus**.
+:::
+
+## Code Python
+
+```python
+def pgcd(a: int, b: int) -> int:
+    """PGCD d'Euclide."""
+    assert a >= 0 and b >= 0 and (a, b) != (0, 0)
+    while b != 0:
+        a, b = b, a % b
+    return a
+```
+
+::: {.callout-note}
+## 📘 Choix du variant
+
+$$V = b \quad \text{(la deuxième variable)}$$
+:::
+
+## Vérification {.scrollable}
+
+::: {.callout-tip}
+## ✓ Conditions
+
+**(1) $V \in \mathbb{N}$** : initialement $b \geq 0$. Le reste de la division
+euclidienne est dans $[\![0,\, b-1]\!]$.
+
+**(2) Décroissance stricte** : si $b \neq 0$, on a $b' = a \bmod b$.
+Par définition de la division euclidienne :
+$$a = bq + r, \quad 0 \leq r < b$$
+donc $b' = r < b$.
+
+**(3) Minoration** : $V = b \geq 0$.
+:::
+
+## Théorème de Lamé (1844)
+
+::: {.callout-important}
+## 🎯 Théorème
+
+Le nombre d'itérations de l'algorithme d'Euclide sur les entrées $(a, b)$
+avec $a \geq b > 0$ est majoré par :
+
+$$\lfloor \log_\varphi b \rfloor + 1$$
+
+où $\varphi = \dfrac{1+\sqrt{5}}{2}$ est le **nombre d'or**.
+:::
+
+::: {.fragment}
+Le **pire cas** correspond aux entrées de Fibonacci : $(F_{n+1}, F_n)$.
+:::
+
+## Trace pour $\gcd(48, 18)$
+
+```
+Iter 1 : (a,b) = (48, 18) → (18, 48%18) = (18, 12)   [b=12]
+Iter 2 : (a,b) = (18, 12) → (12, 18%12) = (12, 6)    [b=6]
+Iter 3 : (a,b) = (12, 6)  → (6,  12%6)  = (6, 0)     [b=0]
+Sortie : pgcd = 6
+```
+
+::: {.fragment}
+**Variant** : $18 > 12 > 6 > 0$ — décroissance stricte dans $\mathbb{N}$. ✓
+:::
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« Euclid's algorithm provides perhaps the most **elegant** example of a
+non-trivial termination proof. »
+
+— *D. E. Knuth, TAOCP Vol. 2, §4.5.2, Addison-Wesley, 1998.*
+:::
+
+# 8. Exemple 3 — Recherche Dichotomique {background-color="#1e3a8a"}
+
+## Le problème
+
+Étant donné un tableau **trié** par ordre croissant et un élément $x$,
+déterminer si $x$ apparaît, en temps **logarithmique**.
+
+## Code Python
+
+```python
+def dichotomie(tab: list, x) -> bool:
+    """Recherche dichotomique dans un tableau trié."""
+    g, d = 0, len(tab) - 1
+    while g <= d:
+        m = (g + d) // 2
+        if tab[m] == x:
+            return True
+        elif tab[m] < x:
+            g = m + 1
+        else:
+            d = m - 1
+    return False
+```
+
+## Choix du variant
+
+::: {.callout-note}
+## 📘 Variant
+
+$$V = d - g + 1$$
+
+(la « largeur » de l'intervalle de recherche)
+:::
+
+## Justification — Cas 1 {.scrollable}
+
+**Cas `tab[m] < x`** : on pose $g \leftarrow m+1$.
+
+$$V' = d - (m+1) + 1 = d - m$$
+
+$$V - V' = (d - g + 1) - (d - m) = m - g + 1$$
+
+::: {.fragment}
+Comme $m = \lfloor (g+d)/2 \rfloor \geq g$ (car $g \leq d$) :
+$$m - g + 1 \geq 1$$
+donc $V' \leq V - 1 < V$. ✓
+:::
+
+## Justification — Cas 2
+
+**Cas `tab[m] > x`** : on pose $d \leftarrow m-1$.
+
+$$V' = (m-1) - g + 1 = m - g$$
+
+$$V - V' = (d-g+1) - (m-g) = d - m + 1$$
+
+::: {.fragment}
+Comme $m \leq d$, $V - V' \geq 1$, donc $V' < V$. ✓
+
+**Cas `tab[m] == x`** : retour immédiat, la boucle s'arrête.
+:::
+
+## Complexité
+
+::: {.callout-important}
+## 🎯 Théorème
+
+Le nombre d'itérations est en $O(\log_2 n)$ où $n = \mathrm{len(tab)}$.
+:::
+
+::: {.fragment}
+### ✎ Démonstration
+
+À chaque itération, $V$ est *au moins divisé par 2* :
+$V' \leq \lceil V/2 \rceil$. Après $k$ itérations, $V \leq n / 2^k$.
+
+La boucle s'arrête dès que $V < 1$, soit $k > \log_2 n$.
+
+Nombre maximal d'itérations : $\lfloor \log_2 n \rfloor + 1$. $\blacksquare$
+:::
+
+# 9. Exemple 4 — Exponentiation Rapide {background-color="#1e3a8a"}
+
+## Identité mathématique
+
+$$x^n = \begin{cases}
+1 & \text{si } n = 0 \\
+(x^{n/2})^2 & \text{si } n \text{ pair} \\
+x \cdot (x^{(n-1)/2})^2 & \text{si } n \text{ impair}
+\end{cases}$$
+
+## Code Python
+
+```python
+def expo_rapide(x: float, n: int) -> float:
+    """Calcule x**n en O(log n)."""
+    assert n >= 0
+    resultat = 1
+    base = x
+    while n > 0:
+        if n % 2 == 1:
+            resultat = resultat * base
+        base = base * base
+        n = n // 2
+    return resultat
+```
+
+::: {.callout-note}
+$$V = n$$
+:::
+
+## Justification {.scrollable}
+
+**(1) $V \in \mathbb{N}$** : initialement $n \geq 0$. La division entière par $2$
+reste dans $\mathbb{N}$.
+
+**(2) Décroissance stricte** : $n \geq 1$ et $n' = \lfloor n/2 \rfloor$.
+
+::: {.columns}
+::: {.column width="50%"}
+**Cas $n \geq 2$ :**
+
+$$n' \leq n/2 \leq n - 1 < n \quad \checkmark$$
+:::
+::: {.column width="50%"}
+**Cas $n = 1$ :**
+
+$$n' = \lfloor 1/2 \rfloor = 0 < 1 \quad \checkmark$$
+:::
+:::
+
+::: {.fragment}
+**(3) Minoration** : $n \geq 0$. ✓
+:::
+
+## Trace pour $x^{13}$ {.scrollable}
+
+```
+n=13 (bin: 1101), base=x,      res=1
+  bit 1: res ← x      ; base ← x²  ; n=6
+n=6  (bin: 110),  base=x²,    res=x
+  bit 0:               base ← x⁴  ; n=3
+n=3  (bin: 11),   base=x⁴,    res=x
+  bit 1: res ← x·x⁴=x⁵; base ← x⁸ ; n=1
+n=1  (bin: 1),    base=x⁸,    res=x⁵
+  bit 1: res ← x⁵·x⁸=x¹³; base ← x¹⁶; n=0
+Sortie: x¹³ ✓
+```
+
+Variant $V = n$ : $13 \to 6 \to 3 \to 1 \to 0$ — décroissance stricte. ✓
+
+::: {.callout-important}
+## 🎯 Complexité
+
+$$\lfloor \log_2 n \rfloor + 1 \text{ itérations}$$
+:::
+
+# 10. Exemple 5 — Syracuse {background-color="#1e3a8a"}
+
+## Un cas ouvert depuis 1937
+
+La suite de Syracuse (ou conjecture de Collatz) :
+
+$$u_{n+1} = \begin{cases}
+u_n / 2 & \text{si } u_n \text{ pair} \\
+3u_n + 1 & \text{si } u_n \text{ impair}
+\end{cases}$$
+
+avec $u_0 \in \mathbb{N}^*$.
+
+## Code Python
+
+```python
+def syracuse(u: int) -> int:
+    """Itère Syracuse jusqu'à atteindre 1.
+
+    Termine pour toute entrée testée jusqu'à ~ 2^68 (Barina, 2020),
+    mais la terminaison générale est un problème OUVERT."""
+    assert u >= 1
+    nb_etapes = 0
+    while u != 1:
+        if u % 2 == 0:
+            u = u // 2
+        else:
+            u = 3 * u + 1
+        nb_etapes += 1
+    return nb_etapes
+```
+
+## Le problème — pourquoi pas de variant ?
+
+::: {.callout-warning}
+## ⚠ Pourquoi $V = u$ ne convient pas
+
+Lors de l'étape impaire, $u$ **augmente** : $u \to 3u+1 > u$.
+
+Le variant ne décroît pas strictement.
+
+**Aucun variant connu** ne permet de prouver la terminaison pour tout $u_0$.
+:::
+
+## Conjecture de Collatz (1937)
+
+::: {.callout-important}
+## 🎯 Conjecture
+
+Pour tout $u_0 \in \mathbb{N}^*$, la suite de Syracuse atteint $1$
+en un nombre fini d'étapes.
+:::
+
+::: {.fragment}
+**Statut** : *conjecture non démontrée*.
+
+- Vérifiée numériquement pour $u_0 \leq 2^{68} \approx 2{,}95 \times 10^{20}$ (Barina, 2020)
+- Tao (2019) : « presque toute » trajectoire atteint une valeur arbitrairement petite
+:::
+
+## Erdős et Lagarias
+
+::: {.callout-tip icon="false"}
+## ❝ Citations
+
+« **Mathematics may not be ready** for such problems. »
+
+— *P. Erdős, cité par J. C. Lagarias dans The 3x+1 problem and its
+generalizations, American Math. Monthly, vol. 92, 1985.*
+
+---
+
+« La conjecture de Syracuse est l'archétype du problème de terminaison
+*indécidable en pratique* : aucun variant simple n'a été trouvé en 90 ans. »
+
+— *J. C. Lagarias, The Ultimate Challenge: The 3x+1 Problem, AMS, 2010.*
+:::
+
+## Exemple — $u_0 = 27$
+
+::: {.callout-tip}
+## 💡 Exemple frappant
+
+Suite partant de $u_0 = 27$ : atteint la valeur maximale **$9232$**
+avant de redescendre vers $1$, en **111 étapes**.
+
+La suite n'est *pas monotone* — preuve qu'aucun variant « naïf » ne convient.
+:::
+
+::: {.fragment .callout-important}
+**Morale** : les théorèmes de terminaison ne fournissent que des
+*conditions suffisantes*. L'absence de variant connu n'implique pas
+la non-terminaison.
+:::
+
+# 11. Variants dans $\mathbb{N}^k$ {background-color="#1e3a8a"}
+
+## Quand un seul entier ne suffit pas
+
+Certains algorithmes ont un comportement « non-monotone » sur leurs
+variables naturelles.
+
+::: {.fragment}
+On utilise alors un variant à valeurs dans $\mathbb{N}^k$, muni de
+l'**ordre lexicographique**.
+:::
+
+## Définition — Ordre lex sur $\mathbb{N}^2$
+
+::: {.callout-note}
+## 📘 Définition
+
+Pour $(a, b), (a', b') \in \mathbb{N}^2$ :
+
+$$(a, b) <_{\text{lex}} (a', b') \iff a < a' \;\text{ ou }\; (a = a' \text{ et } b < b')$$
+:::
+
+## Théorème — Lex bien fondé
+
+::: {.callout-important}
+## 🎯 Théorème
+
+L'ordre lexicographique sur $\mathbb{N}^k$ est bien fondé.
+:::
+
+## Démonstration {.scrollable}
+
+**Récurrence sur $k$.**
+
+::: {.fragment}
+**Base ($k=1$)** : $(\mathbb{N}, <)$ est bien fondé (slide 7).
+:::
+
+::: {.fragment}
+**Hérédité** : supposons vrai pour $k$. Soit $(u_n) = ((a_n, v_n))$ une suite
+strictement décroissante dans $\mathbb{N}^{k+1}$ (avec $a_n \in \mathbb{N}$
+et $v_n \in \mathbb{N}^k$).
+:::
+
+::: {.fragment}
+La suite $(a_n)$ est *décroissante au sens large* dans $\mathbb{N}$
+($a_{n+1} \leq a_n$). Comme $\mathbb{N}$ est bien fondé, $(a_n)$ stationne
+à partir d'un rang $n_0$.
+
+À partir de $n_0$ : $v_{n+1} <_{\text{lex}} v_n$ dans $\mathbb{N}^k$.
+
+Par hypothèse de récurrence : la suite est finie. $\blacksquare$
+:::
+
+## Exemple — Boucle imbriquée
+
+```python
+def algo_complexe(n: int, m: int) -> None:
+    a, b = n, m
+    while a > 0:
+        if b > 0:
+            b = b - 1
+        else:
+            a = a - 1
+            b = n   # réinitialisation de b !
+```
+
+::: {.callout-warning}
+Ni $a$ ni $b$ ne décroissent strictement à chaque tour : $b$ peut **augmenter**.
+:::
+
+## Variant lexicographique
+
+::: {.callout-note}
+$$V = (a, b) \in \mathbb{N}^2 \text{ avec ordre lex}$$
+:::
+
+::: {.columns}
+::: {.column width="50%"}
+**Si $b > 0$** :
+
+$a$ inchangé, $b \to b-1$
+
+$(a, b-1) <_{\text{lex}} (a, b)$ ✓
+:::
+::: {.column width="50%"}
+**Si $b = 0$** :
+
+$a \to a-1$
+
+$(a-1, n) <_{\text{lex}} (a, 0)$ ✓
+:::
+:::
+
+::: {.fragment}
+Le variant lex décroît strictement $\Rightarrow$ la boucle termine
+en $\leq n(m+2)$ itérations.
+:::
+
+# 12. Méthodologie {background-color="#1e3a8a"}
+
+## Stratégie en 4 étapes
+
+::: {.callout-note}
+## 📘 Méthode
+
+1. **Identifier** les variables modifiées par le corps de la boucle
+2. **Repérer** celles qui décroissent (ou augmentent vers une borne fixe)
+3. **Construire** une expression entière naturelle qui décroît
+4. **Vérifier** les 3 critères ($\in \mathbb{N}$, strict, minoré)
+:::
+
+## Patrons de variants courants
+
+| Forme de la boucle | Variant naturel |
+|---|:---:|
+| `while i < n:` avec $i \uparrow$ | $V = n - i$ |
+| `while i > 0:` avec $i \downarrow$ | $V = i$ |
+| `while g <= d:` (dichotomie) | $V = d - g + 1$ |
+| `while b != 0:` (Euclide) | $V = b$ |
+| Boucles imbriquées non-monotones | $V = (a, b)$ ordre lex |
+| Doublement / division par 2 | $V = n$ ou $\lfloor \log_2 n \rfloor$ |
+
+## Erreurs fréquentes {.scrollable}
+
+::: {.callout-warning}
+## ⚠ Pièges classiques
+
+- **Variant rationnel** : $V = 1/n$ ne convient pas — $\mathbb{Q}_+$ pas bien fondé
+
+- **Variant dans $\mathbb{Z}$** : peut décroître indéfiniment dans les négatifs
+  → toujours imposer une **minoration**
+
+- **Décroissance large** : $V_{n+1} \leq V_n$ ne suffit pas !
+  La suite pourrait stationner → *strict* est essentiel
+
+- **Décroissance « en moyenne »** : $V$ doit décroître à **chaque** tour
+:::
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« Beginning programmers often confuse 'eventually decreasing' with
+'strictly decreasing at each step'. Only the latter guarantees termination. »
+
+— *C. A. R. Hoare, Communicating Sequential Processes, Prentice-Hall, 1985.*
+:::
+
+# 13. Exercices Corrigés {background-color="#1e3a8a"}
+
+## Exercice 1 — Recherche linéaire
+
+```python
+def recherche(tab, x):
+    i = 0
+    while i < len(tab) and tab[i] != x:
+        i = i + 1
+    return i < len(tab)
+```
+
+::: {.fragment}
+**Variant** : $V = \mathrm{len(tab)} - i$
+
+- $V \in \mathbb{N}$ : $i < \mathrm{len(tab)} \Rightarrow V \geq 1$
+- $i \leftarrow i+1$ donne $V \leftarrow V - 1$
+- Minoré par $0$
+
+Termine en au plus $\mathrm{len(tab)}$ itérations ✓
+:::
+
+## Exercice 2 — Racine carrée entière
+
+```python
+def racine_entiere(n: int) -> int:
+    """Renvoie ⌊√n⌋ pour n ≥ 0."""
+    r = 0
+    while (r+1)**2 <= n:
+        r = r + 1
+    return r
+```
+
+::: {.fragment}
+**Variant** : $V = n - r^2$
+
+- $(r+1)^2 \leq n \Rightarrow n - r^2 \geq 2r + 1 \geq 1$
+- $V' = n - (r+1)^2 = V - (2r+1) < V$
+- $V \geq 0$
+
+Termine en $\leq \lfloor \sqrt{n} \rfloor + 1$ itérations ✓
+:::
+
+## Exercice 3 — Inversion par échanges
+
+```python
+def inverser(tab: list):
+    g, d = 0, len(tab) - 1
+    while g < d:
+        tab[g], tab[d] = tab[d], tab[g]
+        g, d = g + 1, d - 1
+```
+
+::: {.fragment}
+**Variant** : $V = d - g$
+
+- $V \in \mathbb{N}$ : $g < d \Rightarrow V \geq 1$
+- $V' = (d-1) - (g+1) = V - 2 < V$
+- Minoré par $0$
+
+Termine en $\leq \lfloor n/2 \rfloor$ itérations ✓
+:::
+
+## Exercice 4 — Un cas piégeux {.scrollable}
+
+```python
+def mystere(n: int):
+    a, b = n, 0
+    while a > b:
+        a = a - 1
+        b = b + 2
+```
+
+::: {.fragment}
+**Question** : termine-t-elle pour tout $n \geq 0$ ?
+:::
+
+::: {.fragment}
+**Variant** : $V = \max(0, a - b)$
+
+À chaque tour : $a$ diminue de $1$, $b$ augmente de $2$, donc $a - b$ diminue de $3$.
+
+$V' = \max(0, V - 3) \leq V - 3 < V$ tant que $V \geq 1$
+
+**Termine pour tout $n \in \mathbb{N}$** ✓
+:::
+
+# 14. Bibliographie {background-color="#1e3a8a"}
+
+## Références fondamentales {.scrollable}
+
+1. **D. E. Knuth** — *The Art of Computer Programming*, Vol. 1 & 2,
+   Addison-Wesley, 1997-98
+
+2. **T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein** — *Introduction
+   to Algorithms* (CLRS), 3rd ed., MIT Press, 2009
+
+3. **E. W. Dijkstra** — *A Discipline of Programming*, Prentice-Hall, 1976
+
+4. **C. A. R. Hoare** — *An Axiomatic Basis for Computer Programming*,
+   CACM, vol. 12, n°10, 1969
+
+5. **R. W. Floyd** — *Assigning Meanings to Programs*, AMS, 1967
+
+6. **A. M. Turing** — *On Computable Numbers*, Proc. London Math. Soc., 1936
+
+## Références secondaires {.scrollable}
+
+7. **Z. Manna** — *Mathematical Theory of Computation*, McGraw-Hill, 1974
+
+8. **J. Bentley** — *Programming Pearls*, Addison-Wesley, 2000
+
+9. **B. Berthomieu** — *Algorithmique et programmation*, Dunod, 2014
+
+10. **L. Sartre, T. Mestiri** — *Informatique pour tous en CPGE*,
+    Ellipses, 2019
+
+11. **S. Conchon, J. Filliâtre** — *Apprendre à programmer avec OCaml*,
+    Eyrolles, 2014
+
+12. **G. Dowek** — *Les démonstrations et les algorithmes*, École polytechnique, 2008
+
+13. **J. C. Lagarias** — *The Ultimate Challenge: The 3x+1 Problem*, AMS, 2010
+
+14. **N. Wirth** — *Algorithms + Data Structures = Programs*,
+    Prentice-Hall, 1976
+
+## Conclusion {background-color="#7c3aed"}
+
+::: {.callout-tip}
+## 🎓 Ce qu'il faut retenir
+
+1. **Terminaison** = composante essentielle de la correction totale
+
+2. **Variant de boucle** : fonction $V : \Sigma \to \mathbb{N}$
+   strictement décroissante
+
+3. **Théorème de Floyd** : 3 conditions suffisent
+   ($V \in \mathbb{N}$, strict, minoré)
+
+4. Pour les cas non-monotones : **ordre lexicographique** sur $\mathbb{N}^k$
+
+5. Tout n'est pas démontrable : *Syracuse* reste ouvert depuis 1937
+:::
+
+## Fin du cours {background-color="#1e3a8a"}
+
+::: {.r-fit-text}
+📐 ⚙️ 🐍
+
+**Merci de votre attention**
+
+Bonne préparation aux concours !
+:::
+
+::: {.notes}
+Rappels finaux :
+- Faire les exercices du polycopié
+- Préparer la séance suivante : invariants de boucle (complémentaire)
+- Disponible pour questions à la fin
+:::

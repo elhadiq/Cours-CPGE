@@ -1,0 +1,117 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper,oneside]{book}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{textcomp}
+\definecolor{primary}{HTML}{026573}
+\definecolor{primdark}{HTML}{014A55}
+\definecolor{codebg}{HTML}{F1F5F6}
+\definecolor{rulegray}{HTML}{C9D4D6}
+\definecolor{calloutbg}{HTML}{F0F7F8}
+\hypersetup{colorlinks=true, linkcolor=primdark, urlcolor=primary}
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{primdark}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{primary},
+  language=Python,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single, framerule=0pt,
+  rulecolor=\color{codebg},
+  xleftmargin=8pt, xrightmargin=8pt,
+  aboveskip=10pt, belowskip=10pt,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1 {à}{{\`a}}1 {â}{{\^a}}1
+           {î}{{\^\i}}1 {ï}{{\"\i}}1 {ô}{{\^o}}1 {ö}{{\"o}}1 {ù}{{\`u}}1 {û}{{\^u}}1
+           {ü}{{\"u}}1 {ç}{{\c c}}1 {É}{{\'E}}1 {È}{{\`E}}1 {À}{{\`A}}1 {Ç}{{\c C}}1
+           {°}{{$^\circ$}}1 {’}{{'}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+           {–}{{--}}1 {—}{{---}}1 {×}{{$\times$}}1 {π}{{$\pi$}}1,
+}
+\newtcolorbox{remarquebox}{colback=calloutbg, colframe=primary,
+  boxrule=0pt, leftrule=3pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt}
+\newtcolorbox{videobox}{colback=white, colframe=primary, title=Vid\'eo,
+  boxrule=0.6pt, arc=3pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  coltitle=white, colbacktitle=primary, fonttitle=\bfseries}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{primdark}\nouppercase{\leftmark}}
+\fancyhead[R]{\small\color{primdark}\nouppercase{\rightmark}}
+\fancyfoot[C]{\small\thepage}
+\fancyfoot[L]{\scriptsize Pr. Zouhair El Hadiq}
+\fancyfoot[R]{\scriptsize \'Edition 2025--2026}
+\renewcommand{\headrulewidth}{0.4pt}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{primdark}}
+  {\flushright\normalsize\color{primary}\MakeUppercase{\chaptertitlename}\quad\fontsize{42}{42}\selectfont\thechapter}
+  {12pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{30pt}
+\begin{document}
+
+% ===================== PAGE DE TITRE =====================
+\begin{titlepage}
+\begin{center}
+{\color{primary}\rule{\linewidth}{1.6pt}}\\[36pt]
+{\Large\scshape Classes pr\'eparatoires aux grandes \'ecoles}\\[6pt]
+{\large MPSI \textbullet{} PCSI \quad---\quad Premi\`ere ann\'ee}\\[60pt]
+{\fontsize{34}{40}\selectfont\bfseries\color{primdark} Informatique}\\[14pt]
+{\LARGE Manuel de cours et d'exercices}\\[40pt]
+{\large Algorithmique \textbullet{} Python \textbullet{} Structures de donn\'ees \textbullet{} Calcul scientifique}\\[70pt]
+{\Large\bfseries Pr. Zouhair El Hadiq}\\[8pt]
+{\normalsize Programme officiel AP1}\\[36pt]
+{\large \'Edition 2025--2026}\\[36pt]
+{\color{primary}\rule{\linewidth}{1.6pt}}
+\end{center}
+\end{titlepage}
+
+\tableofcontents
+
+\part{Fondamentaux Python}
+\include{chapitres/ch01}
+\include{chapitres/ch02}
+\include{chapitres/ch03}
+\include{chapitres/ch04}
+
+\part{Structures de données}
+\include{chapitres/ch05}
+\include{chapitres/ch06}
+\include{chapitres/ch07}
+\include{chapitres/ch08}
+\include{chapitres/ch09}
+\include{chapitres/ch10}
+\include{chapitres/ch11}
+
+\part{Algorithmique}
+\include{chapitres/ch12}
+\include{chapitres/ch13}
+\include{chapitres/ch14}
+\include{chapitres/ch15}
+
+\part{Calcul scientifique}
+\include{chapitres/ch16}
+\include{chapitres/ch17}
+\include{chapitres/ch18}
+\include{chapitres/ch19}
+\include{chapitres/ch20}
+\include{chapitres/ch21}
+\include{chapitres/ch22}
+\include{chapitres/ch23}
+
+\end{document}

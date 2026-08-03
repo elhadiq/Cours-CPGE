@@ -1,0 +1,187 @@
+\chapter{Algorithmes de recherche}
+
+\section{Recherche séquentielle - Version itérative}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://player.vimeo.com/video/1006905089}
+\end{videobox}
+
+\section{Recherche séquentielle - Version récursive}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://player.vimeo.com/video/1006905920}
+\end{videobox}
+
+\section{Recherche dichotomique - Version récursive}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://player.vimeo.com/video/1006898563}
+\end{videobox}
+
+\section{Recherche dichotomique - Version itérative}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://player.vimeo.com/video/1015181416}
+\end{videobox}
+
+\section{Cours — La recherche séquentielle}
+
+\subsection*{Le problème}
+
+Étant donné une liste \texttt{t} et une valeur \texttt{x}, déterminer si \texttt{x} apparaît dans \texttt{t}, et le cas échéant à quel indice. C'est l'opération réalisée par \texttt{x in t} et \texttt{t.index(x)} en Python.
+
+\subsection*{Version itérative}
+
+On parcourt la liste du début à la fin et on s'arrête dès qu'on trouve \texttt{x} :
+
+\begin{lstlisting}
+def recherche(t, x):
+    """Renvoie un indice i tel que t[i] == x, ou None si x est absent."""
+    for i in range(len(t)):
+        if t[i] == x:
+            return i
+    return None
+\end{lstlisting}
+
+\subsection*{Version récursive}
+
+\begin{lstlisting}
+def recherche_rec(t, x, i=0):
+    """Recherche x dans t à partir de l'indice i."""
+    if i >= len(t):       # zone de recherche vide
+        return None
+    if t[i] == x:
+        return i
+    return recherche_rec(t, x, i + 1)
+\end{lstlisting}
+
+\subsection*{Complexité}
+
+\begin{itemize}
+  \item \textbf{Pire cas} (élément absent ou en dernière position) : $n$ comparaisons, soit $O(n)$.
+  \item \textbf{Meilleur cas} (élément en tête) : 1 comparaison, soit $O(1)$.
+  \item \textbf{Cas moyen} (élément présent, position uniforme) : environ $n/2$ comparaisons, soit $O(n)$.
+\end{itemize}
+
+La recherche séquentielle fonctionne sur \textbf{toute} liste, triée ou non. Mais si la liste est triée, on peut faire beaucoup mieux.
+
+\section{Cours — La recherche dichotomique}
+
+\subsection*{Principe}
+
+\textbf{Hypothèse indispensable : la liste est triée.} On compare \texttt{x} à l'élément du milieu :
+
+\begin{itemize}
+  \item s'ils sont égaux, on a trouvé ;
+  \item si \texttt{x} est plus petit, on poursuit la recherche dans la moitié gauche ;
+  \item si \texttt{x} est plus grand, on poursuit dans la moitié droite.
+\end{itemize}
+
+À chaque étape, la zone de recherche est \textbf{divisée par deux} : c'est le principe du jeu « devine un nombre entre 1 et 100 ».
+
+\subsection*{Version itérative}
+
+\begin{lstlisting}
+def dichotomie(t, x):
+    """t est triée. Renvoie un indice i tel que t[i] == x, ou None."""
+    g, d = 0, len(t) - 1          # bornes de la zone de recherche
+    while g <= d:
+        m = (g + d) // 2          # indice du milieu
+        if t[m] == x:
+            return m
+        elif t[m] < x:
+            g = m + 1             # x ne peut être qu'à droite
+        else:
+            d = m - 1             # x ne peut être qu'à gauche
+    return None
+\end{lstlisting}
+
+\textbf{Invariant de boucle :} si \texttt{x} est dans \texttt{t}, alors son indice est dans l'intervalle $[g, d]$. \textbf{Variant :} la quantité $d - g$ diminue strictement à chaque tour, ce qui garantit la terminaison.
+
+\subsection*{Version récursive}
+
+\begin{lstlisting}
+def dichotomie_rec(t, x, g=0, d=None):
+    if d is None:
+        d = len(t) - 1
+    if g > d:                     # zone vide : échec
+        return None
+    m = (g + d) // 2
+    if t[m] == x:
+        return m
+    elif t[m] < x:
+        return dichotomie_rec(t, x, m + 1, d)
+    else:
+        return dichotomie_rec(t, x, g, m - 1)
+\end{lstlisting}
+
+\subsection*{Complexité}
+
+La taille de la zone de recherche passe de $n$ à $n/2$, puis $n/4$, ... Après $k$ étapes elle vaut environ $n/2^k$ ; la recherche s'arrête au plus tard quand cette taille atteint 1, c'est-à-dire après environ $\log_2 n$ étapes :
+
+\[C(n) = O(\log n)\]
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{$n$} & \textbf{Séquentielle ($\approx n$)} & \textbf{Dichotomique ($\approx \log_2 n$)} \\
+\midrule
+1 000 & 1 000 & 10 \\
+1 000 000 & 1 000 000 & 20 \\
+10 & 10 & 30 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{remarquebox}
+À retenir. Liste quelconque $\rightarrow$ recherche séquentielle en $O(n)$. Liste triée $\rightarrow$ recherche dichotomique en $O(\log n)$. Le tri préalable (en $O(n \log n)$) est rentable dès que l'on effectue de nombreuses recherches.
+\end{remarquebox}
+
+\section{Exercices}
+
+\subsection*{Exercice 1 — Dérouler la dichotomie}
+
+Soit \texttt{t = [2, 5, 7, 11, 13, 17, 19, 23, 29, 31]}. Pour chacun des appels suivants, donner les valeurs successives de \texttt{g}, \texttt{d} et \texttt{m} :
+
+\begin{enumerate}
+  \item \texttt{dichotomie(t, 17)}
+  \item \texttt{dichotomie(t, 2)}
+  \item \texttt{dichotomie(t, 16)}
+\end{enumerate}
+
+\subsection*{Exercice 2 — Nombre maximal d'étapes}
+
+\begin{enumerate}
+  \item Combien d'étapes au maximum la dichotomie effectue-t-elle sur une liste de 1024 éléments ? de 10 éléments ?
+  \item Au jeu « devine un nombre entre 1 et 1000 », combien de questions suffisent toujours ?
+\end{enumerate}
+
+\subsection*{Exercice 3 — Variantes de la recherche séquentielle}
+
+Écrire les fonctions suivantes (liste quelconque, non triée) :
+
+\begin{enumerate}
+  \item \texttt{derniere\_occurrence(t, x)} : indice de la dernière occurrence de \texttt{x}, ou \texttt{None} ;
+  \item \texttt{toutes\_occurrences(t, x)} : liste de tous les indices où \texttt{x} apparaît ;
+  \item \texttt{indice\_minimum(t)} : indice du plus petit élément de \texttt{t}.
+\end{enumerate}
+
+\subsection*{Exercice 4 — Pourquoi trier ?}
+
+Pourquoi la fonction \texttt{dichotomie} donne-t-elle un résultat faux sur une liste non triée ? Donner un exemple précis de liste et de valeur pour lequel \texttt{dichotomie} renvoie \texttt{None} alors que la valeur est présente.
+
+\subsection*{Exercice 5 — Recherche du point d'insertion}
+
+Écrire une fonction \texttt{position\_insertion(t, x)} qui, pour une liste triée \texttt{t}, renvoie l'indice où insérer \texttt{x} pour que la liste reste triée, en utilisant le principe dichotomique (complexité $O(\log n)$).
+
+\subsection*{Exercice 6 — Recherche dans une matrice triée}
+
+Soit \texttt{M} une matrice $n \times m$ dont chaque ligne est triée et dont le premier élément de chaque ligne est supérieur au dernier élément de la ligne précédente. Écrire une fonction \texttt{recherche\_matrice(M, x)} en $O(\log(nm))$ qui renvoie un couple \texttt{(i, j)} tel que \texttt{M[i][j] == x}, ou \texttt{None}.
+
+\subsection*{Exercice 7 — Recherche d'un zéro par dichotomie}
+
+Soit $f$ une fonction continue avec $f(a) < 0 < f(b)$. Adapter le principe dichotomique pour écrire une fonction \texttt{zero(f, a, b, eps)} qui renvoie une valeur approchée à \texttt{eps} près d'un réel $c$ tel que $f(c) = 0$. (Ce thème est approfondi au chapitre 21.)

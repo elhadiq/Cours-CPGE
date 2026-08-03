@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>4. Les Fonctions - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="https://elhadiq.github.io/sup/lecons/04-les-fonctions.html" rel="canonical"/><meta content="Les Fonctions — Partie I - Fondamentaux Python · Chapitre 4. 3 sections de cours · fiche d'exercices corrigee." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="4. Les Fonctions - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Les Fonctions — Partie I - Fondamentaux Python · Chapitre 4. 3 sections de cours · fiche d'exercices corrigee." property="og:description"/><meta content="https://elhadiq.github.io/sup/lecons/04-les-fonctions.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Manuel</div><span class="course-code">Programme officiel</span></div></header><section class="lesson-hero"><div class="container"><div class="lesson-label">Partie I - Fondamentaux Python · Chapitre 4</div><h1>Les Fonctions</h1><div class="lesson-sub">3 sections de cours · fiche d'exercices corrigee</div></div></section><main class="lesson-content"><section class="lesson-page"><h2 class="lesson-page-title"><span class="num">1</span><span>Definir et appeler une fonction</span></h2>
+<p>Une fonction est l'outil d'abstraction fondamental de la programmation : elle permet de
+nommer un traitement, de le tester isolement et de le reutiliser sans le reecrire. Tout
+programme d'une certaine taille est un assemblage de fonctions courtes.</p>
+<div class="box def"><span class="box-title">Definition — Fonction</span>
+<p>Une <strong>fonction</strong> associe a des <em>parametres</em> un traitement et,
+eventuellement, une <em>valeur de retour</em>. En Python :</p>
+<pre><code class="language-python">def nom(param1, param2, ...):
+    """Docstring : ce que fait la fonction, ses preconditions."""
+    corps
+    return valeur</code></pre></div>
+<h3>Definition et appel</h3>
+<pre><code class="language-python">def aire_disque(r):
+    """Aire d'un disque de rayon r &gt;= 0."""
+    from math import pi
+    return pi * r * r
+
+a = aire_disque(2)        # APPEL : 2 est l'argument, r est le parametre
+print(a)                  # 12.566370614359172</code></pre>
+<p>La definition (<code>def</code>) ne fait qu'associer un nom a un bloc de code : rien n'est
+execute. Seul l'<strong>appel</strong> declenche l'execution.</p>
+<div class="box def"><span class="box-title">Vocabulaire</span>
+<ul>
+<li><strong>Parametre</strong> (ou parametre formel) : le nom qui figure dans la definition.</li>
+<li><strong>Argument</strong> (ou parametre effectif) : la valeur passee lors de l'appel.</li>
+<li><strong>Signature</strong> : le nom de la fonction et la liste de ses parametres.</li>
+<li><strong>Specification</strong> : ce que la fonction promet de faire (docstring), par
+opposition a son <strong>implementation</strong> (le corps).</li>
+</ul></div>
+<h3><code>return</code> : valeur de retour</h3>
+<pre><code class="language-python">def carre(x):
+    return x * x           # renvoie une valeur, utilisable dans un calcul
+
+def affiche_carre(x):
+    print(x * x)           # affiche, mais ne renvoie RIEN
+
+y = carre(5)               # y vaut 25
+z = affiche_carre(5)       # affiche 25, et z vaut None
+print(2 * carre(3))        # 18
+print(2 * affiche_carre(3))  # TypeError : None n'est pas multipliable</code></pre>
+<div class="box warn"><span class="box-title">La confusion la plus couteuse</span>
+<p><code>print</code> <strong>affiche</strong>, <code>return</code> <strong>renvoie</strong>. Une
+fonction qui se contente d'afficher est inutilisable dans un autre calcul. Dans un devoir, sauf
+mention explicite, une fonction doit <strong>toujours</strong> renvoyer son resultat.</p></div>
+<p>Points de detail sur <code>return</code> :</p>
+<ul>
+<li>il termine immediatement la fonction : le code qui suit n'est pas execute ;</li>
+<li>une fonction sans <code>return</code> (ou avec un <code>return</code> nu) renvoie
+<code>None</code> ;</li>
+<li>on peut renvoyer plusieurs valeurs : c'est en realite un tuple.</li>
+</ul>
+<pre><code class="language-python">def div_euclide(a, b):
+    """Renvoie le couple (quotient, reste)."""
+    return a // b, a % b       # tuple implicite
+
+q, r = div_euclide(17, 5)      # depaquetage : q vaut 3, r vaut 2
+t = div_euclide(17, 5)         # t vaut (3, 2)</code></pre>
+<h3>Parametres par defaut et arguments nommes</h3>
+<pre><code class="language-python">def puissance(x, n=2):
+    """x^n ; n vaut 2 par defaut."""
+    return x ** n
+
+puissance(5)           # 25   : n prend sa valeur par defaut
+puissance(5, 3)        # 125  : argument positionnel
+puissance(n=3, x=5)    # 125  : arguments nommes, l'ordre est libre</code></pre>
+<p>Les parametres a valeur par defaut doivent figurer <strong>apres</strong> ceux qui n'en ont
+pas.</p>
+<div class="box warn"><span class="box-title">Piege majeur — valeur par defaut mutable</span>
+<pre><code class="language-python">def ajoute(x, t=[]):        # NE JAMAIS FAIRE CELA
+    t.append(x)
+    return t
+
+ajoute(1)      # [1]
+ajoute(2)      # [1, 2] !!! la meme liste est reutilisee</code></pre>
+<p>La valeur par defaut est evaluee <strong>une seule fois</strong>, a la definition. Si elle est
+mutable, elle est partagee par tous les appels. La forme correcte :</p>
+<pre><code class="language-python">def ajoute(x, t=None):
+    if t is None:
+        t = []
+    t.append(x)
+    return t</code></pre></div>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">2</span><span>Portee des variables et passage des arguments</span></h2>
+<p>Comprendre <em>ou</em> vit une variable est indispensable pour ecrire des fonctions correctes.
+C'est la source d'erreur numero un chez les debutants.</p>
+<div class="box def"><span class="box-title">Definition — Portee (scope)</span>
+<p>La <strong>portee</strong> d'une variable est la region du programme ou son nom est visible.
+Une variable creee dans une fonction est <strong>locale</strong> : elle nait a l'appel, meurt au
+retour, et est invisible de l'exterieur. Une variable creee au niveau du module est
+<strong>globale</strong>.</p></div>
+<pre><code class="language-python">def f():
+    a = 10          # a est LOCALE a f
+    print(a)
+
+f()                 # 10
+print(a)            # NameError : a n'existe pas ici</code></pre>
+<h3>La regle LEGB</h3>
+<p>Pour resoudre un nom, Python cherche dans l'ordre :</p>
+<ol>
+<li><strong>L</strong>ocal : le corps de la fonction courante ;</li>
+<li><strong>E</strong>nclosing : les fonctions englobantes ;</li>
+<li><strong>G</strong>lobal : le niveau du module ;</li>
+<li><strong>B</strong>uilt-in : les fonctions natives (<code>len</code>, <code>max</code>...).</li>
+</ol>
+<p>La premiere trouvee gagne. C'est pourquoi definir <code>max = 3</code> au niveau global masque
+la fonction native.</p>
+<pre><code class="language-python">x = "global"
+
+def g():
+    print(x)          # lecture : Python remonte au niveau global -&gt; "global"
+
+def h():
+    x = "local"       # AFFECTATION : x devient local a h
+    print(x)          # "local"
+
+g(); h(); print(x)    # global / local / global</code></pre>
+<div class="box warn"><span class="box-title">L'erreur qui surprend</span>
+<pre><code class="language-python">c = 0
+def incremente():
+    c = c + 1      # UnboundLocalError
+incremente()</code></pre>
+<p>Des qu'un nom est <em>affecte</em> quelque part dans une fonction, Python le considere comme
+local <strong>dans toute la fonction</strong>, y compris avant l'affectation. La lecture
+<code>c + 1</code> porte donc sur un <code>c</code> local pas encore initialise.</p></div>
+<h3><code>global</code> : a fuir</h3>
+<pre><code class="language-python">c = 0
+def incremente():
+    global c        # techniquement correct...
+    c = c + 1</code></pre>
+<p>Cela fonctionne, mais rend la fonction dependante d'un etat exterieur : elle n'est plus
+testable isolement, son comportement depend de l'ordre des appels. <strong>La bonne
+solution</strong> est de passer la valeur en parametre et de renvoyer le resultat :</p>
+<pre><code class="language-python">def incremente(c):
+    return c + 1
+
+c = incremente(c)</code></pre>
+<div class="box def"><span class="box-title">Definition — Fonction pure</span>
+<p>Une fonction est <strong>pure</strong> si (i) sa valeur de retour ne depend que de ses
+arguments et (ii) elle ne modifie rien en dehors d'elle-meme (pas d'<em>effet de bord</em>). Les
+fonctions pures sont plus faciles a tester, a prouver et a reutiliser. C'est le style a viser en
+CPGE.</p></div>
+<h3>Passage des arguments : le point delicat</h3>
+<p>Python passe les arguments <strong>par reference d'objet</strong>. La fonction recoit une
+nouvelle etiquette collee sur le <em>meme</em> objet. Les consequences dependent de la
+mutabilite.</p>
+<pre><code class="language-python">def modifie_entier(n):
+    n = n + 1          # rattache le nom LOCAL n a un nouvel objet
+    return n
+
+a = 5
+modifie_entier(a)
+print(a)               # 5 : inchange, un int est IMMUABLE</code></pre>
+<pre><code class="language-python">def modifie_liste(t):
+    t.append(99)       # MODIFIE l'objet lui-meme
+
+u = [1, 2]
+modifie_liste(u)
+print(u)               # [1, 2, 99] : la liste appelante est modifiee !</code></pre>
+<pre><code class="language-python">def remplace_liste(t):
+    t = [0, 0]         # rattache le nom LOCAL a une nouvelle liste
+
+u = [1, 2]
+remplace_liste(u)
+print(u)               # [1, 2] : inchange</code></pre>
+<table>
+<thead><tr><th>Type</th><th>Mutable ?</th><th>Une modification dans la fonction est-elle visible ?</th></tr></thead>
+<tbody>
+<tr><td><code>int</code>, <code>float</code>, <code>bool</code>, <code>str</code>,
+    <code>tuple</code></td><td>non</td><td>non</td></tr>
+<tr><td><code>list</code>, <code>dict</code>, <code>set</code></td><td>oui</td>
+<td>oui, si l'on modifie l'objet (<code>append</code>, <code>t[i] = ...</code>)</td></tr>
+</tbody></table>
+<div class="box method"><span class="box-title">Methode — deux styles a distinguer</span>
+<pre><code class="language-python">def trie_en_place(t):
+    """Modifie t. Renvoie None. (Effet de bord assume.)"""
+    t.sort()
+
+def trie_copie(t):
+    """Renvoie une NOUVELLE liste triee. t est inchangee."""
+    return sorted(t)</code></pre>
+<p>Choisir l'un ou l'autre, jamais les deux : une fonction qui modifie <em>et</em> renvoie induit
+en erreur. La convention Python est qu'une fonction modifiant en place renvoie
+<code>None</code>.</p></div>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">3</span><span>Pile d'appels, fonctions natives et modularite</span></h2>
+<h3>Ce qui se passe a l'appel : la pile d'execution</h3>
+<p>A chaque appel, Python empile un <strong>bloc d'activation</strong> contenant les parametres
+et les variables locales. Au <code>return</code>, ce bloc est depile et sa memoire liberee.</p>
+<pre><code class="language-python">def cube(x):
+    return x * carre(x)
+
+def carre(x):
+    return x * x
+
+print(cube(3))</code></pre>
+<div class="viz" id="viz-stack">
+<div class="viz-title">Pile d'appels : execution pas a pas de <code>cube(3)</code></div>
+<div class="viz-stage" id="st-stage" style="flex-direction:column;align-items:stretch;justify-content:flex-end;min-height:170px"></div>
+<div class="viz-controls">
+<button class="primary" id="st-next">Etape suivante</button>
+<button id="st-reset">Recommencer</button>
+<span class="viz-step-counter" id="st-count">etape 0 / 8</span>
+</div>
+<div class="viz-status" id="st-msg">Cliquer sur « Etape suivante » pour derouler l'appel.</div>
+</div>
+<script>
+(function () {
+  var ETAPES = [
+    { frames: [], msg: "Etat initial : la pile est vide, on va evaluer cube(3)." },
+    { frames: ["cube(x=3)"], msg: "Appel de cube(3) : un bloc d'activation est empile, le parametre x y vaut 3." },
+    { frames: ["cube(x=3)"], msg: "Le corps de cube evalue x * carre(x) : il faut d'abord calculer carre(3)." },
+    { frames: ["cube(x=3)", "carre(x=3)"], msg: "Appel de carre(3) : un second bloc est empile. Les deux x coexistent sans se confondre : ils sont dans des blocs differents." },
+    { frames: ["cube(x=3)", "carre(x=3)*"], msg: "carre calcule 3*3 = 9 et execute return 9." },
+    { frames: ["cube(x=3)"], msg: "Le bloc de carre est depile : ses variables locales disparaissent. La valeur 9 remonte a l'appelant." },
+    { frames: ["cube(x=3)*"], msg: "cube calcule 3 * 9 = 27 et execute return 27." },
+    { frames: [], msg: "Le bloc de cube est depile a son tour. La pile est vide, print affiche 27." }
+  ];
+  var i = 0;
+  var stage = document.getElementById("st-stage");
+  var msg = document.getElementById("st-msg");
+  var cnt = document.getElementById("st-count");
+
+  function render() {
+    var e = ETAPES[i];
+    if (e.frames.length === 0) {
+      stage.innerHTML = '<div style="color:var(--color-muted);font-family:var(--font-mono);' +
+                        'font-size:0.85rem;text-align:center">(pile vide)</div>';
+    } else {
+      var h = "";
+      for (var k = e.frames.length - 1; k >= 0; k--) {
+        var f = e.frames[k], ret = f.slice(-1) === "*";
+        h += '<div class="frame' + (ret ? " returning" : "") + '">' +
+             (ret ? f.slice(0, -1) + "  &rarr; return" : f) + "</div>";
+      }
+      stage.innerHTML = h;
+    }
+    msg.textContent = e.msg;
+    cnt.textContent = "etape " + i + " / " + (ETAPES.length - 1);
+  }
+  document.getElementById("st-next").onclick = function () {
+    if (i < ETAPES.length - 1) i++;
+    render();
+  };
+  document.getElementById("st-reset").onclick = function () { i = 0; render(); };
+  render();
+})();
+</script>
+<div class="box prop"><span class="box-title">Consequence</span>
+<p>Deux blocs distincts peuvent contenir une variable de meme nom sans interference : les
+variables locales sont <em>vraiment</em> locales. C'est ce mecanisme qui rend la recursivite
+possible (chapitre 14) : chaque appel recursif possede son propre jeu de variables.</p></div>
+<h3>Fonctions natives utiles</h3>
+<table>
+<thead><tr><th>Fonction</th><th>Role</th><th>Exemple</th></tr></thead>
+<tbody>
+<tr><td><code>len(s)</code></td><td>longueur</td><td><code>len([1,2,3])</code> → 3</td></tr>
+<tr><td><code>abs(x)</code></td><td>valeur absolue</td><td><code>abs(-3)</code> → 3</td></tr>
+<tr><td><code>min</code>, <code>max</code></td><td>extremums</td><td><code>max(3, 7)</code>, <code>max(t)</code></td></tr>
+<tr><td><code>sum(t)</code></td><td>somme</td><td><code>sum([1,2,3])</code> → 6</td></tr>
+<tr><td><code>round(x, n)</code></td><td>arrondi</td><td><code>round(3.14159, 2)</code> → 3.14</td></tr>
+<tr><td><code>divmod(a,b)</code></td><td>(quotient, reste)</td><td><code>divmod(17,5)</code> → (3,2)</td></tr>
+<tr><td><code>sorted(t)</code></td><td>copie triee</td><td><code>sorted([3,1,2])</code> → [1,2,3]</td></tr>
+<tr><td><code>enumerate(t)</code></td><td>couples (indice, valeur)</td><td>voir chapitre 3</td></tr>
+<tr><td><code>zip(t, u)</code></td><td>appariement</td><td><code>list(zip([1,2],"ab"))</code></td></tr>
+</tbody></table>
+<h3>Fonctions anonymes</h3>
+<pre><code class="language-python">f = lambda x: x**2 + 1        # equivaut a def f(x): return x**2 + 1
+f(3)                          # 10
+
+points = [(1, 5), (2, 3), (3, 9)]
+points.sort(key=lambda p: p[1])      # tri selon la 2e coordonnee</code></pre>
+<p>Une <code>lambda</code> ne contient qu'une <em>expression</em>, pas d'instruction. On ne
+l'utilise que comme argument (cle de tri, filtre) ; l'affecter a un nom est un contresens : autant
+ecrire un <code>def</code>.</p>
+<h3>Modularite : concevoir avec des fonctions</h3>
+<div class="box method"><span class="box-title">Methode — decomposer un probleme</span>
+<ol>
+<li>Identifier les <strong>sous-problemes independants</strong> : chacun devient une fonction.</li>
+<li>Ecrire pour chacun sa <strong>specification</strong> avant son code.</li>
+<li>Ecrire les <strong>tests</strong> (<code>assert</code>) juste apres la fonction.</li>
+<li>Assembler dans une fonction principale qui n'orchestre que les appels.</li>
+</ol>
+<p>Regle empirique : si une fonction depasse une vingtaine de lignes ou comporte plus de trois
+niveaux d'indentation, elle en cache probablement deux.</p></div>
+<div class="box example"><span class="box-title">Application — statistiques d'une serie</span>
+<pre><code class="language-python">def moyenne(t):
+    """Moyenne arithmetique de la liste non vide t."""
+    return sum(t) / len(t)
+
+def variance(t):
+    """Variance (population) de la liste non vide t."""
+    m = moyenne(t)
+    return sum((x - m)**2 for x in t) / len(t)
+
+def ecart_type(t):
+    """Ecart-type de la liste non vide t."""
+    return variance(t) ** 0.5
+
+def mediane(t):
+    """Mediane de la liste non vide t (t n'est pas modifiee)."""
+    u = sorted(t)
+    n = len(u)
+    if n % 2 == 1:
+        return u[n // 2]
+    return (u[n//2 - 1] + u[n//2]) / 2
+
+def resume(t):
+    """Renvoie un dictionnaire de statistiques descriptives."""
+    return {"n": len(t), "moyenne": moyenne(t), "mediane": mediane(t),
+            "ecart_type": ecart_type(t), "min": min(t), "max": max(t)}
+
+s = [12, 15, 9, 18, 11]
+assert moyenne(s) == 13.0
+assert mediane(s) == 12
+assert abs(ecart_type(s) - 3.1622776601683795) &lt; 1e-12</code></pre>
+<p>Chaque fonction est courte, testable, et <code>ecart_type</code> reutilise
+<code>variance</code> qui reutilise <code>moyenne</code> : c'est la composition qui fait la
+puissance de la decomposition.</p></div>
+<div class="keypoints">
+<h3>L'essentiel du chapitre</h3>
+<ul>
+<li><code>return</code> renvoie, <code>print</code> affiche : ne jamais confondre.</li>
+<li>Une variable affectee dans une fonction est locale ; <code>global</code> est a proscrire.</li>
+<li>Les objets immuables (<code>int</code>, <code>str</code>, <code>tuple</code>) ne peuvent pas
+etre modifies par une fonction ; les listes et dictionnaires, si.</li>
+<li>Ne jamais utiliser une valeur par defaut mutable (<code>def f(t=[])</code>).</li>
+<li>Une fonction pure ne depend que de ses arguments et ne produit aucun effet de bord.</li>
+<li>Chaque appel possede son propre bloc d'activation dans la pile.</li>
+<li>Specifier, puis coder, puis tester avec des <code>assert</code>.</li>
+</ul>
+</div>
+</section><div class="exo-banner"><div><strong>Fiche d'exercices — chapitre 4</strong><span>Enonces gradues, du calcul d'application au niveau concours, avec corriges detailles.</span></div><a href="../exercices/04-les-fonctions.html">Ouvrir la fiche →</a></div></main><nav class="lesson-nav"><a class="" href="03-structures-repetitives.html"><span class="dir">&lt;- Chapitre 3</span><span class="ttl">Structures répétitives</span></a><a class="next" href="05-structures-de-donnees.html"><span class="dir">Chapitre 5 -&gt;</span><span class="ttl">Structures de données</span></a></nav><footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

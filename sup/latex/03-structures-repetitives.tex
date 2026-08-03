@@ -1,0 +1,1100 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{textcomp}
+\definecolor{primary}{HTML}{026573}
+\definecolor{primdark}{HTML}{014A55}
+\definecolor{codebg}{HTML}{F1F5F6}
+\definecolor{rulegray}{HTML}{C9D4D6}
+\definecolor{calloutbg}{HTML}{F0F7F8}
+\hypersetup{colorlinks=true, linkcolor=primdark, urlcolor=primary}
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{primdark}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{primary},
+  language=Python,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single, framerule=0pt,
+  rulecolor=\color{codebg},
+  xleftmargin=8pt, xrightmargin=8pt,
+  aboveskip=10pt, belowskip=10pt,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1 {à}{{\`a}}1 {â}{{\^a}}1
+           {î}{{\^\i}}1 {ï}{{\"\i}}1 {ô}{{\^o}}1 {ö}{{\"o}}1 {ù}{{\`u}}1 {û}{{\^u}}1
+           {ü}{{\"u}}1 {ç}{{\c c}}1 {É}{{\'E}}1 {È}{{\`E}}1 {À}{{\`A}}1 {Ç}{{\c C}}1
+           {°}{{$^\circ$}}1 {’}{{'}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+           {–}{{--}}1 {—}{{---}}1 {×}{{$\times$}}1 {π}{{$\pi$}}1,
+}
+\newtcolorbox{remarquebox}{colback=calloutbg, colframe=primary,
+  boxrule=0pt, leftrule=3pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt}
+\newtcolorbox{videobox}{colback=white, colframe=primary, title=Vid\'eo,
+  boxrule=0.6pt, arc=3pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  coltitle=white, colbacktitle=primary, fonttitle=\bfseries}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{primdark} Informatique MPSI/PCSI --- Chapitre 3}
+\fancyhead[R]{\small\color{primdark} Structures répétitives}
+\fancyfoot[C]{\small\thepage}
+\fancyfoot[L]{\scriptsize Pr. Zouhair El Hadiq}
+\fancyfoot[R]{\scriptsize \'Edition 2025--2026}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}
+{\color{primary}\rule{\linewidth}{1.2pt}}\\[10pt]
+{\large\scshape Informatique MPSI / PCSI}\\[4pt]
+{\small Partie I --- Fondamentaux Python}\\[14pt]
+{\Huge\bfseries\color{primdark} Chapitre 3}\\[8pt]
+{\LARGE\bfseries Structures répétitives}\\[12pt]
+{\small Pr. Zouhair El Hadiq \quad---\quad Programme officiel AP1 \quad---\quad \'Edition 2025--2026}\\[6pt]
+{\color{primary}\rule{\linewidth}{1.2pt}}
+\end{center}
+\vspace{8pt}
+\tableofcontents
+\vspace{12pt}
+
+\section{Introduction aux boucles}
+
+\subsection*{Introduction aux boucles}
+
+Une \textbf{boucle} est un outil fondamental de la programmation qui permet de \textbf{répéter automatiquement} un même bloc de code jusqu’à ce qu’une \textbf{condition} soit remplie.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Schéma explicatif}
+
+Le principe d'une boucle peut être représenté par le schéma suivant :
+
+Tant que la \textbf{condition} est vraie (\texttt{True}), le programme répète le \textbf{bloc de code}. Lorsque la condition devient fausse (\texttt{False}), le programme poursuit l’exécution des instructions suivantes.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Types de boucles}
+
+Il existe deux types de boucles :
+
+\subsubsection*{Boucle de comptage}
+
+Elle indique à l’ordinateur de répéter un bloc d’instructions un \textbf{certain nombre de fois} (par exemple avec \texttt{for}).
+
+\subsubsection*{Boucle conditionnelle}
+
+Elle indique à l’ordinateur de répéter un bloc d’instructions \textbf{tant qu’une condition est vraie} (par exemple avec \texttt{while}).
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemple : suite numérique}
+
+Soit la suite définie par :
+
+U\textsubscript{0} = 5
+\par U\textsubscript{n+1} = 2 $\times$ U\textsubscript{n} + 3
+
+Écrivez un programme qui calcule le \textbf{n-ième terme} de la suite ci-dessus.
+
+\subsubsection*{Exemple sans boucle :}
+
+\begin{lstlisting}
+U0 = 5
+U1 = 2*U0 + 3
+U2 = 2*U1 + 3
+U3 = 2*U2 + 3
+U4 = 2*U3 + 3
+
+print(f"Le 5ème terme = {U4}")
+# Résultat : Le 5ème terme = 125
+  
+\end{lstlisting}
+
+Ce code fonctionne, mais il n’est pas efficace : il faut réécrire chaque calcul pour chaque terme. On va donc introduire les \textbf{boucles} pour automatiser ce calcul !
+
+\section{Fonction Range}
+
+\subsection*{Fonction \texttt{range()} en Python}
+
+En Python, la fonction intégrée \texttt{range()} est utilisée pour générer une \textbf{plage de nombres} allant d’un point de départ à un point d’arrivée.
+
+Elle renvoie un \textbf{objet range} représentant une séquence d’entiers, souvent converti en liste pour visualiser son contenu.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Syntaxe générale}
+range(start, stop[, step])
+\begin{itemize}
+  \item \textbf{start} : le premier nombre de la séquence (inclus)
+  \item \textbf{stop} : le nombre où s’arrête la séquence (exclu)
+  \item \textbf{step} : le pas d’incrémentation (facultatif, par défaut 1)
+\end{itemize}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{\texttt{range(fin)}}
+
+Avec un seul argument \texttt{fin}, la séquence commence à \texttt{0} et s'arrête à \texttt{fin - 1}.
+
+\begin{lstlisting}
+print(list(range(5)))
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+Résultat : [0, 1, 2, 3, 4]
+  
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{\texttt{range(debut, fin)}}
+
+Avec deux arguments \texttt{debut} et \texttt{fin}, la séquence commence à \texttt{debut} et s'arrête à \texttt{fin - 1}.
+
+\begin{lstlisting}
+print(list(range(3, 9)))
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+Résultat : [3, 4, 5, 6, 7, 8]
+  
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{\texttt{range(debut, fin, pas)}}
+
+Avec trois arguments, \texttt{range(debut, fin, pas)} crée une séquence où chaque nombre est incrémenté du pas indiqué.
+
+\begin{lstlisting}
+print(list(range(1, 10, 2)))
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+Résultat : [1, 3, 5, 7, 9]
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+print(list(range(2, 15, 4)))
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+Résultat : [2, 6, 10, 14]
+  
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Plage inversée}
+
+Pour générer une séquence \textbf{décroissante}, il suffit d’utiliser un \texttt{pas} négatif.
+
+\begin{lstlisting}
+print(list(range(6, 0, -1)))
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+Résultat : [6, 5, 4, 3, 2, 1]
+  
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Plages négatives}
+
+Python permet aussi de créer des \textbf{plages négatives} :
+
+\begin{itemize}
+  \item \textbf{Pas positif} : nombres croissants
+  \item \textbf{Pas négatif} : nombres décroissants
+\end{itemize}
+
+\begin{lstlisting}
+print(list(range(-8, -2, 2)))
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+Résultat : [-8, -6, -4]
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+print(list(range(-2, -8, -2)))
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+Résultat : [-2, -4, -6]
+  
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemple interactif}
+
+Exemple de programme complet où l’utilisateur saisit les bornes et le pas :
+
+\begin{lstlisting}
+# Exemple complet avec saisie utilisateur
+debut = int(input("Saisir le début : "))
+fin = int(input("Saisir la fin : "))
+pas = int(input("Saisir le pas : "))
+
+print(list(range(debut, fin, pas)))
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+Exécution 1 :
+Saisir le début : 1
+Saisir la fin : 7
+Saisir le pas : 2
+Résultat : [1, 3, 5]
+
+Exécution 2 :
+Saisir le début : 6
+Saisir la fin : 1
+Saisir le pas : -1
+Résultat : [6, 5, 4, 3, 2]
+  
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{En résumé}
+
+\begin{itemize}
+  \item \texttt{range(fin)} $\rightarrow$ de 0 à fin - 1
+  \item \texttt{range(debut, fin)} $\rightarrow$ de debut à fin - 1
+  \item \texttt{range(debut, fin, pas)} $\rightarrow$ progression personnalisée
+  \item \textbf{Pas négatif} $\rightarrow$ séquence décroissante
+\end{itemize}
+
+La fonction \texttt{range()} est essentielle pour générer des suites numériques dans les \textbf{boucles de comptage} en Python.
+
+\section{La boucle for en Python}
+
+\subsection*{La boucle \texttt{for} en Python}
+
+En Python, une \textbf{boucle \texttt{for}} est utilisée pour \textbf{itérer} sur une collection de valeurs (appelée \emph{séquence}) : une liste (\texttt{list}), une plage de nombres (\texttt{range()}), une chaîne de caractères (\texttt{str}), un tuple, un dictionnaire ou un ensemble (\texttt{set}).
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Syntaxe générale}
+
+\begin{lstlisting}
+for var in sequence:
+    # actions à répéter
+  
+\end{lstlisting}
+
+À chaque itération, la variable \texttt{var} prend la valeur de l’élément suivant de la séquence jusqu’à ce qu’il n’y en ait plus.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemple 1 — Itérer sur une liste}
+
+Le programme suivant affiche les éléments d'une liste :
+
+\begin{lstlisting}
+liste = [1, 2, 6, 8, 9, 10]
+for elem in liste:
+    print(elem)
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+Résultat :
+1
+2
+6
+8
+9
+10
+  
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemple 2 — Itérer sur une chaîne de caractères}
+
+Chaque caractère du mot est affiché un par un :
+
+\begin{lstlisting}
+pays = "Morocco"
+for elem in pays:
+    print(elem)
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+Résultat :
+M
+o
+r
+o
+c
+c
+o
+  
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemple 3 — Utiliser \texttt{range()} dans une boucle}
+
+La fonction intégrée \texttt{range()} est souvent utilisée pour exécuter une boucle un certain nombre de fois.
+
+\begin{lstlisting}
+for i in range(5):
+    print(i)
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+Résultat :
+0
+1
+2
+3
+4
+  
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemple 4 — Avec un pas personnalisé}
+
+Le troisième argument de \texttt{range()} définit le \textbf{pas} :
+
+\begin{lstlisting}
+for i in range(2, 10, 2):
+    print(i)
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+Résultat :
+2
+4
+6
+8
+  
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemple 5 — Calcul d’une suite avec \texttt{for}}
+
+Soit la suite définie par :
+
+U = 5
+\par U = 2$\times$U + 3
+
+Écrivons un programme qui calcule le \textbf{n-ième terme} de cette suite :
+
+\begin{lstlisting}
+n = int(input("Saisir le terme souhaité : "))
+U = 5
+
+for i in range(n - 1):
+    U = 2 * U + 3
+
+print(f"Le {n}ème terme = {U}")
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+Exécution :
+Saisir le terme souhaité : 5
+Le 5ème terme = 125
+  
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemple 6 — Utiliser \texttt{else} avec une boucle \texttt{for}}
+
+Python permet d’associer une clause \texttt{else} à une boucle \texttt{for}. Cette partie ne s’exécute que si la boucle n’a \textbf{pas été interrompue} par un \texttt{break}.
+
+\begin{lstlisting}
+for elem in [1, 5, 3, 7, 9]:
+    if elem % 2 == 0:
+        break
+else:
+    print("La liste ne contient aucun nombre pair")
+
+print("Fin du programme")
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+Résultat :
+La liste ne contient aucun nombre pair
+Fin du programme
+  
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{À retenir}
+
+\begin{itemize}
+  \item La boucle \texttt{for} permet d’itérer sur une séquence d’éléments.
+  \item La fonction \texttt{range()} génère des entiers successifs.
+  \item L’instruction \texttt{else} peut suivre une boucle pour exécuter du code si la boucle se termine sans \texttt{break}.
+\end{itemize}
+
+\section{L’indentation dans la boucle for en Python}
+
+\subsection*{L’indentation dans la boucle \texttt{for} en Python}
+
+En Python, l’\textbf{indentation} est essentielle pour définir les blocs d’instructions à exécuter dans une boucle, une condition ou une fonction.
+
+Contrairement à d’autres langages (comme C, Java ou JavaScript) qui utilisent des accolades \texttt{\{ \}}, Python délimite les blocs uniquement grâce à **l’espace ou la tabulation**.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Règle générale}
+
+\begin{itemize}
+  \item Toutes les instructions appartenant au même bloc doivent avoir la même indentation.
+  \item Le niveau d’indentation standard est de **4 espaces** (ou une tabulation).
+  \item Une indentation incohérente provoque une \textbf{erreur de syntaxe}.
+\end{itemize}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemple 1 — Indentation correcte}
+
+\begin{lstlisting}
+for i in range(3):
+    print("Bonjour")
+    print("Itération numéro", i)
+print("Fin de la boucle")
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+Résultat :
+Bonjour
+Itération numéro 0
+Bonjour
+Itération numéro 1
+Bonjour
+Itération numéro 2
+Fin de la boucle
+  
+\end{lstlisting}
+
+Les deux \texttt{print} à l’intérieur de la boucle ont la même indentation : ils appartiennent au même bloc \texttt{for}. La dernière ligne \texttt{print("Fin de la boucle")} n’est pas indentée, donc exécutée après la boucle.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemple 2 — Indentation incorrecte}
+
+\begin{lstlisting}
+for i in range(3):
+print(i)
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+Erreur :
+IndentationError: expected an indented block
+  
+\end{lstlisting}
+
+Python s’attend à ce qu’un bloc indenté suive l’instruction \texttt{for}. Sans indentation, le code est invalide.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemple 3 — Plusieurs instructions indentées}
+
+Chaque instruction indentée est exécutée à chaque itération :
+
+\begin{lstlisting}
+for i in range(3):
+    print("Bonjour")
+    print("Itération :", i)
+print("Programme terminé")
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+Résultat :
+Bonjour
+Itération : 0
+Bonjour
+Itération : 1
+Bonjour
+Itération : 2
+Programme terminé
+  
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemple 4 — Bloc imbriqué}
+
+Les boucles et conditions peuvent être imbriquées grâce à des niveaux d’indentation différents :
+
+\begin{lstlisting}
+for i in range(4):
+    if i % 2 == 0:
+        print(i, "est pair")
+    else:
+        print(i, "est impair")
+  
+\end{lstlisting}
+
+\begin{lstlisting}
+Résultat :
+0 est pair
+1 est impair
+2 est pair
+3 est impair
+  
+\end{lstlisting}
+
+Chaque niveau d’imbrication ajoute **4 espaces supplémentaires**.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{À retenir}
+
+\begin{itemize}
+  \item Chaque bloc logique commence par \texttt{:} et se poursuit avec des lignes indentées.
+  \item Le non-alignement d’une ligne à l’intérieur du bloc provoque une erreur.
+  \item L’indentation en Python rend le code clair et lisible — elle fait partie de la syntaxe du langage.
+\end{itemize}
+
+Conseil : configure ton éditeur (VS Code, PyCharm, Thonny\dots{}) pour afficher les espaces et uniformiser ton indentation.
+
+\section{Boucle While}
+
+\subsection*{Boucle~while}
+
+La boucle \textbf{while} permet de répéter une séquence d’actions tant qu’une condition est vraie (\textbf{True}). Lorsque la condition devient fausse (\textbf{False}), la boucle s’arrête.
+
+\subsection*{Syntaxe}
+
+\begin{lstlisting}
+while condition:
+    # actions
+    
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Fonctionnement de la boucle}
+
+Une boucle \textbf{while} suit ce principe :
+
+\begin{itemize}
+  \item Python teste la condition.
+  \item Si elle est \textbf{True}  les instructions du bloc s’exécutent.
+  \item Ensuite, Python \textbf{revient tester la condition}.
+  \item Quand la condition devient \textbf{False}  la boucle s’arrête.
+\end{itemize}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemple 1 : Incrémentation}
+
+Image : \texttt{age = 12} et boucle tant que \texttt{age < 18}.
+
+\begin{lstlisting}
+age = 12
+
+while age < 18:
+    print(age)
+    age = age + 1
+    
+\end{lstlisting}
+
+La boucle affiche les âges de 12 à 17. À 18, la condition devient fausse et la boucle s’arrête.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemple 2 : Boucle infinie + break}
+
+Exemple basé sur l'image « while True » :
+
+\begin{lstlisting}
+somme = 0
+
+while True:
+    somme += 1
+    if somme > 20:
+        break   # Arrêt forcé de la boucle
+
+print(somme)
+    
+\end{lstlisting}
+
+\textbf{while True} crée une boucle infinie, mais \textbf{break} force l’arrêt lorsque \texttt{somme > 20}.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemple 3 : Saisie des notes (image)}
+
+L’enseignant saisit des notes. La saisie s’arrête lorsqu’une note \textbf{négative} est entrée. Le programme doit afficher la \textbf{somme des notes positives}.
+
+\begin{lstlisting}
+S = 0
+note = float(input("Saisir une note : "))
+
+while note >= 0:
+    S = S + note
+    note = float(input("Saisir une autre note (note négative pour arrêter) : "))
+
+print(f"La somme est : {S}")
+    
+\end{lstlisting}
+
+Le programme lit les notes tant qu’elles sont positives. Dès qu’une note négative apparaît  sortie de la boucle et affichage du total.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Points essentiels à retenir}
+
+\begin{itemize}
+  \item Une boucle \textbf{while} répète tant que la condition est vraie.
+  \item Il faut modifier une variable dans la boucle, sinon  boucle infinie.
+  \item \textbf{break} permet de sortir immédiatement.
+  \item \textbf{while True} est possible mais doit toujours contenir un moyen d’arrêt.
+\end{itemize}
+ Script Fullscreen CPGE Kingdom 
+\section{Instructions de contrôle de boucle :~break, continue et pass}
+ Contenu du cours 
+Dans Python, les boucles (\texttt{for} et \texttt{while}) permettent de répéter un bloc d’instructions. Pour mieux contrôler l’exécution à l’intérieur de ces boucles, on dispose de trois instructions très utiles : \textbf{\texttt{break}}, \textbf{\texttt{continue}} et \textbf{\texttt{pass}}.
+
+\begin{itemize}
+  \item \texttt{break} : arrêter complètement la boucle actuelle.
+  \item \texttt{continue} : passer directement à l’itération suivante.
+  \item \texttt{pass} : ne rien faire (instruction « vide »).
+\end{itemize}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{1 L’instruction \texttt{break} : sortir de la boucle}
+
+\texttt{break} permet d’interrompre la boucle avant qu’elle ne termine toutes ses itérations. L’exécution « saute » directement après la boucle.
+
+\subsection*{Exemple 1 : Arrêter la boucle quand on trouve un nombre négatif}
+
+\begin{lstlisting}
+n = int(input("Combien de nombres voulez-vous saisir ? "))
+
+for i in range(n):
+    x = float(input("Entrez un nombre : "))
+    if x < 0:
+        print("Nombre négatif rencontré, on arrête la boucle.")
+        break
+    print("Nombre positif ou nul :", x)
+
+print("Fin du programme.")
+  
+\end{lstlisting}
+
+Ici, dès que l’utilisateur saisit un nombre négatif, la boucle \texttt{for} s’arrête grâce à \texttt{break}, même si on n’a pas encore effectué toutes les répétitions prévues.
+
+\subsection*{Exemple 2 : Recherche dans une liste avec \texttt{break}}
+
+\begin{lstlisting}
+notes = [12, 15, 8, 9, 14]
+seuil = 9
+
+trouve = False
+
+for n in notes:
+    if n < seuil:
+        print("Note inférieure au seuil trouvée :", n)
+        trouve = True
+        break
+
+if not trouve:
+    print("Toutes les notes sont supérieures ou égales au seuil.")
+  
+\end{lstlisting}
+
+On parcourt la liste des notes et on s’arrête dès qu’on trouve une note < seuil.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{2 L’instruction \texttt{continue} : passer à l’itération suivante}
+
+\texttt{continue} ne termine pas la boucle, mais elle « saute » tout le reste du bloc et passe immédiatement à l’itération suivante.
+
+\subsection*{Exemple 3 : Afficher seulement les nombres pairs}
+
+\begin{lstlisting}
+n = int(input("Entrez un entier positif : "))
+
+for i in range(1, n + 1):
+    if i % 2 != 0:
+        # si i est impair, on saute le reste de l'itération
+        continue
+    print(i, "est pair")
+  
+\end{lstlisting}
+
+Quand \texttt{i} est impair, le \texttt{continue} ignore le \texttt{print} et passe directement au nombre suivant.
+
+\subsection*{Exemple 4 : Ignorer les valeurs invalides}
+
+\begin{lstlisting}
+somme = 0
+n = int(input("Combien de valeurs ? "))
+
+for i in range(n):
+    x = float(input("Entrez une valeur (0 pour ignorer) : "))
+
+    if x == 0:
+        print("Valeur ignorée.")
+        continue  # on ne l'ajoute pas à la somme
+
+    somme = somme + x
+
+print("Somme des valeurs non nulles =", somme)
+  
+\end{lstlisting}
+
+Ici, si l’utilisateur tape 0, la valeur n’est pas ajoutée à la somme grâce à \texttt{continue}.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{3 L’instruction \texttt{pass} : ne rien faire (instruction vide)}
+
+\texttt{pass} est une instruction qui ne fait rien. Elle est souvent utilisée comme « remplissage » (placeholder) dans :
+
+\begin{itemize}
+  \item Une boucle ou une condition qu’on n’a pas encore écrite.
+  \item Un bloc qui doit exister syntaxiquement, mais qu’on veut momentanément laisser vide.
+\end{itemize}
+
+\subsection*{Exemple 5 : Boucle en attente d’implémentation}
+
+\begin{lstlisting}
+n = int(input("Entrez un entier positif : "))
+
+for i in range(1, n + 1):
+    # TODO: plus tard, on fera un traitement sur i
+    pass
+
+print("Fin de la boucle (rien n'a été fait pour l'instant).")
+  
+\end{lstlisting}
+
+\subsection*{Exemple 6 : Condition à compléter plus tard}
+
+\begin{lstlisting}
+x = float(input("Entrez un nombre : "))
+
+if x > 0:
+    # plus tard : traitement des valeurs positives
+    pass
+elif x < 0:
+    # plus tard : traitement des valeurs négatives
+    pass
+else:
+    print("Le nombre est nul.")
+  
+\end{lstlisting}
+
+Le programme est syntaxiquement correct grâce à \texttt{pass}, même si les blocs \texttt{if} sont vides.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{4 Comparaison rapide : \texttt{break} vs \texttt{continue} vs \texttt{pass}}
+
+\begin{itemize}
+  \item \textbf{\texttt{break}} : sort complètement de la boucle.
+  \item \textbf{\texttt{continue}} : passe à l’itération suivante de la boucle.
+  \item \textbf{\texttt{pass}} : ne fait rien, permet de laisser un bloc vide.
+\end{itemize}
+
+\subsection*{Exemple 7 : Les trois dans la même boucle}
+
+\begin{lstlisting}
+for i in range(1, 11):
+    if i == 3:
+        print("i = 3 → pass (on ne fait rien de spécial)")
+        pass  # aucun effet visible
+    elif i == 5:
+        print("i = 5 → continue (on saute l'affichage de i)")
+        continue
+    elif i == 8:
+        print("i = 8 → break (on sort de la boucle)")
+        break
+
+    print("i =", i)
+
+print("Boucle terminée.")
+  
+\end{lstlisting}
+
+Analyse rapide :
+
+\begin{itemize}
+  \item Pour \texttt{i = 3} : \texttt{pass} ne change rien, \texttt{print("i =", 3)} s’exécute.
+  \item Pour \texttt{i = 5} : \texttt{continue} empêche l’affichage de \texttt{i = 5}.
+  \item Pour \texttt{i = 8} : \texttt{break} fait sortir de la boucle, les valeurs suivantes ne sont pas traitées.
+\end{itemize}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{5 Exercices d’application (à faire dans Python)}
+
+\begin{enumerate}
+  \item Écrire un programme qui lit des entiers jusqu’à ce que l’utilisateur saisisse \texttt{0}. Utiliser :
+
+\begin{itemize}
+  \item \texttt{break} pour arrêter la boucle quand on saisit \texttt{0} ;
+  \item et afficher le nombre total de valeurs saisies (hors 0).
+\end{itemize}
+  \item Écrire un programme qui affiche tous les nombres de 1 à 50 sauf :
+
+\begin{itemize}
+  \item les multiples de 3 (à ignorer avec \texttt{continue}),
+  \item et qui s’arrête dès que le nombre dépasse 40 (avec \texttt{break}).
+\end{itemize}
+  \item Créer une boucle \texttt{for} de 10 itérations. Pour l’instant, utiliser \texttt{pass} à l’intérieur et ajouter un commentaire \texttt{\#
+        TODO} pour rappeler que vous compléterez le traitement plus tard.
+\end{enumerate}
+
+Ces instructions de contrôle sont indispensables pour écrire des algorithmes plus clairs, plus efficaces et plus faciles à maintenir. N’hésitez pas à tester plusieurs petits programmes pour bien comprendre la différence entre \texttt{break}, \texttt{continue} et \texttt{pass}.
+
+\section{Boucle imbriquée}
+
+\subsection*{Boucles imbriquées en Python}
+
+Une \textbf{boucle imbriquée} est une boucle qui se trouve à l’intérieur d’une autre boucle. On utilise souvent les boucles imbriquées pour parcourir des tableaux à deux dimensions, construire des motifs, générer des tableaux de valeurs (table de multiplication, etc.).
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{1. Rappel : boucle simple}
+
+Exemple de boucle \texttt{for} simple qui affiche les nombres de 0 à 4 :
+
+\begin{lstlisting}
+for i in range(5):
+    print(i)
+\end{lstlisting}
+
+Ici, la variable \texttt{i} prend successivement les valeurs : 0, 1, 2, 3, 4. Le bloc de code à l’intérieur de la boucle est exécuté \textbf{5 fois}.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{2. Idée d’une boucle imbriquée}
+
+Dans une boucle imbriquée, on place une \textbf{deuxième boucle} à l’intérieur de la première. Par exemple :
+
+\begin{lstlisting}
+for i in range(3):          # Boucle extérieure
+    for j in range(4):      # Boucle intérieure
+        print(i, j)
+\end{lstlisting}
+
+Fonctionnement :
+
+\begin{itemize}
+  \item La boucle extérieure contrôle la variable \texttt{i} (ici : 0, 1, 2).
+  \item Pour chaque valeur de \texttt{i}, la boucle intérieure fait \texttt{4} tours avec \texttt{j} = 0, 1, 2, 3.
+  \item Au total, on exécute le \texttt{print(i, j)} \textbf{3 $\times$ 4 = 12 fois}.
+\end{itemize}
+
+Ordre d’affichage des couples \texttt{(i, j)} :
+\par (0, 0), (0, 1), (0, 2), (0, 3),
+\par (1, 0), (1, 1), (1, 2), (1, 3),
+\par (2, 0), (2, 1), (2, 2), (2, 3).
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{3. Exemple classique : table de multiplication}
+
+Affichage de la table de multiplication de 1 à 5 :
+
+\begin{lstlisting}
+for i in range(1, 6):         # i = 1, 2, 3, 4, 5
+    for j in range(1, 6):     # j = 1, 2, 3, 4, 5
+        produit = i * j
+        print(produit, end=" ")
+    print()  # retour à la ligne après chaque ligne
+\end{lstlisting}
+
+Explication :
+
+\begin{itemize}
+  \item La boucle extérieure choisit la ligne (valeur de \texttt{i}).
+  \item La boucle intérieure parcourt les colonnes (valeurs de \texttt{j}).
+  \item \texttt{end=" "} permet d’afficher les produits sur la même ligne, séparés par des espaces.
+  \item Après la boucle intérieure, \texttt{print()} (sans argument) fait un retour à la ligne.
+\end{itemize}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{4. Exemple : motif d’étoiles (triangles)}
+
+On veut afficher le motif suivant :
+
+\begin{lstlisting}
+* 
+** 
+*** 
+**** 
+*****
+\end{lstlisting}
+
+Programme avec boucles imbriquées :
+
+\begin{lstlisting}
+n = 5
+for i in range(1, n + 1):        # i = 1, 2, 3, 4, 5
+    for j in range(i):           # j = 0, 1, ..., i-1  (i fois)
+        print("*", end="")
+    print()                      # retour à la ligne
+\end{lstlisting}
+
+Pour chaque ligne \texttt{i}, la boucle intérieure affiche \texttt{i} étoiles. On obtient ainsi un triangle croissant.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{5. Combinaisons \texttt{for} / \texttt{while}}
+
+\subsubsection*{5.1. \texttt{for} dans un \texttt{while}}
+
+Exemple : répéter un motif plusieurs fois tant qu’un compteur est inférieur à une limite :
+
+\begin{lstlisting}
+compteur = 0
+
+while compteur < 3:             # boucle extérieure (while)
+    print("Tour de while n°", compteur + 1)
+
+    for i in range(5):          # boucle intérieure (for)
+        print(i, end=" ")
+    print("\n")                 # deux retours à la ligne
+
+    compteur = compteur + 1
+\end{lstlisting}
+
+\subsubsection*{5.2. \texttt{while} dans un \texttt{for}}
+
+Exemple un peu artificiel (surtout pour comprendre la syntaxe) :
+
+\begin{lstlisting}
+for i in range(3):
+    j = 0
+    while j < 2:
+        print("i =", i, "j =", j)
+        j = j + 1
+\end{lstlisting}
+
+Ici :
+
+\begin{itemize}
+  \item Pour chaque valeur de \texttt{i} (0, 1, 2), la boucle \texttt{while} affiche deux fois la ligne.
+  \item On obtient au total \textbf{3 $\times$ 2 = 6} lignes.
+\end{itemize}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{6. Parcourir une structure à deux dimensions}
+
+On peut utiliser les boucles imbriquées pour parcourir un tableau de notes à deux dimensions (par exemple : plusieurs élèves et plusieurs matières).
+
+\begin{lstlisting}
+notes = [
+    [12, 15, 14],    # notes de l'élève 0
+    [10, 8, 16],     # notes de l'élève 1
+    [18, 17, 19]     # notes de l'élève 2
+]
+
+for i in range(len(notes)):          # pour chaque élève
+    print("Élève", i, ":")
+    for j in range(len(notes[i])):   # pour chaque note de l'élève i
+        print("  Note", j, "=", notes[i][j])
+    print()
+\end{lstlisting}
+
+Schéma général :
+
+\begin{itemize}
+  \item \texttt{i} : index de la ligne (élève).
+  \item \texttt{j} : index de la colonne (matière).
+  \item \texttt{notes[i][j]} : élément à la ligne \texttt{i}, colonne \texttt{j}.
+\end{itemize}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{7. Complexité : combien d’itérations ?}
+
+Si la boucle extérieure fait \textbf{A} itérations et la boucle intérieure fait \textbf{B} itérations, alors on exécute le corps de la boucle intérieure \textbf{A $\times$ B} fois.
+
+Exemple :
+
+\begin{itemize}
+  \item \texttt{for i in range(10):} $\rightarrow$ 10 tours.
+  \item \texttt{for j in range(20):} $\rightarrow$ 20 tours.
+  \item Imbriquées : 10 $\times$ 20 = 200 exécutions de l’instruction intérieure.
+\end{itemize}
+
+Il est donc important de réfléchir au \textbf{nombre total d’itérations} pour éviter des programmes trop lents avec des boucles imbriquées.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{8. Erreurs fréquentes avec les boucles imbriquées}
+
+\begin{itemize}
+  \item \textbf{Indenter incorrectement} : une mauvaise indentation peut sortir une instruction de la mauvaise boucle.
+  \item \textbf{Oublier de réinitialiser} une variable avant la boucle intérieure (par exemple \texttt{j = 0} dans un \texttt{while}).
+  \item \textbf{Confondre les indices} : utiliser \texttt{i} à la place de \texttt{j}, ou l’inverse.
+  \item \textbf{Boucle infinie} à l’intérieur d’une autre boucle si la condition du \texttt{while} n’est jamais fausse.
+\end{itemize}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{9. Résumé}
+
+\begin{itemize}
+  \item Une boucle imbriquée = une boucle à l’intérieur d’une autre.
+  \item La boucle extérieure fixe le “contexte” (par exemple, la ligne) et la boucle intérieure parcourt les détails (par exemple, les colonnes).
+  \item On s’en sert pour : tables, motifs, parcours de tableaux à deux dimensions, etc.
+  \item Le nombre total d’itérations est le produit des itérations de chaque boucle.
+  \item Attention à l’indentation, aux indices et aux conditions de sortie.
+\end{itemize}
+
+\section*{Ressources et activit\'es associ\'ees}
+\begin{itemize}
+  \item Quiz - quiz fonction range
+  \item Quiz - Quiz boucle for
+  \item Quiz - quiz Indentation
+  \item Quiz - Exemple dapplication 1 Max Min moyenne des note
+  \item Quiz - Exercices Boucles
+  \item Quiz - Exercices contrôle de boucles
+\end{itemize}
+
+\end{document}

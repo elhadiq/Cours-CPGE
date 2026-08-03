@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>17. Bibliothèque Numpy - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="https://elhadiq.github.io/sup/lecons/17-bibliotheque-numpy.html" rel="canonical"/><meta content="Bibliothèque Numpy — Partie IV - Calcul scientifique · Chapitre 17. 3 sections de cours · fiche d'exercices corrigee." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="17. Bibliothèque Numpy - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Bibliothèque Numpy — Partie IV - Calcul scientifique · Chapitre 17. 3 sections de cours · fiche d'exercices corrigee." property="og:description"/><meta content="https://elhadiq.github.io/sup/lecons/17-bibliotheque-numpy.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Manuel</div><span class="course-code">Programme officiel</span></div></header><section class="lesson-hero"><div class="container"><div class="lesson-label">Partie IV - Calcul scientifique · Chapitre 17</div><h1>Bibliothèque Numpy</h1><div class="lesson-sub">3 sections de cours · fiche d'exercices corrigee</div></div></section><main class="lesson-content"><section class="lesson-page"><h2 class="lesson-page-title"><span class="num">1</span><span>Le tableau NumPy : creation, types, indexation</span></h2>
+<p>Les listes Python sont souples mais lentes pour le calcul numerique : chaque element est un
+objet independant, et chaque operation passe par l'interpreteur. NumPy fournit un type
+<code>ndarray</code> homogene, stocke de facon contigue, sur lequel les operations sont
+executees en C : le gain est d'un facteur 10 a 100.</p>
+<div class="box def"><span class="box-title">Definition — <code>ndarray</code></span>
+<p>Un <strong>tableau NumPy</strong> est une grille multidimensionnelle d'elements
+<strong>tous de meme type</strong> (le <em>dtype</em>), stockes dans un bloc memoire
+<strong>contigu</strong>. Sa forme (<em>shape</em>) est le tuple de ses dimensions.</p></div>
+<pre><code class="language-python">import numpy as np
+
+a = np.array([1, 2, 3])              # tableau 1D depuis une liste
+b = np.array([[1, 2], [3, 4]])       # 2D
+a.shape      # (3,)          forme
+b.shape      # (2, 2)
+b.ndim       # 2             nombre de dimensions
+b.size       # 4             nombre total d'elements
+b.dtype      # dtype('int64')  type des elements</code></pre>
+<h3>Creation de tableaux</h3>
+<pre><code class="language-python">np.zeros(5)                    # [0. 0. 0. 0. 0.]        flottants
+np.zeros((2, 3))               # matrice 2x3 de zeros
+np.ones((2, 2))
+np.full((2, 2), 7)             # rempli de 7
+np.eye(3)                      # matrice identite 3x3
+np.arange(0, 10, 2)            # [0 2 4 6 8]   comme range, mais tableau
+np.linspace(0, 1, 5)           # [0. 0.25 0.5 0.75 1.]  n points, bornes INCLUSES
+np.random.random((2, 2))       # uniformes dans [0,1[
+np.random.randn(3)             # loi normale centree reduite
+np.array([1, 2], dtype=float)  # type impose</code></pre>
+<div class="box warn"><span class="box-title"><code>arange</code> ou <code>linspace</code> ?</span>
+<pre><code class="language-python">np.arange(0, 1, 0.1)      # 10 valeurs, borne 1 EXCLUE, pas fixe
+np.linspace(0, 1, 11)     # 11 valeurs, borne 1 INCLUSE, nombre de points fixe</code></pre>
+<p>Pour un pas flottant, <strong>toujours preferer <code>linspace</code></strong> :
+<code>arange</code> avec un pas non entier accumule les erreurs d'arrondi et peut produire un
+element de trop ou de moins. <code>np.arange(0, 0.3, 0.1)</code> donne parfois 3, parfois 4
+valeurs selon la plateforme.</p></div>
+<h3>Le type des elements</h3>
+<pre><code class="language-python">np.array([1, 2, 3]).dtype           # int64
+np.array([1.0, 2, 3]).dtype         # float64  : un seul flottant suffit
+np.array([1, "a"]).dtype            # &lt;U21     : tout devient chaine !
+np.zeros(3, dtype=int)              # [0 0 0]  entiers
+
+t = np.array([1, 2, 3])
+t[0] = 3.7                          # 3 : TRONQUE, car le dtype est entier
+print(t)                            # [3 2 3]</code></pre>
+<div class="box warn"><span class="box-title">Debordement silencieux</span>
+<pre><code class="language-python">t = np.array([2**62, 2**62], dtype=np.int64)
+print(t.sum())      # -4611686018427387904 : DEBORDEMENT, aucun avertissement
+
+n = 2**62 + 2**62   # 9223372036854775808 : correct, les int Python sont exacts</code></pre>
+<p>C'est le prix de la performance : NumPy utilise des entiers machine de taille fixe, comme le
+langage C. Les entiers Python natifs, eux, sont de precision illimitee. Sur un calcul entier
+susceptible de deborder, verifier le <code>dtype</code> ou utiliser
+<code>dtype=object</code>.</p></div>
+<h3>Indexation et tranches</h3>
+<pre><code class="language-python">A = np.arange(12).reshape(3, 4)
+# [[ 0  1  2  3]
+#  [ 4  5  6  7]
+#  [ 8  9 10 11]]
+
+A[1, 2]        # 6         ligne 1, colonne 2 (et non A[1][2], moins efficace)
+A[0]           # [0 1 2 3]     premiere ligne
+A[:, 1]        # [1 5 9]       deuxieme COLONNE : impossible aussi simplement en liste
+A[0:2, 1:3]    # [[1 2], [5 6]]  sous-bloc
+A[::2, ::2]    # une ligne sur deux, une colonne sur deux
+A[-1, -1]      # 11
+A.T            # transposee (sans copie !)</code></pre>
+<div class="box warn"><span class="box-title">Les tranches sont des VUES, pas des copies</span>
+<pre><code class="language-python">A = np.arange(5)
+B = A[1:4]           # VUE sur la memoire de A
+B[0] = 99
+print(A)             # [ 0 99  2  3  4]  : A est modifiee !
+
+C = A[1:4].copy()    # copie explicite
+C[0] = -1
+print(A)             # inchangee</code></pre>
+<p>C'est l'inverse du comportement des listes Python, ou <code>t[1:4]</code> cree une copie. La
+vue evite des allocations couteuses, mais surprend : en cas de doute, utiliser
+<code>.copy()</code>.</p></div>
+<h3>Indexation booleenne et avancee</h3>
+<pre><code class="language-python">t = np.array([3, -1, 4, -5, 9])
+
+t &gt; 0                     # [True False True False True]  : tableau de booleens
+t[t &gt; 0]                  # [3 4 9]        selection
+t[t &lt; 0] = 0              # remplacement conditionnel
+np.where(t &gt; 2, t, 0)     # [3 0 4 0 9]    "si ... alors ... sinon"
+np.nonzero(t)             # indices des elements non nuls
+
+t[[0, 2, 4]]              # [3 4 9]  indexation par liste d'indices
+t[np.array([4, 0])]       # [9 3]    dans l'ordre demande</code></pre>
+<p>Ces formes remplacent des boucles entieres : <code>t[t &gt; 0]</code> tient en une expression
+la ou une liste demanderait une comprehension, et s'execute cent fois plus vite.</p>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">2</span><span>Vectorisation, agregation et algebre lineaire</span></h2>
+<h3>Vectorisation : le coeur de NumPy</h3>
+<div class="box def"><span class="box-title">Definition</span>
+<p><strong>Vectoriser</strong>, c'est remplacer une boucle Python par une operation portant sur le
+tableau entier. L'operation est alors executee par une boucle compilee en C, sans passer par
+l'interpreteur a chaque element.</p></div>
+<pre><code class="language-python">t = np.array([1, 2, 3, 4])
+
+t + 10          # [11 12 13 14]   element par element
+t * 2           # [2 4 6 8]
+t ** 2          # [1 4 9 16]
+t + t           # [2 4 6 8]
+t * t           # [1 4 9 16]      produit TERME A TERME, pas matriciel
+np.sqrt(t)      # [1. 1.414 1.732 2.]
+np.exp(t)       # exponentielle de chaque element
+np.sin(t)</code></pre>
+<div class="box example"><span class="box-title">Le gain de performance</span>
+<pre><code class="language-python">import numpy as np, time
+
+n = 10**7
+liste = list(range(n))
+tableau = np.arange(n)
+
+t0 = time.perf_counter()
+r1 = [x*x for x in liste]
+t1 = time.perf_counter()
+r2 = tableau ** 2
+t2 = time.perf_counter()
+
+print(f"liste  : {t1-t0:.3f} s")     # ~ 1.2 s
+print(f"numpy  : {t2-t1:.3f} s")     # ~ 0.02 s
+print(f"gain   : {(t1-t0)/(t2-t1):.0f}x")</code></pre>
+<p>Facteur 50 a 100. La raison : dans la liste, chaque <code>x*x</code> declenche une recherche de
+methode, une allocation d'objet et un increment de compteur de references. Dans le tableau, une
+seule boucle C parcourt un bloc memoire contigu, en profitant du cache processeur et des
+instructions vectorielles du CPU.</p></div>
+<div class="box method"><span class="box-title">Methode — vectoriser une boucle</span>
+<pre><code class="language-python"># AVANT : boucle Python
+resultat = []
+for x in donnees:
+    if x &gt; 0:
+        resultat.append(sqrt(x))
+
+# APRES : vectorise
+donnees = np.array(donnees)
+resultat = np.sqrt(donnees[donnees &gt; 0])</code></pre>
+<p>Regle : <strong>si une boucle ne fait qu'appliquer la meme operation a chaque element, elle
+doit disparaitre</strong>. Les seules boucles legitimes sur un tableau NumPy sont celles dont
+chaque tour depend du precedent (recurrences, methodes iteratives).</p></div>
+<h3>Fonctions d'agregation</h3>
+<pre><code class="language-python">A = np.array([[1, 2, 3], [4, 5, 6]])
+
+A.sum()              # 21       tout le tableau
+A.sum(axis=0)        # [5 7 9]        somme des COLONNES (on ecrase les lignes)
+A.sum(axis=1)        # [6 15]         somme des LIGNES
+A.mean(), A.std()    # moyenne, ecart-type
+A.min(), A.max()     # extremums
+A.argmin(), A.argmax()   # INDICE de l'extremum (dans le tableau aplati)
+A.cumsum()           # [1 3 6 10 15 21]   sommes cumulees
+np.median(A)         # 3.5
+(A &gt; 3).sum()        # 3   nombre d'elements &gt; 3 (True vaut 1)
+(A &gt; 3).any(), (A &gt; 3).all()      # (True, False)</code></pre>
+<div class="box tip"><span class="box-title">Retenir l'axe</span>
+<p><code>axis=0</code> parcourt les lignes, donc <em>agrege verticalement</em> : le resultat a une
+valeur par colonne. <code>axis=1</code> agrege horizontalement : une valeur par ligne. Moyen
+mnemotechnique : l'axe indique la dimension qui <strong>disparait</strong>.</p></div>
+<h3>Algebre lineaire</h3>
+<pre><code class="language-python">A = np.array([[1, 2], [3, 4]])
+B = np.array([[0, 1], [1, 0]])
+v = np.array([1, 1])
+
+A * B            # produit TERME A TERME : [[0 2], [3 0]]
+A @ B            # produit MATRICIEL     : [[2 1], [4 3]]
+A.dot(B)         # equivalent
+A @ v            # produit matrice-vecteur : [3 7]
+
+np.linalg.det(A)          # -2.0000000000000004
+np.linalg.inv(A)          # matrice inverse
+np.linalg.solve(A, v)     # resout A x = v  (JAMAIS via inv : moins precis et plus lent)
+np.linalg.eig(A)          # valeurs et vecteurs propres
+np.linalg.matrix_rank(A)  # rang
+np.linalg.norm(v)         # norme euclidienne
+A.T                       # transposee
+np.trace(A)               # trace</code></pre>
+<div class="box warn"><span class="box-title">Ne jamais inverser pour resoudre</span>
+<pre><code class="language-python">x = np.linalg.inv(A) @ b       # MAUVAIS : plus lent et moins precis
+x = np.linalg.solve(A, b)      # BON : factorisation LU avec pivot</code></pre>
+<p>Le calcul de l'inverse coute environ trois fois plus cher qu'une resolution directe, et
+amplifie les erreurs d'arrondi. On n'inverse une matrice que si l'on a vraiment besoin de
+l'inverse elle-meme, ce qui est rare.</p></div>
+<h3>Diffusion (broadcasting)</h3>
+<div class="box def"><span class="box-title">Regle</span>
+<p>Deux tableaux de formes differentes peuvent etre combines si, en comparant leurs dimensions
+<strong>de droite a gauche</strong>, chaque paire est soit egale, soit contient un 1. La
+dimension 1 est alors « etiree » sans copie memoire.</p></div>
+<pre><code class="language-python">A = np.ones((3, 4))
+A + 5                       # (3,4) + scalaire   -&gt; (3,4)
+A + np.array([1, 2, 3, 4])  # (3,4) + (4,)       -&gt; ajoute a chaque LIGNE
+A + np.array([[1], [2], [3]])   # (3,4) + (3,1)  -&gt; ajoute a chaque COLONNE
+
+x = np.linspace(0, 1, 3)          # (3,)
+y = np.linspace(0, 2, 4)          # (4,)
+D = x[:, None] - y[None, :]       # (3,1) - (1,4) -&gt; (3,4) : toutes les differences</code></pre>
+<pre><code class="language-python"># application : matrice des distances entre n points, sans aucune boucle
+P = np.random.random((5, 2))
+diff = P[:, None, :] - P[None, :, :]        # (5,5,2)
+D = np.sqrt((diff**2).sum(axis=2))          # (5,5) : toutes les distances
+assert np.allclose(D, D.T) and np.allclose(np.diag(D), 0)</code></pre>
+<p>Le broadcasting evite des boucles imbriquees et l'allocation de tableaux intermediaires : c'est
+l'outil qui rend NumPy reellement expressif.</p>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">3</span><span>Visualisation, comparaison et applications</span></h2>
+<div class="viz" id="viz-np">
+<div class="viz-title">Vectorisation : ce que fait NumPy element par element</div>
+<div class="viz-controls" style="border-top:none;padding-top:0;margin-top:0">
+<select id="np-op" style="font-family:var(--font-mono);font-size:.88rem;padding:6px 10px;border:1px solid var(--color-rule);border-radius:6px">
+<option value="add">t + 10</option>
+<option value="mul">t * 2</option>
+<option value="sq">t ** 2</option>
+<option value="filt">t[t &gt; 0]</option>
+<option value="where">np.where(t &gt; 0, t, 0)</option>
+<option value="sum">t.sum() (accumulation)</option>
+</select>
+<button class="primary" id="np-init">Initialiser</button>
+<button id="np-step">Element suivant</button>
+<button id="np-all">Tout appliquer</button>
+<span class="viz-step-counter" id="np-count"></span>
+</div>
+<div class="viz-stage" id="np-stage" style="flex-direction:column;gap:16px;align-items:center;min-height:150px"></div>
+<div class="viz-status" id="np-msg">Choisir une operation puis derouler.</div>
+</div>
+<script>
+(function () {
+  var t = [3, -1, 4, -5, 9, 2], res = [], i = 0, acc = 0;
+  var stage = document.getElementById("np-stage");
+  var msg = document.getElementById("np-msg");
+  var cnt = document.getElementById("np-count");
+
+  function ligne(vals, actif, titre, classe) {
+    var h = '<div style="text-align:center"><div style="font-size:.72rem;color:var(--color-muted);' +
+            'letter-spacing:.07em;margin-bottom:6px">' + titre + "</div>" +
+            '<div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">';
+    if (!vals.length) h += '<span style="color:var(--color-muted);font-size:.82rem">(vide)</span>';
+    vals.forEach(function (v, k) {
+      var c = "cell" + (k === actif ? " active" : (classe || ""));
+      h += '<div class="' + c + '">' + v + "</div>";
+    });
+    return h + "</div></div>";
+  }
+
+  function render() {
+    var op = document.getElementById("np-op").value;
+    stage.innerHTML = ligne(t, i < t.length ? i : -1, "t") +
+                      ligne(res, -1, op === "sum" ? "accumulateur" : "resultat", " found");
+    cnt.textContent = Math.min(i, t.length) + " / " + t.length + " element(s)";
+  }
+
+  function init() {
+    res = []; i = 0; acc = 0; render();
+    msg.textContent = "NumPy applique l'operation a chaque element, mais la boucle est " +
+                      "executee en C : elle n'apparait jamais dans votre code.";
+  }
+
+  function step() {
+    var op = document.getElementById("np-op").value;
+    if (i >= t.length) {
+      msg.textContent = "Termine. En Python, cette boucle prendrait " + t.length +
+        " tours d'interpreteur ; en NumPy, c'est une seule instruction vectorielle.";
+      return;
+    }
+    var x = t[i], texte;
+    if (op === "add")   { res.push(x + 10); texte = x + " + 10 = " + (x + 10); }
+    else if (op === "mul") { res.push(x * 2); texte = x + " x 2 = " + (x * 2); }
+    else if (op === "sq")  { res.push(x * x); texte = x + "^2 = " + (x * x); }
+    else if (op === "filt") {
+      if (x > 0) { res.push(x); texte = x + " > 0 : conserve"; }
+      else texte = x + " <= 0 : ecarte (le resultat est plus court que t)";
+    }
+    else if (op === "where") {
+      var v = x > 0 ? x : 0;
+      res.push(v); texte = x + " > 0 ? " + (x > 0 ? "oui, on garde " + x : "non, on met 0");
+    }
+    else { acc += x; res = [acc]; texte = "accumulateur += " + x + " -> " + acc; }
+    i++; render();
+    msg.textContent = texte;
+  }
+
+  document.getElementById("np-init").onclick = init;
+  document.getElementById("np-step").onclick = step;
+  document.getElementById("np-all").onclick = function () {
+    while (i < t.length) step();
+    step();
+  };
+  document.getElementById("np-op").onchange = init;
+  init();
+})();
+</script>
+<h3>Liste ou tableau NumPy ?</h3>
+<table>
+<thead><tr><th></th><th><code>list</code></th><th><code>np.ndarray</code></th></tr></thead>
+<tbody>
+<tr><td>Types</td><td>heterogenes</td><td>homogenes (un seul <code>dtype</code>)</td></tr>
+<tr><td>Taille</td><td>dynamique (<code>append</code>)</td><td>fixe a la creation</td></tr>
+<tr><td>Memoire</td><td>pointeurs disperses</td><td>bloc contigu, compact</td></tr>
+<tr><td><code>t + u</code></td><td>concatenation</td><td>addition terme a terme</td></tr>
+<tr><td><code>t * 2</code></td><td>repetition</td><td>multiplication terme a terme</td></tr>
+<tr><td>Tranche</td><td>copie</td><td><strong>vue</strong></td></tr>
+<tr><td>Dimensions</td><td>1 (imbriquer pour plus)</td><td>quelconques</td></tr>
+<tr><td>Vitesse</td><td>reference</td><td>10 a 100 fois plus rapide</td></tr>
+</tbody></table>
+<div class="box method"><span class="box-title">Quand utiliser NumPy</span>
+<ul>
+<li><strong>Oui</strong> : calcul numerique sur de grands volumes, matrices, algebre lineaire,
+traitement d'images, discretisation d'equations, statistiques.</li>
+<li><strong>Non</strong> : structures de taille variable, donnees heterogenes, algorithmique pure
+(piles, arbres, graphes), petits volumes ou l'on convertit plus qu'on ne calcule.</li>
+</ul>
+<p>Convertir une liste en tableau coute \(\Theta(n)\) : si l'on ne fait qu'une operation, le gain
+est nul.</p></div>
+<h3>Application — resolution d'un systeme lineaire</h3>
+<pre><code class="language-python">import numpy as np
+
+A = np.array([[2, 1, -1],
+              [-3, -1, 2],
+              [-2, 1, 2]], dtype=float)
+b = np.array([8, -11, -3], dtype=float)
+
+x = np.linalg.solve(A, b)
+print(x)                                # [ 2.  3. -1.]
+print(np.allclose(A @ x, b))            # True : verification systematique
+print(f"conditionnement : {np.linalg.cond(A):.2f}")</code></pre>
+<div class="box tip"><span class="box-title">Le conditionnement</span>
+<p>Le nombre \(\kappa(A) = \|A\|\,\|A^{-1}\|\) mesure la sensibilite de la solution aux erreurs
+sur les donnees : une perturbation relative \(\varepsilon\) sur \(b\) provoque une perturbation
+relative jusqu'a \(\kappa(A)\varepsilon\) sur \(x\). Un systeme avec
+\(\kappa \approx 10^{16}\) est numeriquement insoluble en double precision, meme si la matrice
+est theoriquement inversible. La matrice de Hilbert en est l'exemple classique.</p>
+<pre><code class="language-python">H = np.array([[1/(i+j+1) for j in range(10)] for i in range(10)])
+print(f"{np.linalg.cond(H):.2e}")     # 1.60e+13 : tres mal conditionnee</code></pre></div>
+<div class="keypoints">
+<h3>L'essentiel du chapitre</h3>
+<ul>
+<li>Un <code>ndarray</code> est homogene, de taille fixe, stocke de facon contigue.</li>
+<li>Les operations sont <strong>vectorisees</strong> : plus de boucle Python, gain de
+10 a 100.</li>
+<li><code>*</code> est le produit terme a terme, <code>@</code> le produit matriciel.</li>
+<li>Une tranche NumPy est une <strong>vue</strong>, pas une copie : utiliser
+<code>.copy()</code> si besoin.</li>
+<li><code>axis=0</code> agrege les lignes (resultat par colonne), <code>axis=1</code>
+l'inverse.</li>
+<li>Preferer <code>linspace</code> a <code>arange</code> pour un pas flottant.</li>
+<li><code>np.linalg.solve</code> et jamais <code>inv(A) @ b</code>.</li>
+<li>Attention au debordement silencieux des entiers de taille fixe.</li>
+</ul>
+</div>
+</section><div class="exo-banner"><div><strong>Fiche d'exercices — chapitre 17</strong><span>Enonces gradues, du calcul d'application au niveau concours, avec corriges detailles.</span></div><a href="../exercices/17-bibliotheque-numpy.html">Ouvrir la fiche →</a></div></main><nav class="lesson-nav"><a class="" href="16-bibliotheques-mathematiques.html"><span class="dir">&lt;- Chapitre 16</span><span class="ttl">Bibliothèques mathématiques</span></a><a class="next" href="18-bibliotheque-matplotlib.html"><span class="dir">Chapitre 18 -&gt;</span><span class="ttl">Bibliothèque matplotlib</span></a></nav><footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

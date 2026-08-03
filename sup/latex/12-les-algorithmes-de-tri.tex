@@ -1,0 +1,338 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{textcomp}
+\definecolor{primary}{HTML}{026573}
+\definecolor{primdark}{HTML}{014A55}
+\definecolor{codebg}{HTML}{F1F5F6}
+\definecolor{rulegray}{HTML}{C9D4D6}
+\definecolor{calloutbg}{HTML}{F0F7F8}
+\hypersetup{colorlinks=true, linkcolor=primdark, urlcolor=primary}
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{primdark}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{primary},
+  language=Python,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single, framerule=0pt,
+  rulecolor=\color{codebg},
+  xleftmargin=8pt, xrightmargin=8pt,
+  aboveskip=10pt, belowskip=10pt,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1 {à}{{\`a}}1 {â}{{\^a}}1
+           {î}{{\^\i}}1 {ï}{{\"\i}}1 {ô}{{\^o}}1 {ö}{{\"o}}1 {ù}{{\`u}}1 {û}{{\^u}}1
+           {ü}{{\"u}}1 {ç}{{\c c}}1 {É}{{\'E}}1 {È}{{\`E}}1 {À}{{\`A}}1 {Ç}{{\c C}}1
+           {°}{{$^\circ$}}1 {’}{{'}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+           {–}{{--}}1 {—}{{---}}1 {×}{{$\times$}}1 {π}{{$\pi$}}1,
+}
+\newtcolorbox{remarquebox}{colback=calloutbg, colframe=primary,
+  boxrule=0pt, leftrule=3pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt}
+\newtcolorbox{videobox}{colback=white, colframe=primary, title=Vid\'eo,
+  boxrule=0.6pt, arc=3pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  coltitle=white, colbacktitle=primary, fonttitle=\bfseries}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{primdark} Informatique MPSI/PCSI --- Chapitre 12}
+\fancyhead[R]{\small\color{primdark} Les algorithmes de tri}
+\fancyfoot[C]{\small\thepage}
+\fancyfoot[L]{\scriptsize Pr. Zouhair El Hadiq}
+\fancyfoot[R]{\scriptsize \'Edition 2025--2026}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}
+{\color{primary}\rule{\linewidth}{1.2pt}}\\[10pt]
+{\large\scshape Informatique MPSI / PCSI}\\[4pt]
+{\small Partie III --- Algorithmique}\\[14pt]
+{\Huge\bfseries\color{primdark} Chapitre 12}\\[8pt]
+{\LARGE\bfseries Les algorithmes de tri}\\[12pt]
+{\small Pr. Zouhair El Hadiq \quad---\quad Programme officiel AP1 \quad---\quad \'Edition 2025--2026}\\[6pt]
+{\color{primary}\rule{\linewidth}{1.2pt}}
+\end{center}
+\vspace{8pt}
+\tableofcontents
+\vspace{12pt}
+
+\section{Résumé Les Algorithmes de Tri (vedio)}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://www.youtube.com/embed/tHMVwX82DoE}
+\end{videobox}
+
+\section{Le Tri par sélection}
+
+\subsection*{Le Tri par Sélection}
+
+Un algorithme de tri simple basé sur la recherche du minimum
+
+\subsection*{Principe de l'algorithme}
+
+L'idée du \textbf{tri par sélection} est de diviser la liste en deux parties : une partie déjà triée et une partie encore en désordre. À chaque étape, on cherche l'élément le plus petit de la partie non triée et on l'échange avec l'élément au début de cette partie.
+
+Le processus se répète jusqu'à ce que la liste soit entièrement triée.
+Étapes clés pour chaque passage $i$ :
+\begin{enumerate}
+  \item Rechercher l'indice du \textbf{minimum} entre la position $i$ et la fin du tableau.
+  \item \textbf{Échanger} cet élément avec celui situé à la position $i$.
+  \item Passer à la position $i + 1$.
+\end{enumerate}
+
+\subsection*{Implémentation en Python}
+
+Voici l'implémentation classique utilisant deux boucles imbriquées :
+
+\begin{lstlisting}
+def tri_selection(t):
+    n = len(t)
+    # On parcourt tout le tableau sauf le dernier élément
+    for i in range(n - 1):
+        # On suppose que le minimum est à la position i
+        indice_min = i
+        
+        # Recherche du vrai minimum dans le reste du tableau
+        for j in range(i + 1, n):
+            if t[j] < t[indice_min]:
+                indice_min = j
+        
+        # Échange du minimum trouvé avec l'élément à la position i
+        if indice_min != i:
+            t[i], t[indice_min] = t[indice_min], t[i]
+            
+    return t
+\end{lstlisting}
+
+\section{Le Tri par insertion}
+
+\subsection*{Le Tri par Insertion}
+
+Un algorithme intuitif simulant le tri d'un jeu de cartes
+
+\subsection*{Principe de l'algorithme}
+
+Le \textbf{tri par insertion} consiste à construire une liste triée élément par élément. À chaque étape, on prend un élément dans la partie non triée et on l'insère à sa \textbf{place correcte} parmi les éléments déjà triés.
+Analogie du joueur de cartes :
+Imaginez que vous tenez des cartes en main. Vous prenez une nouvelle carte sur la table, et vous la faites glisser vers la gauche jusqu'à ce qu'elle soit derrière une carte plus petite qu'elle.
+
+\subsection*{Implémentation en Python}
+
+L'implémentation repose sur une boucle principale qui parcourt le tableau, et une boucle interne qui décale les éléments plus grands pour faire de la place à l'élément à insérer.
+
+\begin{lstlisting}
+def tri_insertion(t):
+    n = len(t)
+    # On commence à partir du deuxième élément (indice 1)
+    for i in range(1, n):
+        cle = t[i]  # L'élément à insérer (la carte à placer)
+        j = i - 1
+        
+        # On décale les éléments de t[0..i-1] qui sont plus grands que la cle
+        # vers la droite d'une position
+        while j >= 0 and t[j] > cle:
+            t[j + 1] = t[j]
+            j -= 1
+        
+        # On place enfin la cle à sa position correcte
+        t[j + 1] = cle
+        
+    return t
+\end{lstlisting}
+
+\section{Le Tri à bulles}
+
+\subsection*{Le Tri à Bulles (Bubble Sort)}
+
+Un algorithme simple basé sur la remontée successive des plus grands éléments
+
+\subsection*{Principe de l'algorithme}
+
+Le \textbf{tri à bulles} parcourt le tableau et compare les éléments consécutifs. Si deux éléments successifs sont mal ordonnés, on les \textbf{échange}. Ce processus est répété jusqu'à ce que plus aucun échange ne soit possible.
+
+L'analogie vient du fait que les plus grands éléments "remontent" vers la fin du tableau comme des \textbf{bulles d'air} remontent à la surface de l'eau.
+Fonctionnement d'un passage :
+\begin{enumerate}
+  \item On compare l'élément $i$ et l'élément $i+1$.
+  \item Si $T[i] > T[i+1]$, on les permute.
+  \item À la fin du premier passage, le plus grand élément est forcément à sa place définitive (la dernière).
+\end{enumerate}
+
+\subsection*{Implémentation en Python}
+
+Nous utilisons un drapeau (booléen) \texttt{echange} pour optimiser l'algorithme : si lors d'un passage aucun échange n'est effectué, cela signifie que le tableau est déjà trié.
+
+\begin{lstlisting}
+def tri_bulles(t):
+    n = len(t)
+    for i in range(n):
+        echange = False
+        # Les i derniers éléments sont déjà à leur place
+        for j in range(0, n - i - 1):
+            if t[j] > t[j + 1]:
+                # Échange des éléments
+                t[j], t[j + 1] = t[j + 1], t[j]
+                echange = True
+        
+        # Si aucun échange n'a eu lieu, on s'arrête (optimisation)
+        if not echange:
+            break
+    return t
+\end{lstlisting}
+
+\section{Le Tri fusion (merge sort)}
+
+\subsection*{Principe : diviser pour régner}
+
+Le \textbf{tri fusion} applique la stratégie « diviser pour régner » :
+
+\begin{enumerate}
+  \item \textbf{Diviser} : couper la liste en deux moitiés ;
+  \item \textbf{Régner} : trier récursivement chaque moitié ;
+  \item \textbf{Combiner} : \emph{fusionner} les deux moitiés triées en une seule liste triée.
+\end{enumerate}
+
+Le cas de base de la récursion est une liste de longueur $0$ ou $1$, déjà triée.
+
+\subsection*{La fusion de deux listes triées}
+
+C'est l'opération centrale : on compare les têtes des deux listes et on prélève toujours la plus petite.
+
+\begin{lstlisting}
+def fusion(a, b):
+    """Fusionne deux listes triées a et b en une liste triée."""
+    resultat = []
+    i, j = 0, 0
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            resultat.append(a[i])
+            i += 1
+        else:
+            resultat.append(b[j])
+            j += 1
+    # L'une des deux listes est épuisée : on ajoute le reste de l'autre
+    resultat.extend(a[i:])
+    resultat.extend(b[j:])
+    return resultat
+\end{lstlisting}
+
+\subsection*{Implémentation du tri fusion}
+
+\begin{lstlisting}
+def tri_fusion(t):
+    if len(t) <= 1:
+        return t                  # cas de base
+    milieu = len(t) // 2
+    gauche = tri_fusion(t[:milieu])
+    droite = tri_fusion(t[milieu:])
+    return fusion(gauche, droite)
+\end{lstlisting}
+
+\subsection*{Complexité}
+
+La fusion de deux listes de tailles $p$ et $q$ coûte $O(p+q)$. À chaque niveau de récursion, l'ensemble des fusions coûte $O(n)$, et il y a $\log_2 n$ niveaux (on divise la taille par 2 à chaque étape). D'où une complexité totale :
+
+\[C(n) = O(n \log n)\]
+
+dans \textbf{tous les cas} (pire cas, meilleur cas, cas moyen). En contrepartie, l'algorithme utilise une mémoire auxiliaire en $O(n)$.
+
+\section{Comparaison des algorithmes de tri}
+
+\subsection*{Complexités}
+
+\begin{center}\small
+\begin{tabular}{lllll}
+\toprule
+\textbf{Algorithme} & \textbf{Meilleur cas} & \textbf{Pire cas} & \textbf{En place ?} & \textbf{Remarque} \\
+\midrule
+Tri par sélection & $O(n^2)$ & $O(n^2)$ & Oui & Nombre d'échanges minimal ($\le n-1$) \\
+Tri par insertion & $O(n)$ (liste triée) & $O(n^2)$ & Oui & Excellent sur les listes presque triées \\
+Tri à bulles & $O(n)$ (avec drapeau) & $O(n^2)$ & Oui & Surtout pédagogique \\
+Tri fusion & $O(n \log n)$ & $O(n \log n)$ & Non (mémoire $O(n)$) & Performance garantie \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Pourquoi $n \log n$ change tout}
+
+Pour $n = 10^6$ éléments : $n^2 = 10^{12}$ opérations (plusieurs minutes), alors que $n \log_2 n \approx 2 \times 10^7$ (quelques centièmes de seconde). Les tris quadratiques sont inutilisables sur de grandes données.
+
+\subsection*{Le tri en Python}
+
+En pratique, on utilise les outils intégrés, fondés sur un algorithme hybride (Timsort, dérivé du tri fusion) en $O(n \log n)$ :
+
+\begin{lstlisting}
+L = [5, 2, 9, 1]
+M = sorted(L)        # renvoie une NOUVELLE liste triée, L inchangée
+L.sort()             # trie L EN PLACE, renvoie None
+L.sort(reverse=True) # tri décroissant
+mots.sort(key=len)   # tri selon un critère (ici la longueur)
+\end{lstlisting}
+
+\begin{remarquebox}
+Propriétés d'un tri. Un algorithme de tri est correct si la liste produite est triée et contient exactement les mêmes éléments (c'est une permutation de l'entrée). Il est stable s'il préserve l'ordre relatif des éléments égaux — c'est le cas du tri par insertion et du tri fusion.
+\end{remarquebox}
+
+\section{Exercices}
+
+\subsection*{Exercice 1 — Dérouler les algorithmes}
+
+On considère la liste \texttt{[5, 3, 8, 1, 9, 2]}. Donner l'état de la liste après chaque passage de la boucle principale pour :
+
+\begin{enumerate}
+  \item le tri par sélection ;
+  \item le tri par insertion ;
+  \item le tri à bulles.
+\end{enumerate}
+
+\subsection*{Exercice 2 — Compter les opérations}
+
+Pour une liste de longueur $n$ :
+
+\begin{enumerate}
+  \item Combien de comparaisons le tri par sélection effectue-t-il exactement ? (Donner la somme puis sa valeur en fonction de $n$.)
+  \item Dans quel cas le tri par insertion effectue-t-il le moins de comparaisons ? Le plus ? Donner les complexités correspondantes.
+\end{enumerate}
+
+\subsection*{Exercice 3 — Fusion à la main}
+
+Dérouler la fonction \texttt{fusion([1, 4, 7], [2, 3, 9])} : donner les valeurs successives de \texttt{i}, \texttt{j} et \texttt{resultat} à chaque tour de boucle.
+
+\subsection*{Exercice 4 — Arbre d'appels du tri fusion}
+
+Dessiner l'arbre des appels récursifs de \texttt{tri\_fusion([6, 2, 8, 4, 5, 1, 3, 7])}, puis indiquer dans quel ordre les fusions sont effectuées.
+
+\subsection*{Exercice 5 — Tri et doublons}
+
+Écrire une fonction \texttt{est\_triee(t)} qui teste en $O(n)$ si une liste est triée par ordre croissant. En déduire une fonction \texttt{verifie\_tri(tri, t)} qui vérifie qu'une fonction de tri donnée renvoie bien une liste triée de même longueur que \texttt{t}.
+
+\subsection*{Exercice 6 — Variante : tri par comptage}
+
+On suppose que \texttt{t} ne contient que des entiers entre $0$ et $100$. Écrire une fonction \texttt{tri\_comptage(t)} qui trie \texttt{t} en comptant le nombre d'occurrences de chaque valeur dans un tableau auxiliaire de taille 101. Quelle est sa complexité ? Pourquoi cette méthode ne s'applique-t-elle pas à des listes quelconques ?
+
+\subsection*{Exercice 7 — Stabilité}
+
+On trie la liste de couples \texttt{[(2, "a"), (1, "b"), (2, "c"), (1, "d")]} selon la première composante. Donner un résultat possible si le tri est stable, et un résultat possible s'il ne l'est pas. Le tri par sélection tel qu'implémenté page 2 est-il stable ? Justifier sur cet exemple.
+
+\section*{Ressources et activit\'es associ\'ees}
+\begin{itemize}
+  \item Quiz - TD: Algorithmes de Tri
+\end{itemize}
+
+\end{document}

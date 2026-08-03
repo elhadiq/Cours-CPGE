@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>18. Bibliothèque matplotlib - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="https://elhadiq.github.io/sup/lecons/18-bibliotheque-matplotlib.html" rel="canonical"/><meta content="Bibliothèque matplotlib — Partie IV - Calcul scientifique · Chapitre 18. 3 sections de cours · fiche d'exercices corrigee." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="18. Bibliothèque matplotlib - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Bibliothèque matplotlib — Partie IV - Calcul scientifique · Chapitre 18. 3 sections de cours · fiche d'exercices corrigee." property="og:description"/><meta content="https://elhadiq.github.io/sup/lecons/18-bibliotheque-matplotlib.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Manuel</div><span class="course-code">Programme officiel</span></div></header><section class="lesson-hero"><div class="container"><div class="lesson-label">Partie IV - Calcul scientifique · Chapitre 18</div><h1>Bibliothèque matplotlib</h1><div class="lesson-sub">3 sections de cours · fiche d'exercices corrigee</div></div></section><main class="lesson-content"><section class="lesson-page"><h2 class="lesson-page-title"><span class="num">1</span><span>Premiers traces et echelles logarithmiques</span></h2>
+<p>Un graphique n'est pas un ornement : c'est un outil de verification. Tracer une solution
+numerique a cote de la solution exacte, ou l'erreur en fonction du pas en echelle logarithmique,
+revele immediatement une erreur de code ou un ordre de convergence incorrect.</p>
+<div class="box def"><span class="box-title">Le module <code>pyplot</code></span>
+<p><code>matplotlib.pyplot</code> fournit une interface a etats : les commandes s'appliquent a la
+figure « courante ». C'est l'interface utilisee en CPGE.</p></div>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+import numpy as np
+
+x = np.linspace(0, 2*np.pi, 200)
+plt.plot(x, np.sin(x))
+plt.show()                      # affiche la fenetre (bloquant)</code></pre>
+<div class="box method"><span class="box-title">Le squelette d'un trace complet</span>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+x = np.linspace(0, 2*np.pi, 300)
+
+plt.figure(figsize=(8, 5))                      # 1. creer la figure
+plt.plot(x, np.sin(x), label="sin", color="teal", linewidth=2)
+plt.plot(x, np.cos(x), label="cos", linestyle="--", color="orange")
+plt.xlabel("x (radians)")                       # 2. TOUJOURS legender les axes
+plt.ylabel("y")
+plt.title("Fonctions trigonometriques")
+plt.legend()                                    # 3. afficher la legende
+plt.grid(True, alpha=0.3)
+plt.axhline(0, color="black", linewidth=0.8)    # axe des abscisses
+plt.savefig("trigo.png", dpi=150, bbox_inches="tight")   # 4. enregistrer
+plt.show()                                      # 5. afficher</code></pre>
+<p>Un graphique sans axes legendes est inexploitable : c'est la premiere chose que verifie un
+correcteur.</p></div>
+<h3>Les principaux traces</h3>
+<table>
+<thead><tr><th>Fonction</th><th>Usage</th></tr></thead>
+<tbody>
+<tr><td><code>plot(x, y)</code></td><td>courbe (points relies)</td></tr>
+<tr><td><code>scatter(x, y)</code></td><td>nuage de points</td></tr>
+<tr><td><code>bar(x, h)</code></td><td>diagramme en barres</td></tr>
+<tr><td><code>hist(donnees, bins=k)</code></td><td>histogramme</td></tr>
+<tr><td><code>errorbar(x, y, yerr)</code></td><td>barres d'erreur</td></tr>
+<tr><td><code>imshow(M)</code></td><td>image ou matrice en couleurs</td></tr>
+<tr><td><code>contour(X, Y, Z)</code></td><td>lignes de niveau</td></tr>
+<tr><td><code>quiver(X, Y, U, V)</code></td><td>champ de vecteurs</td></tr>
+</tbody></table>
+<h3>Style des courbes</h3>
+<pre><code class="language-python">plt.plot(x, y, "r--o")        # forme abregee : rouge, tirets, marqueurs ronds
+plt.plot(x, y, color="#026573", linestyle=":", marker="s",
+         markersize=4, linewidth=2, alpha=0.8, label="mesures")</code></pre>
+<table>
+<thead><tr><th>Couleurs</th><th>Styles de ligne</th><th>Marqueurs</th></tr></thead>
+<tbody>
+<tr><td><code>b</code> bleu, <code>r</code> rouge, <code>g</code> vert,
+    <code>k</code> noir</td>
+<td><code>-</code> plein, <code>--</code> tirets, <code>:</code> pointilles,
+    <code>-.</code> mixte</td>
+<td><code>o</code> rond, <code>s</code> carre, <code>^</code> triangle,
+    <code>+</code>, <code>x</code>, <code>.</code></td></tr>
+</tbody></table>
+<h3>Echelles logarithmiques</h3>
+<pre><code class="language-python">plt.semilogy(x, y)        # ordonnee logarithmique  : detecte les lois exponentielles
+plt.semilogx(x, y)        # abscisse logarithmique
+plt.loglog(x, y)          # les deux                : detecte les lois de puissance</code></pre>
+<div class="box prop"><span class="box-title">Pourquoi c'est essentiel</span>
+<ul>
+<li>Si \(y = C a^x\) (loi exponentielle), alors \(\ln y = \ln C + x\ln a\) : le trace
+<strong>semilog-y</strong> donne une <strong>droite</strong> de pente \(\ln a\).</li>
+<li>Si \(y = C x^p\) (loi de puissance), alors \(\ln y = \ln C + p\ln x\) : le trace
+<strong>log-log</strong> donne une droite de <strong>pente \(p\)</strong>.</li>
+</ul>
+<p>C'est la methode standard pour mesurer <em>experimentalement</em> l'ordre d'une methode
+numerique : on trace l'erreur en fonction du pas \(h\) en echelle log-log, et la pente de la
+droite obtenue est l'ordre \(p\).</p></div>
+<pre><code class="language-python">import numpy as np, matplotlib.pyplot as plt
+
+h = np.logspace(-4, -1, 20)              # pas de 1e-4 a 1e-1
+erreur_ordre1 = 0.5 * h                  # methode d'ordre 1
+erreur_ordre2 = 0.5 * h**2               # methode d'ordre 2
+
+plt.loglog(h, erreur_ordre1, "o-", label="ordre 1 : pente 1")
+plt.loglog(h, erreur_ordre2, "s-", label="ordre 2 : pente 2")
+plt.xlabel("pas h"); plt.ylabel("erreur")
+plt.legend(); plt.grid(True, which="both", alpha=0.3)
+plt.show()
+
+# mesure de la pente par regression lineaire sur les logarithmes
+p = np.polyfit(np.log(h), np.log(erreur_ordre2), 1)[0]
+print(f"ordre mesure : {p:.3f}")         # 2.000</code></pre>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">2</span><span>Sous-graphiques, courbes implicites et pieges</span></h2>
+<h3>Sous-graphiques</h3>
+<pre><code class="language-python">fig, axes = plt.subplots(2, 2, figsize=(10, 8))
+
+axes[0, 0].plot(x, np.sin(x));  axes[0, 0].set_title("sin")
+axes[0, 1].plot(x, np.cos(x));  axes[0, 1].set_title("cos")
+axes[1, 0].plot(x, np.tan(x));  axes[1, 0].set_ylim(-5, 5)
+axes[1, 1].hist(np.random.randn(1000), bins=30)
+
+for ax in axes.flat:
+    ax.grid(True, alpha=0.3)
+fig.suptitle("Quatre traces")
+fig.tight_layout()                        # evite le chevauchement des titres
+plt.show()</code></pre>
+<div class="box tip"><span class="box-title">Interface objet</span>
+<p>Avec <code>subplots</code>, on manipule des objets <code>Axes</code> : les methodes prennent le
+prefixe <code>set_</code> (<code>ax.set_xlabel</code> au lieu de <code>plt.xlabel</code>). Cette
+interface est plus verbeuse mais explicite ; elle est indispensable des qu'il y a plusieurs
+graphiques.</p></div>
+<h3>Traces parametriques et implicites</h3>
+<pre><code class="language-python"># courbe parametree : la lemniscate
+t = np.linspace(0, 2*np.pi, 500)
+plt.plot(np.sin(t) / (1 + np.cos(t)**2),
+         np.sin(t)*np.cos(t) / (1 + np.cos(t)**2))
+plt.axis("equal")                # REPERE ORTHONORME : indispensable en geometrie
+plt.show()</code></pre>
+<pre><code class="language-python"># courbe implicite f(x,y) = 0 : lignes de niveau
+x = np.linspace(-2, 2, 400)
+y = np.linspace(-2, 2, 400)
+X, Y = np.meshgrid(x, y)                  # grille 2D
+Z = X**3 + Y**3 - 3*X*Y                   # folium de Descartes
+
+plt.contour(X, Y, Z, levels=[0], colors="teal")
+plt.contourf(X, Y, Z, levels=20, cmap="RdBu", alpha=0.5)
+plt.colorbar(label="valeur de f")
+plt.axis("equal"); plt.grid(True, alpha=0.3)
+plt.show()</code></pre>
+<div class="box warn"><span class="box-title">Toujours <code>axis("equal")</code> en geometrie</span>
+<p>Par defaut, Matplotlib ajuste independamment les deux axes : un cercle apparait comme une
+ellipse. <code>plt.axis("equal")</code> impose la meme echelle sur les deux axes.</p></div>
+<h3>Champs de vecteurs et surfaces</h3>
+<pre><code class="language-python">x = np.linspace(-2, 2, 20)
+X, Y = np.meshgrid(x, x)
+U, V = -Y, X                              # champ de rotation
+plt.quiver(X, Y, U, V, np.hypot(U, V), cmap="viridis")
+plt.axis("equal"); plt.title("Champ de vecteurs (-y, x)")
+plt.show()</code></pre>
+<pre><code class="language-python">from mpl_toolkits.mplot3d import Axes3D    # noqa : necessaire pour projection='3d'
+
+fig = plt.figure(figsize=(8, 6))
+ax = fig.add_subplot(111, projection="3d")
+x = np.linspace(-3, 3, 60)
+X, Y = np.meshgrid(x, x)
+Z = np.sin(np.sqrt(X**2 + Y**2))
+ax.plot_surface(X, Y, Z, cmap="viridis", edgecolor="none")
+ax.set_xlabel("x"); ax.set_ylabel("y"); ax.set_zlabel("z")
+plt.show()</code></pre>
+<h3>Pieges courants</h3>
+<div class="box warn"><span class="box-title">Cinq erreurs a eviter</span>
+<ol>
+<li><strong>Trop peu de points</strong> : <code>np.linspace(0, 10, 20)</code> sur
+\(\sin(10x)\) produit une courbe fausse (repliement de spectre). Prendre au moins 200 a 500
+points.</li>
+<li><strong>Discontinuites reliees</strong> : <code>plt.plot(x, np.tan(x))</code> trace des traits
+verticaux aux asymptotes. Utiliser <code>np.ma.masked_where</code> ou limiter l'ordonnee.</li>
+<li><strong>Oublier <code>plt.show()</code></strong> : rien ne s'affiche (hors notebook).</li>
+<li><strong>Superposer des figures</strong> : sans <code>plt.figure()</code> ni
+<code>plt.clf()</code>, tous les traces s'accumulent dans la meme figure.</li>
+<li><strong>Axes non legendes</strong> : un graphique sans <code>xlabel</code>/<code>ylabel</code>
+ne vaut rien.</li>
+</ol></div>
+<pre><code class="language-python"># traiter une discontinuite proprement
+x = np.linspace(-2*np.pi, 2*np.pi, 1000)
+y = np.tan(x)
+y = np.ma.masked_where(np.abs(y) &gt; 10, y)     # on masque les valeurs extremes
+plt.plot(x, y)
+plt.ylim(-10, 10)
+plt.show()</code></pre>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">3</span><span>Traceur interactif et applications</span></h2>
+<div class="viz" id="viz-plot">
+<div class="viz-title">Traceur de fonctions</div>
+<div class="viz-controls" style="border-top:none;padding-top:0;margin-top:0">
+<select id="pl-f" style="font-family:var(--font-mono);font-size:.88rem;padding:6px 10px;border:1px solid var(--color-rule);border-radius:6px">
+<option value="sin">sin(x)</option>
+<option value="cos">cos(x)</option>
+<option value="x2">x^2</option>
+<option value="x3">x^3 - 3x</option>
+<option value="exp">exp(-x^2)</option>
+<option value="sinc">sin(5x)</option>
+</select>
+<label style="font-size:.9rem">nombre de points :
+    <span id="pl-nv" style="font-family:var(--font-mono)">200</span>
+<input id="pl-n" max="200" min="4" style="width:180px" type="range" value="200"/></label>
+<label style="font-size:.9rem"><input id="pl-pts" type="checkbox"/> afficher les points</label>
+</div>
+<div class="viz-stage" id="pl-stage" style="min-height:300px;align-items:center"></div>
+<div class="viz-status" id="pl-msg">Reduire le nombre de points pour observer le repliement.</div>
+</div>
+<script>
+(function () {
+  var W = 560, H = 280, PAD = 34;
+  var stage = document.getElementById("pl-stage");
+  var msg = document.getElementById("pl-msg");
+  var rn = document.getElementById("pl-n");
+
+  var F = {
+    sin:  {f: Math.sin, a: -6.5, b: 6.5, nom: "sin(x)"},
+    cos:  {f: Math.cos, a: -6.5, b: 6.5, nom: "cos(x)"},
+    x2:   {f: function (x) { return x*x; }, a: -3, b: 3, nom: "x^2"},
+    x3:   {f: function (x) { return x*x*x - 3*x; }, a: -2.5, b: 2.5, nom: "x^3 - 3x"},
+    exp:  {f: function (x) { return Math.exp(-x*x); }, a: -3, b: 3, nom: "exp(-x^2)"},
+    sinc: {f: function (x) { return Math.sin(5*x); }, a: -6.5, b: 6.5, nom: "sin(5x)"}
+  };
+
+  function render() {
+    var d = F[document.getElementById("pl-f").value];
+    var n = parseInt(rn.value, 10);
+    document.getElementById("pl-nv").textContent = n;
+    var pts = [], ymin = Infinity, ymax = -Infinity;
+    for (var i = 0; i < n; i++) {
+      var x = d.a + (d.b - d.a) * i / (n - 1), y = d.f(x);
+      pts.push([x, y]);
+      if (y < ymin) ymin = y;
+      if (y > ymax) ymax = y;
+    }
+    // marge verticale
+    var mg = (ymax - ymin) * 0.1 || 1;
+    ymin -= mg; ymax += mg;
+
+    function px(x) { return PAD + (x - d.a) / (d.b - d.a) * (W - 2*PAD); }
+    function py(y) { return H - PAD - (y - ymin) / (ymax - ymin) * (H - 2*PAD); }
+
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="max-width:' + W +
+            'px" xmlns="http://www.w3.org/2000/svg">';
+    s += '<rect x="' + PAD + '" y="' + PAD + '" width="' + (W-2*PAD) + '" height="' +
+         (H-2*PAD) + '" fill="var(--viz-plot-bg)" stroke="var(--color-rule)"/>';
+    // axes
+    if (ymin < 0 && ymax > 0) {
+      s += '<line x1="' + PAD + '" y1="' + py(0).toFixed(1) + '" x2="' + (W-PAD) +
+           '" y2="' + py(0).toFixed(1) + '" stroke="var(--viz-axis)" stroke-width="1"/>';
+    }
+    if (d.a < 0 && d.b > 0) {
+      s += '<line x1="' + px(0).toFixed(1) + '" y1="' + PAD + '" x2="' + px(0).toFixed(1) +
+           '" y2="' + (H-PAD) + '" stroke="var(--viz-axis)" stroke-width="1"/>';
+    }
+    // courbe de reference (fine, 400 points)
+    var ref = "";
+    for (var i = 0; i < 400; i++) {
+      var x = d.a + (d.b - d.a) * i / 399;
+      ref += (i ? " L " : "M ") + px(x).toFixed(1) + " " + py(d.f(x)).toFixed(1);
+    }
+    s += '<path d="' + ref + '" fill="none" stroke="var(--viz-ref)" stroke-width="1.5"/>';
+    // courbe echantillonnee
+    var path = "";
+    pts.forEach(function (p, i) {
+      path += (i ? " L " : "M ") + px(p[0]).toFixed(1) + " " + py(p[1]).toFixed(1);
+    });
+    s += '<path d="' + path + '" fill="none" stroke="var(--primary)" stroke-width="2"/>';
+    if (document.getElementById("pl-pts").checked && n <= 60) {
+      pts.forEach(function (p) {
+        s += '<circle cx="' + px(p[0]).toFixed(1) + '" cy="' + py(p[1]).toFixed(1) +
+             '" r="2.6" fill="var(--viz-cmp)"/>';
+      });
+    }
+    s += '<text x="' + (W/2) + '" y="' + (H - 8) +
+         '" text-anchor="middle" font-size="12" fill="var(--viz-label)">x</text>';
+    s += '<text x="' + (PAD + 6) + '" y="' + (PAD + 14) +
+         '" font-size="12" fill="var(--primary)">' + d.nom + "</text>";
+    stage.innerHTML = s + "</svg>";
+
+    if (n < 20) {
+      msg.textContent = "Avec seulement " + n + " points, la courbe tracee (teal) s'ecarte " +
+        "nettement de la vraie courbe (gris) : c'est du REPLIEMENT. En pratique, prendre " +
+        "au moins 200 a 500 points avec np.linspace.";
+    } else if (n < 60) {
+      msg.textContent = n + " points : l'allure est correcte mais les extremums sont " +
+        "encore mal captures.";
+    } else {
+      msg.textContent = n + " points : la courbe echantillonnee se confond avec la vraie " +
+        "courbe. C'est ce qu'il faut viser.";
+    }
+  }
+
+  rn.oninput = render;
+  document.getElementById("pl-f").onchange = render;
+  document.getElementById("pl-pts").onchange = render;
+  render();
+})();
+</script>
+<h3>Application 1 — verifier une methode numerique</h3>
+<pre><code class="language-python">import numpy as np, matplotlib.pyplot as plt
+
+def euler(f, y0, t0, tf, n):
+    """Methode d'Euler explicite. Renvoie (t, y)."""
+    t = np.linspace(t0, tf, n + 1)
+    h = (tf - t0) / n
+    y = np.empty(n + 1)
+    y[0] = y0
+    for k in range(n):
+        y[k+1] = y[k] + h * f(t[k], y[k])
+    return t, y
+
+# y' = -2y, y(0) = 1  -&gt;  solution exacte y(t) = exp(-2t)
+plt.figure(figsize=(11, 4))
+
+plt.subplot(1, 2, 1)
+for n in (5, 10, 40):
+    t, y = euler(lambda t, y: -2*y, 1, 0, 2, n)
+    plt.plot(t, y, "o-", markersize=3, label=f"Euler, n = {n}")
+te = np.linspace(0, 2, 300)
+plt.plot(te, np.exp(-2*te), "k--", linewidth=2, label="solution exacte")
+plt.xlabel("t"); plt.ylabel("y"); plt.legend(); plt.grid(alpha=0.3)
+
+plt.subplot(1, 2, 2)
+ns = np.array([5, 10, 20, 40, 80, 160, 320, 640])
+erreurs = []
+for n in ns:
+    t, y = euler(lambda t, y: -2*y, 1, 0, 2, n)
+    erreurs.append(abs(y[-1] - np.exp(-4)))
+h = 2 / ns
+plt.loglog(h, erreurs, "o-", label="erreur mesuree")
+plt.loglog(h, h, "k--", label="pente 1 (ordre 1)")
+plt.xlabel("pas h"); plt.ylabel("erreur en t = 2")
+plt.legend(); plt.grid(True, which="both", alpha=0.3)
+plt.tight_layout(); plt.show()
+
+pente = np.polyfit(np.log(h), np.log(erreurs), 1)[0]
+print(f"ordre mesure : {pente:.3f}")        # ~ 1.00 : la methode d'Euler est d'ordre 1</code></pre>
+<div class="box method"><span class="box-title">La demarche a retenir</span>
+<p>Le trace de gauche montre <em>que</em> la methode converge ; celui de droite, en log-log,
+mesure <em>a quelle vitesse</em>. La pente 1 confirme que la methode d'Euler est d'ordre 1. Si
+l'on obtenait une pente de 0,5 ou de 2, ce serait le signe d'un bug ou d'une methode
+differente.</p></div>
+<h3>Application 2 — visualiser des donnees</h3>
+<pre><code class="language-python">import numpy as np, matplotlib.pyplot as plt
+
+rng = np.random.default_rng(0)
+X = rng.normal(170, 10, 2000)
+
+fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+
+ax[0].hist(X, bins=40, density=True, color="teal", alpha=0.7, edgecolor="white")
+x = np.linspace(X.min(), X.max(), 300)
+ax[0].plot(x, np.exp(-(x-170)**2/200) / np.sqrt(200*np.pi), "r-", linewidth=2,
+           label="densite theorique")
+ax[0].set_xlabel("taille (cm)"); ax[0].set_ylabel("densite")
+ax[0].legend(); ax[0].grid(alpha=0.3)
+
+ax[1].boxplot([X, rng.normal(160, 8, 2000)], labels=["groupe A", "groupe B"])
+ax[1].set_ylabel("taille (cm)"); ax[1].grid(alpha=0.3)
+
+fig.tight_layout(); plt.show()</code></pre>
+<div class="keypoints">
+<h3>L'essentiel du chapitre</h3>
+<ul>
+<li>Toujours legender : <code>xlabel</code>, <code>ylabel</code>, <code>legend</code>,
+<code>title</code>.</li>
+<li>Utiliser <code>np.linspace</code> avec au moins 200 a 500 points pour une courbe lisse.</li>
+<li><code>plt.axis("equal")</code> en geometrie, sinon les cercles deviennent des ellipses.</li>
+<li>Echelle <strong>log-log</strong> pour mesurer un ordre de convergence : la pente est
+l'ordre.</li>
+<li>Echelle <strong>semilog-y</strong> pour reveler une croissance exponentielle.</li>
+<li><code>subplots</code> pour plusieurs graphiques ; <code>tight_layout</code> pour eviter les
+chevauchements.</li>
+<li>Tracer la solution numerique <em>a cote</em> de la solution exacte est la meilleure
+verification d'un code.</li>
+</ul>
+</div>
+</section><div class="exo-banner"><div><strong>Fiche d'exercices — chapitre 18</strong><span>Enonces gradues, du calcul d'application au niveau concours, avec corriges detailles.</span></div><a href="../exercices/18-bibliotheque-matplotlib.html">Ouvrir la fiche →</a></div></main><nav class="lesson-nav"><a class="" href="17-bibliotheque-numpy.html"><span class="dir">&lt;- Chapitre 17</span><span class="ttl">Bibliothèque Numpy</span></a><a class="next" href="19-introduction-au-traitement-dimages.html"><span class="dir">Chapitre 19 -&gt;</span><span class="ttl">Introduction au traitement d’images</span></a></nav><footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

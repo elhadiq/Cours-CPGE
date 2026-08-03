@@ -1,0 +1,319 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{textcomp}
+\definecolor{primary}{HTML}{026573}
+\definecolor{primdark}{HTML}{014A55}
+\definecolor{codebg}{HTML}{F1F5F6}
+\definecolor{rulegray}{HTML}{C9D4D6}
+\definecolor{calloutbg}{HTML}{F0F7F8}
+\hypersetup{colorlinks=true, linkcolor=primdark, urlcolor=primary}
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{primdark}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{primary},
+  language=Python,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single, framerule=0pt,
+  rulecolor=\color{codebg},
+  xleftmargin=8pt, xrightmargin=8pt,
+  aboveskip=10pt, belowskip=10pt,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1 {à}{{\`a}}1 {â}{{\^a}}1
+           {î}{{\^\i}}1 {ï}{{\"\i}}1 {ô}{{\^o}}1 {ö}{{\"o}}1 {ù}{{\`u}}1 {û}{{\^u}}1
+           {ü}{{\"u}}1 {ç}{{\c c}}1 {É}{{\'E}}1 {È}{{\`E}}1 {À}{{\`A}}1 {Ç}{{\c C}}1
+           {°}{{$^\circ$}}1 {’}{{'}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+           {–}{{--}}1 {—}{{---}}1 {×}{{$\times$}}1 {π}{{$\pi$}}1,
+}
+\newtcolorbox{remarquebox}{colback=calloutbg, colframe=primary,
+  boxrule=0pt, leftrule=3pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt}
+\newtcolorbox{videobox}{colback=white, colframe=primary, title=Vid\'eo,
+  boxrule=0.6pt, arc=3pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  coltitle=white, colbacktitle=primary, fonttitle=\bfseries}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{primdark} Informatique MPSI/PCSI --- Chapitre 10}
+\fancyhead[R]{\small\color{primdark} Piles et files}
+\fancyfoot[C]{\small\thepage}
+\fancyfoot[L]{\scriptsize Pr. Zouhair El Hadiq}
+\fancyfoot[R]{\scriptsize \'Edition 2025--2026}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}
+{\color{primary}\rule{\linewidth}{1.2pt}}\\[10pt]
+{\large\scshape Informatique MPSI / PCSI}\\[4pt]
+{\small Partie II --- Structures de données}\\[14pt]
+{\Huge\bfseries\color{primdark} Chapitre 10}\\[8pt]
+{\LARGE\bfseries Piles et files}\\[12pt]
+{\small Pr. Zouhair El Hadiq \quad---\quad Programme officiel AP1 \quad---\quad \'Edition 2025--2026}\\[6pt]
+{\color{primary}\rule{\linewidth}{1.2pt}}
+\end{center}
+\vspace{8pt}
+\tableofcontents
+\vspace{12pt}
+
+\section{Piles et Files Résumé (Védio)}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://www.youtube.com/embed/4UxZ0GurrLk}
+\end{videobox}
+
+\section{Introduction et intérêts}
+
+\subsection*{Les Piles (Stacks) en Python}
+
+Structure de données LIFO (Last In, First Out)
+
+\subsection*{Introduction aux Piles}
+
+Une \textbf{pile} est une structure de données linéaire basée sur le principe \textbf{LIFO} (\emph{Last In, First Out}) : le dernier élément ajouté est le premier à être récupéré.
+
+Imaginez une pile d'assiettes : vous ne pouvez ajouter ou retirer une assiette que par le \textbf{sommet} de la pile.
+Cas d'usage classiques :
+\begin{itemize}
+  \item Gestion de l'historique de navigation (bouton "Précédent").
+  \item Fonction "Annuler" (Undo) dans les logiciels.
+  \item Évaluation d'expressions mathématiques et gestion des appels de fonctions.
+\end{itemize}
+
+\subsection*{Pourquoi utiliser deque ?}
+
+Bien qu'une liste Python puisse servir de pile avec \texttt{append()} et \texttt{pop()}, l'utilisation de \texttt{collections.deque} (Double-Ended Queue) est recommandée pour des raisons de performance.
+
+\begin{itemize}
+  \item \textbf{Complexité :} Les opérations d'ajout et de suppression aux extrémités sont en $O(1)$ avec \texttt{deque}.
+  \item \textbf{Mémoire :} \texttt{deque} est plus efficace pour les gros volumes de données car elle évite les réallocations massives de mémoire.
+\end{itemize}
+
+\subsection*{Implémentation Pratique}
+
+Voici comment manipuler une pile avec \texttt{deque} :
+
+\begin{lstlisting}
+from collections import deque
+
+# 1. Initialiser la pile
+pile = deque()
+
+# 2. Empiler (Push) : ajouter au sommet
+pile.append("Action 1")
+pile.append("Action 2")
+pile.append("Action 3")
+
+# 3. Dépiler (Pop) : retirer le sommet
+dernier = pile.pop()
+print(f"Élément retiré : {dernier}") # Affiche : Action 3
+
+# 4. Consulter le sommet (Peek) sans retirer
+sommet = pile[-1]
+print(f"Sommet actuel : {sommet}") # Affiche : Action 2
+
+# 5. Vérifier si la pile est vide
+est_vide = len(pile) == 0
+\end{lstlisting}
+
+\subsection*{Exemple : Inverser une chaîne}
+
+Grâce à la propriété LIFO, une pile permet d'inverser très facilement une séquence.
+
+\begin{lstlisting}
+def inverser_texte(texte):
+    p = deque()
+    for caractere in texte:
+        p.append(caractere)
+    
+    texte_inverse = ""
+    while len(p) > 0:
+        texte_inverse += p.pop()
+        
+    return texte_inverse
+
+print(inverser_texte("PYTHON")) # Affiche : NOHTYP
+\end{lstlisting}
+
+\subsection*{Résumé des Opérations Fondamentales}
+
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Opération} & \textbf{Méthode \texttt{deque}} & \textbf{Complexité} & \textbf{Description} \\
+\midrule
+\textbf{Empiler} (Push) & \texttt{append(x)} & $O(1)$ & Ajoute \textbf{x} au sommet. \\
+\textbf{Dépiler} (Pop) & \texttt{pop()} & $O(1)$ & Retire et renvoie le sommet. \\
+\textbf{Sommet} (Peek) & \texttt{stack[-1]} & $O(1)$ & Accède au sommet sans supprimer. \\
+\textbf{Taille} & \texttt{len(stack)} & $O(1)$ & Nombre d'éléments présents. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Les Piles: Implémentation}
+
+Implémentation de fonctions personnalisées pour la gestion d'une pile
+
+\subsection*{Fonctions de manipulation}
+
+Pour manipuler une pile de manière propre et réutilisable avec \texttt{collections.deque}, nous définissons les trois fonctions fondamentales :
+
+\begin{lstlisting}
+from collections import deque
+
+def est_vide(pile):
+    """Vérifie si la pile ne contient aucun élément."""
+    return len(pile) == 0
+
+def empiler(pile, element):
+    """Ajoute un élément au sommet de la pile."""
+    pile.append(element)
+
+def depiler(pile):
+    """Retire et renvoie l'élément au sommet. 
+    Lève une erreur si la pile est vide."""
+    if not est_vide(pile):
+        return pile.pop()
+    else:
+        raise IndexError("Tentative de dépiler une pile vide")
+\end{lstlisting}
+
+\subsection*{Exemple d'utilisation}
+
+Voyons comment utiliser ces fonctions pour gérer une pile d'états :
+
+\begin{lstlisting}
+# Initialisation
+ma_pile = deque()
+
+# Utilisation des fonctions
+empiler(ma_pile, "Page_Accueil")
+empiler(ma_pile, "Page_Contact")
+
+print("La pile est vide ?", est_vide(ma_pile))  # Affiche : False
+
+sommet = depiler(ma_pile)
+print("Élément dépilé :", sommet)  # Affiche : Page_Contact
+\end{lstlisting}
+
+\subsection*{Résumé des fonctions}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Fonction} & \textbf{Rôle} & \textbf{Équivalent \texttt{deque}} \\
+\midrule
+\texttt{est\_vide(p)} & Teste si la pile $P = \emptyset$ & \texttt{len(p) == 0} \\
+\texttt{empiler(p, x)} & Ajoute \textbf{x} au sommet & \texttt{p.append(x)} \\
+\texttt{depiler(p)} & Retire et renvoie le sommet & \texttt{p.pop()} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Introduction et intérêt des files d'attente}
+
+\subsection*{Les Files (Queues) en Python}
+
+Structure de données FIFO (First In, First Out)
+
+\subsection*{Introduction aux Files}
+
+Une \textbf{file} est une structure de données linéaire basée sur le principe \textbf{FIFO} (\emph{First In, First Out}) : le premier élément ajouté est le premier à être retiré.
+
+C'est l'analogie parfaite d'une \textbf{file d'attente} devant un guichet : la première personne arrivée est la première servie.
+Cas d'usage classiques :
+\begin{itemize}
+  \item Gestion des documents envoyés à une imprimante (Spooler).
+  \item Gestion des processus par le système d'exploitation (Scheduling).
+  \item Algorithme de parcours en largeur (BFS) dans les graphes.
+\end{itemize}
+
+\subsection*{Pourquoi utiliser deque au lieu d'une liste ?}
+
+En Python, utiliser une liste \texttt{[]} pour une file est inefficace. Pourquoi ?
+
+\begin{itemize}
+  \item Lorsqu'on retire le premier élément avec \texttt{pop(0)}, tous les autres éléments doivent être décalés d'une position vers la gauche.
+  \item Cela donne une complexité de $O(n)$.
+  \item Avec \texttt{collections.deque}, l'ajout et le retrait aux deux extrémités se font en \textbf{$O(1)$}.
+\end{itemize}
+
+\subsection*{Implémentation des fonctions de base}
+
+Nous allons définir les fonctions essentielles pour manipuler une file avec \texttt{deque} :
+
+\begin{lstlisting}
+from collections import deque
+
+def creer_file():
+    """Initialise une file vide."""
+    return deque()
+
+def est_vide(file):
+    """Vérifie si la file est vide."""
+    return len(file) == 0
+
+def enfiler(file, element):
+    """Ajoute un élément à la fin de la file (Queue)."""
+    file.append(element)
+
+def defiler(file):
+    """Retire et renvoie l'élément au début de la file (Dequeue)."""
+    if not est_vide(file):
+        return file.popleft()
+    else:
+        raise IndexError("Tentative de défiler une file vide")
+\end{lstlisting}
+
+\subsection*{Exemple d'exécution}
+
+\begin{lstlisting}
+f = creer_file()
+
+enfiler(f, "Patient A")
+enfiler(f, "Patient B")
+enfiler(f, "Patient C")
+
+print(defiler(f))  # Affiche : Patient A
+print(defiler(f))  # Affiche : Patient B
+
+enfiler(f, "Patient D")
+print(f"Reste dans la file : {list(f)}") # Affiche : ['Patient C', 'Patient D']
+\end{lstlisting}
+
+\subsection*{Résumé technique}
+
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Opération} & \textbf{Nom standard} & \textbf{Méthode \texttt{deque}} & \textbf{Complexité} \\
+\midrule
+\textbf{Enfiler} & Enqueue & \texttt{append(x)} & $O(1)$ \\
+\textbf{Défiler} & Dequeue & \texttt{popleft()} & $O(1)$ \\
+\textbf{Tête} & Peek / Front & \texttt{file[0]} & $O(1)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Ressources et activit\'es associ\'ees}
+\begin{itemize}
+  \item Quiz - TD: Les Piles
+\end{itemize}
+
+\end{document}

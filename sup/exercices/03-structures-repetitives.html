@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>Exercices 3. Structures répétitives - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="https://elhadiq.github.io/sup/exercices/03-structures-repetitives.html" rel="canonical"/><meta content="Structures répétitives — Partie I - Fondamentaux Python · Chapitre 3 · Fiche d'exercices. 8 exercices corriges · difficulte croissante." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="Exercices 3. Structures répétitives - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Structures répétitives — Partie I - Fondamentaux Python · Chapitre 3 · Fiche d'exercices. 8 exercices corriges · difficulte croissante." property="og:description"/><meta content="https://elhadiq.github.io/sup/exercices/03-structures-repetitives.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Fiche d'exercices</div><span class="course-code">Programme officiel</span></div></header>
+<section class="lesson-hero"><div class="container"><div class="lesson-label">Partie I - Fondamentaux Python · Chapitre 3 · Fiche d'exercices</div><h1>Structures répétitives</h1><div class="lesson-sub">8 exercices corriges · difficulte croissante</div></div></section>
+<main class="lesson-content">
+<p>Les exercices marques <em>Approfondissement</em> et <em>Concours</em> demandent une preuve
+redigee (variant, invariant, complexite) et pas seulement du code.</p>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 1</span><strong>Lire une boucle</strong><span class="diff d1">Application</span></div>
+<p>Donner, sans machine, ce qu'affiche chacun de ces fragments.</p>
+<pre><code class="language-python">a) for i in range(3, 0, -1): print(i, end=" ")
+b) for i in range(0, 10, 3): print(i, end=" ")
+c) for i in range(5, 2): print(i, end=" ")
+d) s = 0
+   for k in range(1, 5):
+       s += k
+   print(s)
+e) for i in range(3):
+       for j in range(i):
+           print(i, j, end=" | ")
+f) n = 0
+   for c in "abc":
+       n += 1
+   print(n)</code></pre>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code>a) 3 2 1
+b) 0 3 6 9
+c) (rien : range vide, pas d'erreur)
+d) 10
+e) 1 0 | 2 0 | 2 1 |
+f) 3</code></pre>
+<p>Le cas (e) merite attention : pour <code>i = 0</code>, <code>range(0)</code> est vide, donc
+aucun affichage ; le corps interne est execute \(0+1+2 = 3\) fois au total.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 2</span><strong>Diviseurs et nombres parfaits</strong><span class="diff d2">Entrainement</span></div>
+<ol>
+<li>Ecrire <code>somme_diviseurs(n)</code> renvoyant la somme des diviseurs stricts de
+\(n \ge 1\) (diviseurs de \(n\) autres que \(n\)).</li>
+<li>Un entier est <strong>parfait</strong> s'il est egal a la somme de ses diviseurs stricts.
+Afficher tous les nombres parfaits inferieurs a 10000.</li>
+<li>Ameliorer la complexite de <code>somme_diviseurs</code> de \(\Theta(n)\) a
+\(\Theta(\sqrt n)\).</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def somme_diviseurs(n):
+    """Version naive, en Theta(n)."""
+    s = 0
+    for d in range(1, n):
+        if n % d == 0:
+            s += d
+    return s
+
+for n in range(2, 10000):
+    if somme_diviseurs(n) == n:
+        print(n, end=" ")        # 6 28 496 8128</code></pre>
+<p><strong>3.</strong> Les diviseurs vont par paires \((d, n/d)\) et l'un des deux est toujours
+\(\le \sqrt n\). Il suffit donc de parcourir \(d\) jusqu'a \(\lfloor\sqrt n\rfloor\) en ajoutant
+les deux membres de chaque paire, en prenant garde a ne pas compter deux fois \(\sqrt n\) quand
+\(n\) est un carre parfait, ni \(n\) lui-meme.</p>
+<pre><code class="language-python">def somme_diviseurs(n):
+    """Somme des diviseurs stricts de n &gt;= 1, en Theta(sqrt(n))."""
+    if n == 1:
+        return 0
+    s = 1                        # 1 divise n, et n/1 = n est exclu
+    d = 2
+    while d * d &lt;= n:
+        if n % d == 0:
+            s += d
+            q = n // d
+            if q != d:           # eviter le double comptage si n = d^2
+                s += q
+        d += 1
+    return s
+
+for n in range(1, 10000):
+    assert somme_diviseurs(n) == sum(d for d in range(1, n) if n % d == 0)</code></pre>
+<p>Le gain est spectaculaire : la recherche jusqu'a \(10^6\) passe de plusieurs minutes a moins
+d'une seconde.</p>
+<div class="box tip"><span class="box-title">Culture</span>
+<p>Euclide a montre que si \(2^p - 1\) est premier (nombre de Mersenne), alors
+\(2^{p-1}(2^p-1)\) est parfait ; Euler a montre la reciproque pour les parfaits pairs. On ignore
+encore s'il existe un nombre parfait impair.</p></div>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 3</span><strong>Suite de Syracuse et terminaison</strong><span class="diff d2">Entrainement</span></div>
+<p>La <strong>suite de Syracuse</strong> de terme initial \(u_0 = n \ge 1\) est definie par
+\[ u_{k+1} = \begin{cases} u_k/2 &amp; \text{si } u_k \text{ est pair},\\
+                           3u_k+1 &amp; \text{sinon.}\end{cases} \]</p>
+<ol>
+<li>Ecrire <code>temps_de_vol(n)</code> : nombre d'etapes pour atteindre 1.</li>
+<li>Ecrire <code>altitude_max(n)</code> : plus grande valeur atteinte.</li>
+<li>Trouver, pour \(n \le 10000\), l'entier de temps de vol maximal.</li>
+<li>Peut-on prouver la terminaison de cette boucle ? Commenter.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def temps_de_vol(n):
+    """Nombre d'etapes de la suite de Syracuse pour passer de n a 1."""
+    t = 0
+    while n != 1:
+        n = n // 2 if n % 2 == 0 else 3*n + 1
+        t += 1
+    return t
+
+def altitude_max(n):
+    m = n
+    while n != 1:
+        n = n // 2 if n % 2 == 0 else 3*n + 1
+        if n &gt; m:
+            m = n
+    return m
+
+meilleur, tmax = 1, 0
+for n in range(1, 10001):
+    t = temps_de_vol(n)
+    if t &gt; tmax:
+        meilleur, tmax = n, t
+print(meilleur, tmax)          # 6171 261
+print(altitude_max(27))        # 9232, alors que 27 a un temps de vol de 111</code></pre>
+<p><strong>4.</strong> <strong>Non.</strong> C'est la <em>conjecture de Collatz</em> : on ignore
+encore aujourd'hui si la suite atteint 1 pour tout \(n\), et aucun variant n'est connu. La
+verification a ete menee par ordinateur jusqu'a environ \(2^{68}\) sans contre-exemple, mais
+aucune preuve n'existe. Cet exemple montre qu'une boucle <code>while</code> parfaitement anodine
+peut cacher un probleme ouvert : la terminaison n'est jamais gratuite.</p>
+<div class="box warn"><span class="box-title">A savoir</span>
+<p>Plus generalement, le <em>probleme de l'arret</em> (decider si un programme quelconque
+s'arrete) est <strong>indecidable</strong> : aucun algorithme ne peut le resoudre pour tous les
+programmes. Ce resultat de Turing (1936) est au programme de deuxieme annee.</p></div>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 4</span><strong>Boucles imbriquees : le sablier</strong><span class="diff d2">Entrainement</span></div>
+<p>On veut afficher un « sablier » de hauteur \(2n-1\) fait d'etoiles. Pour \(n = 4\) :</p>
+<pre><code>*******
+ *****
+  ***
+   *
+  ***
+ *****
+*******</code></pre>
+<ol>
+<li>Ecrire le programme avec des boucles imbriquees, sans utiliser la multiplication de
+chaines.</li>
+<li>Le reecrire en une dizaine de lignes en utilisant <code>"*" * k</code>.</li>
+<li>Combien d'etoiles compte le sablier en fonction de \(n\) ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def sablier(n):
+    """Sablier d'etoiles de hauteur 2n-1."""
+    for i in range(n):                 # partie haute, i = 0..n-1
+        print(" " * i + "*" * (2*(n-i) - 1))
+    for i in range(n - 2, -1, -1):     # partie basse, symetrique
+        print(" " * i + "*" * (2*(n-i) - 1))
+
+sablier(4)</code></pre>
+<p>Version sans multiplication de chaines :</p>
+<pre><code class="language-python">def sablier_boucles(n):
+    for i in range(2*n - 1):
+        d = i if i &lt; n else 2*n - 2 - i     # distance au sommet du sablier
+        for _ in range(d):
+            print(" ", end="")
+        for _ in range(2*(n - d) - 1):
+            print("*", end="")
+        print()</code></pre>
+<p><strong>3.</strong> La ligne de rang \(d\) (avec \(d = 0,\dots,n-1\)) contient \(2(n-d)-1\)
+etoiles et apparait deux fois, sauf la ligne \(d = n-1\) (une seule etoile) qui n'apparait
+qu'une fois. Le total vaut donc
+\[ 2\sum_{d=0}^{n-1}\bigl(2(n-d)-1\bigr) - 1
+ = 2\sum_{j=1}^{n}(2j-1) - 1 = 2n^2 - 1, \]
+en utilisant \(\sum_{j=1}^{n}(2j-1) = n^2\). Pour \(n=4\) : \(2\cdot16-1 = 31\) etoiles.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 5</span><strong>Crible d'Eratosthene</strong><span class="diff d3">Approfondissement</span></div>
+<p>Le <strong>crible d'Eratosthene</strong> determine tous les nombres premiers jusqu'a \(N\).</p>
+<ol>
+<li>Implementer <code>crible(N)</code> renvoyant la liste des premiers \(\le N\).</li>
+<li>Pourquoi peut-on demarrer le barrage des multiples de \(p\) a \(p^2\) ?</li>
+<li>Pourquoi peut-on arreter la boucle exterieure a \(\sqrt N\) ?</li>
+<li>Comparer experimentalement au test naif de primalite sur \(N = 10^6\).</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def crible(N):
+    """Liste des nombres premiers &lt;= N (crible d'Eratosthene)."""
+    if N &lt; 2:
+        return []
+    est_premier = [True] * (N + 1)
+    est_premier[0] = est_premier[1] = False
+    p = 2
+    while p * p &lt;= N:
+        if est_premier[p]:
+            for m in range(p*p, N + 1, p):     # on barre p^2, p^2+p, ...
+                est_premier[m] = False
+        p += 1
+    return [k for k in range(N + 1) if est_premier[k]]
+
+assert crible(30) == [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+assert len(crible(10**6)) == 78498</code></pre>
+<p><strong>2.</strong> Soit \(m = kp\) un multiple de \(p\) avec \(k &lt; p\). Alors \(m\) admet
+le facteur \(k &lt; p\), donc \(m\) a deja ete barre lors du traitement d'un nombre premier
+inferieur a \(p\) (a savoir un facteur premier de \(k\)). Il est donc inutile de recommencer :
+le premier multiple non encore barre est \(p \cdot p\).</p>
+<p><strong>3.</strong> Si un entier \(m \le N\) est compose, il admet un facteur premier
+\(p \le \sqrt m \le \sqrt N\). Il aura donc ete barre par un \(p \le \sqrt N\). Passe cette
+valeur, tous les composes sont deja elimines.</p>
+<p><strong>4.</strong> Le crible est en \(O(N \log\log N)\) operations, contre
+\(O(N\sqrt N)\) pour le test naif applique a chaque entier. Sur \(N = 10^6\), le crible prend
+moins d'une seconde, le test naif plusieurs dizaines de secondes.</p>
+<pre><code class="language-python">import time
+t0 = time.perf_counter(); crible(10**6); print(time.perf_counter() - t0)</code></pre>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 6</span><strong>Algorithme d'Euclide : preuve complete</strong><span class="diff d3">Approfondissement</span></div>
+<p>L'algorithme d'Euclide calcule le pgcd de deux entiers positifs.</p>
+<pre><code class="language-python">def pgcd(a, b):
+    while b != 0:
+        a, b = b, a % b
+    return a</code></pre>
+<ol>
+<li>Derouler l'algorithme sur \((1071, 462)\).</li>
+<li>Prouver la terminaison a l'aide d'un variant.</li>
+<li>Prouver la correction a l'aide d'un invariant.</li>
+<li>Montrer qu'en deux tours consecutifs, \(a\) est au moins divise par 2. En deduire une
+majoration du nombre de tours.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1.</strong> \((1071,462) \to (462,147) \to (147,21) \to (21,0)\). Le pgcd vaut
+21.</p>
+<p><strong>2. Terminaison.</strong> Variant : \(v = b\). C'est un entier naturel (un reste est
+toujours \(\ge 0\)). A chaque tour, \(b_{\text{nouveau}} = a \bmod b &lt; b\) car \(b \neq 0\) :
+le variant decroit strictement. Donc la boucle termine.</p>
+<p><strong>3. Correction.</strong> Invariant : \(\operatorname{pgcd}(a,b) = \operatorname{pgcd}(a_0, b_0)\), ou
+\((a_0,b_0)\) sont les valeurs initiales. Il est vrai a l'initialisation. Il est conserve car,
+pour \(b \neq 0\), en ecrivant \(a = bq + r\), tout diviseur commun de \(a\) et \(b\) divise
+\(r = a - bq\), et reciproquement tout diviseur commun de \(b\) et \(r\) divise \(a = bq+r\) :
+les deux couples ont donc <em>les memes</em> diviseurs communs, donc le meme pgcd. A la sortie,
+\(b = 0\) et l'invariant donne \(\operatorname{pgcd}(a_0,b_0) = \operatorname{pgcd}(a,0) = a\), qui est bien la valeur
+renvoyee.</p>
+<p><strong>4.</strong> Soient \((a,b)\) puis \((b, r)\) puis \((r, r')\) trois etats
+consecutifs, avec \(r = a \bmod b\) et \(r' = b \bmod r\). Deux cas :</p>
+<ul>
+<li>si \(r \le a/2\), c'est termine ;</li>
+<li>si \(r &gt; a/2\), alors comme \(r &lt; b \le a\), la division \(a = bq + r\) impose
+\(q = 1\) et \(r = a - b\); or \(r &gt; a/2\) donne \(b &lt; a/2\), et \(r' &lt; r\) avec
+\(r' = b \bmod r &lt; b &lt; a/2\).</li>
+</ul>
+<p>Dans tous les cas, le premier terme est divise au moins par 2 toutes les deux iterations. Le
+nombre de tours est donc majore par \(2\log_2 a = O(\log a)\) : l'algorithme d'Euclide est
+<strong>logarithmique</strong>, ce qui explique son efficacite meme sur de tres grands
+entiers.</p>
+<div class="box tip"><span class="box-title">Pour aller plus loin</span>
+<p>Le pire cas est atteint par deux termes consecutifs de la suite de Fibonacci (theoreme de
+Lame, 1844) : le nombre de divisions est alors exactement l'indice de Fibonacci, et l'on
+retrouve la croissance en \(\log_\varphi a\) ou \(\varphi\) est le nombre d'or.</p></div>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 7</span><strong>Approximations de pi et vitesse de convergence</strong><span class="diff d3">Approfondissement</span></div>
+<p>On approche \(\pi\) par la formule de Leibniz
+\(\displaystyle \frac{\pi}{4} = \sum_{k=0}^{+\infty} \frac{(-1)^k}{2k+1}\).</p>
+<ol>
+<li>Ecrire <code>leibniz(n)</code> calculant la somme partielle d'ordre \(n\).</li>
+<li>Combien de termes faut-il pour obtenir 3 decimales exactes ? Justifier theoriquement, puis
+verifier.</li>
+<li>Ecrire <code>leibniz_seuil(eps)</code> qui somme jusqu'a ce que le terme ajoute soit
+inferieur a <code>eps</code>. Quelle boucle utiliser ?</li>
+<li>Comparer avec la formule de Machin
+\(\frac{\pi}{4} = 4\arctan\frac15 - \arctan\frac1{239}\).</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def leibniz(n):
+    """Somme partielle d'ordre n de la serie de Leibniz, multipliee par 4."""
+    s = 0.0
+    for k in range(n + 1):
+        s += (-1)**k / (2*k + 1)
+    return 4 * s
+
+print(leibniz(1000))      # 3.1425916543395442</code></pre>
+<p><strong>2.</strong> La serie est alternee a termes decroissants en valeur absolue vers 0 : le
+critere des series alternees donne
+\(\bigl|\frac\pi4 - S_n\bigr| \le \frac{1}{2n+3}\), donc pour \(\pi\) l'erreur est majoree par
+\(\frac{4}{2n+3}\). Pour obtenir 3 decimales, il faut \(\frac{4}{2n+3} &lt; 5\cdot10^{-4}\),
+soit \(n &gt; 3999\). C'est une convergence <strong>tres lente</strong> : chaque decimale
+supplementaire coute un facteur 10 sur le nombre de termes.</p>
+<pre><code class="language-python">def leibniz_seuil(eps):
+    """Somme jusqu'a ce que le terme soit &lt; eps. Boucle non bornee : while."""
+    s, k, terme = 0.0, 0, 1.0
+    while terme &gt;= eps:
+        s += (-1)**k * terme
+        k += 1
+        terme = 1 / (2*k + 1)
+    return 4*s, k
+
+print(leibniz_seuil(1e-6))    # (3.1415946..., 500000)</code></pre>
+<p>On utilise un <code>while</code> car le nombre de termes n'est pas connu a l'avance : c'est
+precisement le critere de choix entre les deux boucles.</p>
+<pre><code class="language-python">from math import atan, pi
+def machin(n):
+    """arctan(x) = somme (-1)^k x^(2k+1)/(2k+1)."""
+    def arctan(x, n):
+        s = 0.0
+        for k in range(n + 1):
+            s += (-1)**k * x**(2*k+1) / (2*k + 1)
+        return s
+    return 4 * (4*arctan(1/5, n) - arctan(1/239, n))
+
+print(machin(10) - pi)     # de l'ordre de 1e-16 avec seulement 11 termes !</code></pre>
+<p>La formule de Machin converge geometriquement (raison \(1/25\)) : 11 termes suffisent la ou
+Leibniz en demande des millions. Le choix de la <em>formule</em> compte plus que le choix du
+langage.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 8</span><strong>Somme maximale d'un segment (Kadane)</strong><span class="diff d4">Concours</span></div>
+<p><em>Type concours.</em> Soit \(t\) une liste d'entiers relatifs de longueur \(n \ge 1\). On
+appelle <strong>somme maximale d'un segment</strong> la quantite
+\[ M = \max_{0 \le i \le j &lt; n} \sum_{k=i}^{j} t_k. \]</p>
+<ol>
+<li>Ecrire un algorithme naif en \(\Theta(n^3)\), puis en \(\Theta(n^2)\).</li>
+<li>On pose \(m_j = \max_{i \le j} \sum_{k=i}^{j} t_k\) (meilleure somme d'un segment
+<em>finissant</em> en \(j\)). Etablir une relation de recurrence entre \(m_j\) et
+\(m_{j-1}\).</li>
+<li>En deduire l'algorithme de Kadane en \(\Theta(n)\). Le programmer.</li>
+<li>Enoncer et prouver l'invariant de la boucle.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1.</strong> Version \(\Theta(n^2)\) (la version \(\Theta(n^3)\) recalcule la somme
+interne a chaque fois) :</p>
+<pre><code class="language-python">def max_segment_n2(t):
+    n = len(t)
+    M = t[0]
+    for i in range(n):
+        s = 0
+        for j in range(i, n):
+            s += t[j]              # somme du segment t[i..j], calculee de proche en proche
+            if s &gt; M:
+                M = s
+    return M</code></pre>
+<p><strong>2.</strong> Un segment finissant en \(j\) est soit le singleton \(\{j\}\), soit un
+segment finissant en \(j-1\) prolonge par \(t_j\). D'ou
+\[ m_j = \max\bigl(t_j,\ m_{j-1} + t_j\bigr) = t_j + \max(0, m_{j-1}), \qquad m_0 = t_0. \]
+Et \(M = \max_{0 \le j &lt; n} m_j\).</p>
+<pre><code class="language-python">def kadane(t):
+    """Somme maximale d'un segment non vide de t. Theta(n), Theta(1) memoire."""
+    m = M = t[0]
+    for j in range(1, len(t)):
+        m = t[j] + max(0, m)       # meilleur segment finissant en j
+        if m &gt; M:
+            M = m
+    return M
+
+assert kadane([-2, 1, -3, 4, -1, 2, 1, -5, 4]) == 6      # segment [4,-1,2,1]
+assert kadane([-5, -2, -9]) == -2                        # que des negatifs
+import random
+for _ in range(300):
+    t = [random.randint(-9, 9) for _ in range(random.randint(1, 12))]
+    assert kadane(t) == max_segment_n2(t)</code></pre>
+<p><strong>4. Invariant.</strong> Avant chaque tour d'indice \(j\), on a :</p>
+<p>\[ \texttt{m} = m_{j-1} = \max_{i \le j-1}\sum_{k=i}^{j-1} t_k
+   \quad\text{et}\quad
+   \texttt{M} = \max_{0 \le l \le j-1} m_l = \max_{i \le l \le j-1}\sum_{k=i}^{l} t_k. \]</p>
+<ul>
+<li><em>Initialisation</em> : pour \(j = 1\), <code>m = M = t[0]</code>, ce qui est bien
+\(m_0\) et le maximum sur les segments inclus dans \([0,0]\).</li>
+<li><em>Conservation</em> : le tour calcule \(m \leftarrow t_j + \max(0, m)\), ce qui vaut
+\(m_j\) d'apres la question 2, puis \(M \leftarrow \max(M, m)\), ce qui etend le maximum aux
+segments finissant en \(j\). L'invariant est retabli pour \(j+1\).</li>
+<li><em>Conclusion</em> : a la sortie, \(j = n\) et l'invariant donne
+\(\texttt{M} = \max_{0 \le i \le l &lt; n} \sum_{k=i}^{l} t_k = M\). L'algorithme est
+correct.</li>
+</ul>
+<p><strong>Complexite.</strong> Un seul parcours, un nombre constant d'operations par tour :
+\(\Theta(n)\) en temps et \(\Theta(1)\) en espace. C'est optimal, puisqu'il faut au minimum lire
+toutes les cases.</p>
+<div class="box tip"><span class="box-title">Remarque</span>
+<p>C'est un exemple elementaire de <strong>programmation dynamique</strong> : on resout le
+probleme global en exprimant une recurrence sur des sous-problemes bien choisis (« le meilleur
+segment finissant en \(j\) »). Le theme est repris en deuxieme annee.</p></div>
+</details></div>
+<div class="exo-banner"><div><strong>Retour au cours</strong><span>Chapitre 3 — Structures répétitives</span></div><a href="../lecons/03-structures-repetitives.html">Relire le cours →</a></div>
+</main>
+<footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

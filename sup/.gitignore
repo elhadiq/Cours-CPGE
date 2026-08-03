@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+PUBLIER.md
+# Fichiers temporaires des tests de code
+_*.txt
+_*.csv
+_*.log
+_*.tmp
+_bloc*.tmp
+meteo.csv
+resume.csv
+carnet.csv
+
+# Systeme
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editeurs
+.vscode/
+.idea/
+*.swp

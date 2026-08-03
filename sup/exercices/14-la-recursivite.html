@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>Exercices 14. La Récursivité - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="https://elhadiq.github.io/sup/exercices/14-la-recursivite.html" rel="canonical"/><meta content="La Récursivité — Partie III - Algorithmique · Chapitre 14 · Fiche d'exercices. 8 exercices corriges · difficulte croissante." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="Exercices 14. La Récursivité - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="La Récursivité — Partie III - Algorithmique · Chapitre 14 · Fiche d'exercices. 8 exercices corriges · difficulte croissante." property="og:description"/><meta content="https://elhadiq.github.io/sup/exercices/14-la-recursivite.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Fiche d'exercices</div><span class="course-code">Programme officiel</span></div></header>
+<section class="lesson-hero"><div class="container"><div class="lesson-label">Partie III - Algorithmique · Chapitre 14 · Fiche d'exercices</div><h1>La Récursivité</h1><div class="lesson-sub">8 exercices corriges · difficulte croissante</div></div></section>
+<main class="lesson-content">
+<p>Pour chaque fonction recursive : identifier le cas de base, exhiber le variant, prouver la
+correction par recurrence, et donner la complexite en temps et en profondeur de pile.</p>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 1</span><strong>Terminaison de fonctions recursives</strong><span class="diff d1">Application</span></div>
+<p>Pour chacune de ces fonctions, dire si elle termine ; si oui donner sa valeur pour
+\(n = 5\) ; si non expliquer pourquoi.</p>
+<pre><code class="language-python">a) def f(n):                b) def g(n):
+       if n == 0: return 0         if n == 0: return 0
+       return n + f(n - 1)         return n + g(n + 1)
+
+c) def h(n):                d) def k(n):
+       if n &lt;= 1: return 1          if n == 1: return 1
+       return h(n // 2) + 1         if n % 2 == 0: return k(n // 2)
+                                    return k(3*n + 1)
+
+e) def m(n):                f) def p(n):
+       return 0 if n == 0 else m(n - 2)    if n &lt; 0: return 0
+                                            return p(n - 1) + p(n - 2)</code></pre>
+<details class="sol"><summary>Afficher le corrige</summary>
+<table>
+<thead><tr><th></th><th>Termine ?</th><th>Valeur en 5</th><th>Justification</th></tr></thead>
+<tbody>
+<tr><td>a</td><td>oui</td><td>15</td><td>variant \(n\), decroissance stricte, base atteinte.
+    \(f(n) = \frac{n(n+1)}{2}\)</td></tr>
+<tr><td>b</td><td><strong>non</strong></td><td>—</td><td>\(n\) croit : le cas de base
+    \(n=0\) s'eloigne. <code>RecursionError</code></td></tr>
+<tr><td>c</td><td>oui</td><td>3</td><td>variant \(n\), divise par 2. \(h(n) = \lfloor\log_2
+    n\rfloor + 1\)</td></tr>
+<tr><td>d</td><td>inconnu</td><td>1 (verifie)</td><td>c'est Syracuse : la terminaison pour tout
+    \(n\) est une <strong>conjecture ouverte</strong></td></tr>
+<tr><td>e</td><td>oui pour \(n\) pair, <strong>non</strong> sinon</td><td>0</td>
+<td>pour \(n\) impair on passe de 1 a \(-1\), \(-3\), ... sans jamais atteindre 0</td></tr>
+<tr><td>f</td><td>oui</td><td>13</td><td>variant \(n\), base \(n &lt; 0\).
+    Attention : \(p(0) = p(-1)+p(-2) = 0\), donc \(p\) n'est pas Fibonacci mais
+    \(p(n) = F_{n+1}\) decale</td></tr>
+</tbody></table>
+<p>Le cas (e) illustre l'importance du cas de base : <code>if n == 0</code> ne suffit pas, il
+faudrait <code>if n &lt;= 0</code>. Une base « atteignable par une seule valeur » est toujours
+suspecte.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 2</span><strong>Ecrire des fonctions recursives simples</strong><span class="diff d1">Application</span></div>
+<p>Ecrire en version recursive, en precisant cas de base et variant :</p>
+<ol>
+<li><code>somme(t, i=0)</code> : somme des elements de <code>t[i:]</code>.</li>
+<li><code>maximum(t, i=0)</code>.</li>
+<li><code>renverse(s)</code> pour une chaine.</li>
+<li><code>est_palindrome(s)</code>.</li>
+<li><code>pgcd(a, b)</code>.</li>
+<li>Pour chacune, donner la profondeur de pile.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def somme(t, i=0):
+    """Somme de t[i:]. Cas de base : suffixe vide. Variant : len(t) - i."""
+    if i &gt;= len(t):
+        return 0
+    return t[i] + somme(t, i + 1)
+
+def maximum(t, i=0):
+    """Maximum de t[i:]. Precondition : t non vide."""
+    if i == len(t) - 1:
+        return t[i]
+    return max(t[i], maximum(t, i + 1))
+
+def renverse(s):
+    """Chaine renversee. Variant : len(s)."""
+    if len(s) &lt;= 1:
+        return s
+    return renverse(s[1:]) + s[0]
+
+def est_palindrome(s):
+    """Variant : len(s). Deux caracteres consommes par appel."""
+    if len(s) &lt;= 1:
+        return True
+    if s[0] != s[-1]:
+        return False
+    return est_palindrome(s[1:-1])
+
+def pgcd(a, b):
+    """Euclide recursif. Variant : b. Recursivite TERMINALE."""
+    return a if b == 0 else pgcd(b, a % b)
+
+assert somme([1, 2, 3]) == 6 and somme([]) == 0
+assert maximum([3, 9, 2]) == 9
+assert renverse("MPSI") == "ISPM"
+assert est_palindrome("kayak") and not est_palindrome("python")
+assert pgcd(1071, 462) == 21</code></pre>
+<table>
+<thead><tr><th>Fonction</th><th>Profondeur</th><th>Remarque</th></tr></thead>
+<tbody>
+<tr><td><code>somme</code>, <code>maximum</code></td><td>\(\Theta(n)\)</td>
+<td>echoue au-dela de 1000 elements</td></tr>
+<tr><td><code>renverse</code></td><td>\(\Theta(n)\)</td>
+<td>et \(\Theta(n^2)\) en temps a cause des tranches et concatenations</td></tr>
+<tr><td><code>est_palindrome</code></td><td>\(\Theta(n/2)\)</td>
+<td>deux caracteres consommes par appel</td></tr>
+<tr><td><code>pgcd</code></td><td>\(\Theta(\log \min(a,b))\)</td>
+<td>voir chapitre 3 ; tres peu profonde</td></tr>
+</tbody></table>
+<div class="box warn"><span class="box-title">Le cout cache des tranches</span>
+<p><code>renverse(s[1:])</code> cree une <em>copie</em> de longueur \(n-1\) : le cout total est
+\(n + (n-1) + \cdots = \Theta(n^2)\). Passer un indice au lieu d'une tranche ramene le cout a
+\(\Theta(n)\). C'est le meme piege qu'en dichotomie recursive.</p></div>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 3</span><strong>Fibonacci : de l'exponentiel au logarithmique</strong><span class="diff d3">Approfondissement</span></div>
+<p>La suite de Fibonacci.</p>
+<ol>
+<li>Ecrire <code>fib_naif(n)</code> et compter les appels pour \(n = 10, 20, 30\).</li>
+<li>Montrer que le nombre d'appels vaut \(2F_{n+1}-1\).</li>
+<li>Ecrire les versions memoisee et iterative ; comparer les temps pour \(n = 35\).</li>
+<li>Ecrire une version en \(\Theta(\log n)\) par puissance de matrice.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">import time
+from functools import lru_cache
+
+appels = 0
+def fib_naif(n):
+    global appels
+    appels += 1
+    return n if n &lt; 2 else fib_naif(n-1) + fib_naif(n-2)
+
+for n in (10, 20, 30):
+    appels = 0; v = fib_naif(n)
+    print(f"fib({n}) = {v:&gt;7}, {appels:&gt;10} appels")</code></pre>
+<pre><code>fib(10) =      55,        177 appels
+fib(20) =    6765,      21891 appels
+fib(30) =  832040,    2692537 appels</code></pre>
+<p><strong>2. Demonstration.</strong> Notons \(A(n)\) le nombre d'appels. On a \(A(0)=A(1)=1\)
+et, pour \(n \ge 2\), \(A(n) = 1 + A(n-1) + A(n-2)\) (l'appel courant, plus les deux
+sous-arbres). Posons \(B(n) = A(n) + 1\). Alors
+\[ B(n) = A(n)+1 = A(n-1)+A(n-2)+2 = B(n-1) + B(n-2), \]
+avec \(B(0) = B(1) = 2\). La suite \(B\) verifie donc la meme recurrence que Fibonacci, avec
+\(B(n) = 2F_{n+1}\) (verification : \(B(0)=2=2F_1\), \(B(1)=2=2F_2\)). D'ou
+\(A(n) = 2F_{n+1} - 1\). Verification : \(A(10) = 2F_{11}-1 = 2\cdot89-1 = 177\). Comme
+\(F_n \sim \varphi^n/\sqrt5\), la croissance est exponentielle de raison
+\(\varphi \approx 1{,}618\).</p>
+<pre><code class="language-python">@lru_cache(maxsize=None)
+def fib_memo(n):
+    return n if n &lt; 2 else fib_memo(n-1) + fib_memo(n-2)
+
+def fib_iter(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+n = 35
+t0 = time.perf_counter(); fib_naif(n); t1 = time.perf_counter()
+t2 = time.perf_counter(); fib_memo(n); t3 = time.perf_counter()
+t4 = time.perf_counter(); fib_iter(n); t5 = time.perf_counter()
+print(f"naif    : {t1-t0:.4f} s")     # ~ 3 s
+print(f"memoise : {t3-t2:.6f} s")     # ~ 0.00002 s
+print(f"iteratif: {t5-t4:.6f} s")     # ~ 0.000003 s</code></pre>
+<pre><code class="language-python">def produit2(A, B):
+    return [[A[0][0]*B[0][0] + A[0][1]*B[1][0], A[0][0]*B[0][1] + A[0][1]*B[1][1]],
+            [A[1][0]*B[0][0] + A[1][1]*B[1][0], A[1][0]*B[0][1] + A[1][1]*B[1][1]]]
+
+def fib_matrice(n):
+    """Theta(log n) multiplications de matrices 2x2."""
+    if n == 0:
+        return 0
+    R, P = [[1, 0], [0, 1]], [[1, 1], [1, 0]]
+    k = n
+    while k &gt; 0:
+        if k &amp; 1:
+            R = produit2(R, P)
+        P = produit2(P, P)
+        k &gt;&gt;= 1
+    return R[0][1]
+
+for n in range(50):
+    assert fib_matrice(n) == fib_iter(n)
+print(fib_matrice(1000) == fib_iter(1000))     # True, calcule en ~30 produits</code></pre>
+<p>La relation utilisee est
+\(\begin{pmatrix}1&amp;1\\1&amp;0\end{pmatrix}^n =
+  \begin{pmatrix}F_{n+1}&amp;F_n\\F_n&amp;F_{n-1}\end{pmatrix}\), demontree par recurrence. Pour
+\(n = 10^6\), la version matricielle fait 40 produits, l'iterative un million d'additions — mais
+sur de tres grands entiers, l'iterative reste competitive car les additions sont moins couteuses
+que les multiplications.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 4</span><strong>Tours de Hanoi et preuve d'optimalite</strong><span class="diff d3">Approfondissement</span></div>
+<p>Les tours de Hanoi.</p>
+<ol>
+<li>Ecrire <code>hanoi(n, a, b, c)</code> affichant les deplacements.</li>
+<li>Etablir et resoudre la recurrence donnant le nombre de deplacements.</li>
+<li>Prouver que \(2^n - 1\) deplacements sont <strong>necessaires</strong>.</li>
+<li>Verifier par programme que la solution produite est valide (aucun grand disque sur un
+petit).</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def hanoi(n, depart="A", arrivee="C", inter="B", mvts=None):
+    """Liste des deplacements pour transferer n disques de depart vers arrivee."""
+    if mvts is None:
+        mvts = []
+    if n == 0:
+        return mvts
+    hanoi(n-1, depart, inter, arrivee, mvts)
+    mvts.append((depart, arrivee))
+    hanoi(n-1, inter, arrivee, depart, mvts)
+    return mvts
+
+for n in range(1, 15):
+    assert len(hanoi(n)) == 2**n - 1
+print(hanoi(3))
+# [('A','C'), ('A','B'), ('C','B'), ('A','C'), ('B','A'), ('B','C'), ('A','C')]</code></pre>
+<p><strong>2.</strong> \(T(n) = 2T(n-1) + 1\) avec \(T(0) = 0\). Posons \(u_n = T(n)+1\) : alors
+\(u_n = 2T(n-1)+2 = 2u_{n-1}\), suite geometrique de raison 2 et de premier terme \(u_0 = 1\).
+Donc \(u_n = 2^n\) et \(T(n) = 2^n - 1\).</p>
+<p><strong>3. Optimalite.</strong> Par recurrence forte sur \(n\). Pour \(n=0\), 0 deplacement
+suffit et est necessaire. Soit \(n \ge 1\). Dans toute solution, considerons le
+<strong>dernier</strong> deplacement du plus grand disque : a cet instant, il doit aller de la
+tige de depart a la tige d'arrivee, donc la troisieme tige porte les \(n-1\) autres disques
+empiles. Il a donc fallu, auparavant, transferer ces \(n-1\) disques de la tige de depart vers la
+tige intermediaire : par hypothese de recurrence, cela exige au moins \(2^{n-1}-1\) deplacements.
+Apres ce deplacement du grand disque, il faut les ramener sur la tige d'arrivee : encore au moins
+\(2^{n-1}-1\). Total :
+\[ (2^{n-1}-1) + 1 + (2^{n-1}-1) = 2^n - 1. \]
+L'algorithme atteignant cette borne, il est optimal.</p>
+<pre><code class="language-python">def verifie(n):
+    """Simule les deplacements et verifie qu'aucune regle n'est violee."""
+    tiges = {"A": list(range(n, 0, -1)), "B": [], "C": []}
+    for depart, arrivee in hanoi(n):
+        assert tiges[depart], f"tige {depart} vide"
+        d = tiges[depart].pop()
+        assert not tiges[arrivee] or tiges[arrivee][-1] &gt; d, \
+               f"disque {d} pose sur un plus petit"
+        tiges[arrivee].append(d)
+    assert tiges["C"] == list(range(n, 0, -1))
+    assert not tiges["A"] and not tiges["B"]
+    return True
+
+for n in range(1, 13):
+    assert verifie(n)
+print("solutions de Hanoi validees jusqu'a n = 12")</code></pre>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 5</span><strong>Arbres binaires et ABR</strong><span class="diff d3">Approfondissement</span></div>
+<p>Recursivite sur les arbres binaires, representes par <code>None</code> ou
+<code>(valeur, gauche, droite)</code>.</p>
+<ol>
+<li>Ecrire <code>taille</code>, <code>hauteur</code>, <code>somme</code>,
+<code>nb_feuilles</code>.</li>
+<li>Ecrire les trois parcours (prefixe, infixe, suffixe).</li>
+<li>Ecrire <code>est_abr(a)</code> testant si l'arbre est un arbre binaire de recherche.</li>
+<li>Ecrire <code>insere_abr(a, v)</code> et construire un ABR a partir d'une liste.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">from math import inf
+
+def taille(a):
+    return 0 if a is None else 1 + taille(a[1]) + taille(a[2])
+
+def hauteur(a):
+    """-1 pour l'arbre vide, 0 pour une feuille."""
+    return -1 if a is None else 1 + max(hauteur(a[1]), hauteur(a[2]))
+
+def somme(a):
+    return 0 if a is None else a[0] + somme(a[1]) + somme(a[2])
+
+def nb_feuilles(a):
+    if a is None:
+        return 0
+    if a[1] is None and a[2] is None:
+        return 1
+    return nb_feuilles(a[1]) + nb_feuilles(a[2])
+
+def prefixe(a):
+    return [] if a is None else [a[0]] + prefixe(a[1]) + prefixe(a[2])
+
+def infixe(a):
+    return [] if a is None else infixe(a[1]) + [a[0]] + infixe(a[2])
+
+def suffixe(a):
+    return [] if a is None else suffixe(a[1]) + suffixe(a[2]) + [a[0]]
+
+def est_abr(a, mini=-inf, maxi=inf):
+    """Un ABR : tout noeud est &gt; tous ceux de gauche et &lt; tous ceux de droite.
+
+    L'encadrement (mini, maxi) est INDISPENSABLE : comparer seulement aux fils
+    directs est insuffisant.
+    """
+    if a is None:
+        return True
+    v, g, d = a
+    if not (mini &lt; v &lt; maxi):
+        return False
+    return est_abr(g, mini, v) and est_abr(d, v, maxi)
+
+def insere_abr(a, v):
+    """Insere v dans l'ABR a. Renvoie le nouvel arbre."""
+    if a is None:
+        return (v, None, None)
+    x, g, d = a
+    if v &lt; x:
+        return (x, insere_abr(g, v), d)
+    if v &gt; x:
+        return (x, g, insere_abr(d, v))
+    return a                       # deja present
+
+def construit_abr(t):
+    a = None
+    for v in t:
+        a = insere_abr(a, v)
+    return a
+
+A = (5, (3, (1, None, None), (4, None, None)), (8, (7, None, None), None))
+assert taille(A) == 6 and hauteur(A) == 2 and nb_feuilles(A) == 3
+assert infixe(A) == [1, 3, 4, 5, 7, 8]
+assert est_abr(A)
+
+# contre-exemple : les fils directs sont corrects mais l'arbre n'est PAS un ABR
+faux = (5, (3, None, (6, None, None)), (8, None, None))
+assert not est_abr(faux)          # 6 est a gauche de 5 !
+
+B = construit_abr([5, 3, 8, 1, 4, 7])
+assert infixe(B) == sorted([5, 3, 8, 1, 4, 7])
+print("arbres binaires valides")</code></pre>
+<div class="box tip"><span class="box-title">Deux proprietes a retenir</span>
+<ul>
+<li>Le parcours <strong>infixe</strong> d'un ABR donne les valeurs <strong>triees</strong>. C'est
+d'ailleurs un test alternatif : <code>est_abr(a)</code> equivaut a « <code>infixe(a)</code> est
+strictement croissante ».</li>
+<li>Le test naif « chaque noeud est superieur a son fils gauche et inferieur a son fils droit » est
+<strong>faux</strong>, comme le montre le contre-exemple : il faut propager un encadrement.</li>
+</ul></div>
+<p>Complexites : \(\Theta(n)\) pour toutes ces fonctions (chaque noeud est visite une fois), sauf
+les parcours qui, ecrits avec des concatenations, peuvent atteindre \(\Theta(n^2)\) sur un arbre
+degenere. L'insertion coute \(\Theta(h)\) ou \(h\) est la hauteur : \(\Theta(\log n)\) si l'arbre
+est equilibre, \(\Theta(n)\) s'il est degenere (liste triee inseree dans l'ordre).</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 6</span><strong>Backtracking : permutations, parties, somme cible</strong><span class="diff d4">Concours</span></div>
+<p>Retour sur trace (backtracking).</p>
+<ol>
+<li>Ecrire <code>permutations(t)</code> engendrant toutes les permutations d'une liste.</li>
+<li>Ecrire <code>parties(t)</code> engendrant toutes les parties.</li>
+<li>Ecrire <code>somme_cible(t, c)</code> : existe-t-il une sous-liste de somme \(c\) ?</li>
+<li>Complexites ? Pourquoi sont-elles necessairement exponentielles ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def permutations(t):
+    """Toutes les permutations de t. n! resultats."""
+    if len(t) &lt;= 1:
+        return [list(t)]
+    res = []
+    for i in range(len(t)):
+        reste = t[:i] + t[i+1:]
+        for p in permutations(reste):
+            res.append([t[i]] + p)
+    return res
+
+def parties(t):
+    """Toutes les parties de t. 2^n resultats."""
+    if not t:
+        return [[]]
+    sans = parties(t[1:])
+    return sans + [[t[0]] + p for p in sans]
+
+def somme_cible(t, c, i=0):
+    """Existe-t-il une sous-liste de t[i:] de somme c ? Backtracking avec elagage."""
+    if c == 0:
+        return True
+    if i &gt;= len(t):
+        return False
+    # on prend t[i], ou on ne le prend pas
+    return somme_cible(t, c - t[i], i + 1) or somme_cible(t, c, i + 1)
+
+def somme_cible_liste(t, c, i=0, courant=None):
+    """Renvoie une sous-liste de somme c, ou None."""
+    if courant is None:
+        courant = []
+    if c == 0:
+        return list(courant)
+    if i &gt;= len(t) or c &lt; 0 and all(x &gt; 0 for x in t):
+        return None
+    courant.append(t[i])
+    r = somme_cible_liste(t, c - t[i], i + 1, courant)
+    if r is not None:
+        return r
+    courant.pop()                       # BACKTRACK : on defait le choix
+    return somme_cible_liste(t, c, i + 1, courant)
+
+assert len(permutations([1, 2, 3])) == 6
+assert sorted(permutations([1,2,3])) == [[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]
+assert len(parties([1, 2, 3])) == 8
+assert somme_cible([3, 34, 4, 12, 5, 2], 9)          # 4 + 5
+assert not somme_cible([3, 34, 4, 12, 5, 2], 30)
+print(somme_cible_liste([3, 34, 4, 12, 5, 2], 9))    # [3, 4, 2] ou [4, 5]</code></pre>
+<p><strong>4. Complexites.</strong></p>
+<table>
+<thead><tr><th>Fonction</th><th>Nombre de resultats</th><th>Complexite</th></tr></thead>
+<tbody>
+<tr><td><code>permutations</code></td><td>\(n!\)</td><td>\(\Theta(n \cdot n!)\)</td></tr>
+<tr><td><code>parties</code></td><td>\(2^n\)</td><td>\(\Theta(n \cdot 2^n)\)</td></tr>
+<tr><td><code>somme_cible</code></td><td>booleen</td><td>\(O(2^n)\) au pire</td></tr>
+</tbody></table>
+<p>Pour les deux premieres, la complexite est <strong>necessairement</strong> exponentielle :
+il faut au minimum ecrire la sortie, qui comporte \(n!\) ou \(2^n\) elements. On dit que
+l'algorithme est <em>optimal a la taille de la sortie pres</em>.</p>
+<p>Pour <code>somme_cible</code>, c'est different : la sortie est un simple booleen. Le probleme
+est <strong>NP-complet</strong> (probleme de la somme de sous-ensembles) : on ne connait pas
+d'algorithme polynomial, et il est conjecture qu'il n'en existe pas. On peut toutefois faire
+mieux que \(2^n\) dans certains cas :</p>
+<pre><code class="language-python">def somme_cible_dp(t, c):
+    """Programmation dynamique : Theta(n * c) si les valeurs sont des entiers positifs."""
+    possible = {0}
+    for x in t:
+        possible |= {s + x for s in possible if s + x &lt;= c}
+        if c in possible:
+            return True
+    return c in possible
+
+assert somme_cible_dp([3, 34, 4, 12, 5, 2], 9)
+assert not somme_cible_dp([3, 34, 4, 12, 5, 2], 30)</code></pre>
+<p>Cette complexite \(\Theta(nc)\) est dite <strong>pseudo-polynomiale</strong> : elle est
+polynomiale en la <em>valeur</em> de \(c\), mais exponentielle en sa <em>taille d'ecriture</em>
+(\(\log c\) bits). Elle est utilisable quand \(c\) est petit.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 7</span><strong>Derecursivation</strong><span class="diff d3">Approfondissement</span></div>
+<p>Derecursivation.</p>
+<ol>
+<li>Transformer <code>factorielle</code> et <code>pgcd</code> en versions iteratives. Pourquoi
+est-ce immediat ?</li>
+<li>Transformer le parcours infixe d'un arbre en version iterative avec pile explicite.</li>
+<li>Transformer <code>hanoi</code> en version iterative.</li>
+<li>Quelles fonctions recursives se derecursivent facilement ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def factorielle_iter(n):
+    acc = 1
+    while n &gt; 1:
+        acc *= n; n -= 1
+    return acc
+
+def pgcd_iter(a, b):
+    while b:
+        a, b = b, a % b
+    return a
+
+def infixe_iter(a):
+    """Parcours infixe iteratif : pile explicite, pas de RecursionError."""
+    res, pile, courant = [], [], a
+    while pile or courant is not None:
+        while courant is not None:
+            pile.append(courant)
+            courant = courant[1]        # descente a gauche
+        courant = pile.pop()
+        res.append(courant[0])          # traitement de la racine
+        courant = courant[2]            # puis a droite
+    return res
+
+def hanoi_iter(n, depart="A", arrivee="C", inter="B"):
+    """Version iterative : on simule la pile des appels en attente."""
+    mvts = []
+    pile = [(n, depart, arrivee, inter, False)]
+    while pile:
+        k, a, c, b, traite = pile.pop()
+        if k == 0:
+            continue
+        if traite:
+            mvts.append((a, c))
+        else:
+            # on empile dans l'ORDRE INVERSE de l'execution voulue
+            pile.append((k-1, b, c, a, False))
+            pile.append((k, a, c, b, True))
+            pile.append((k-1, a, b, c, False))
+    return mvts
+
+A = (5, (3, (1, None, None), (4, None, None)), (8, (7, None, None), None))
+assert infixe_iter(A) == [1, 3, 4, 5, 7, 8]
+for n in range(1, 12):
+    assert hanoi_iter(n) == hanoi(n)
+print("derecursivations validees")</code></pre>
+<p><strong>1.</strong> <code>factorielle_terminale</code> et <code>pgcd</code> sont
+<strong>recursives terminales</strong> : l'appel recursif est la derniere operation. Il suffit
+alors de remplacer l'appel par une mise a jour des parametres et de boucler. Aucune pile n'est
+necessaire, et la memoire passe de \(\Theta(n)\) a \(\Theta(1)\).</p>
+<p><strong>4.</strong> Trois categories :</p>
+<ul>
+<li><strong>Recursivite terminale</strong> : derecursivation immediate en boucle
+<code>while</code>, memoire \(\Theta(1)\).</li>
+<li><strong>Recursivite lineaire non terminale</strong> (factorielle, somme d'une liste) : on
+inverse l'ordre de traitement (accumulateur) ou l'on utilise une pile explicite.</li>
+<li><strong>Recursivite multiple</strong> (Hanoi, parcours d'arbre, backtracking) : il faut
+<em>necessairement</em> une pile explicite, car il y a plusieurs appels en attente. La
+derecursivation ne fait alors que remplacer la pile systeme par une pile geree a la main : le
+gain est de contourner la limite de recursion, pas d'economiser de la memoire.</li>
+</ul>
+<div class="box tip"><span class="box-title">A retenir</span>
+<p>Toute fonction recursive peut etre derecursivee (theoreme : les machines a pile simulent les
+appels recursifs), mais le code obtenu est souvent bien moins lisible. On ne derecursive que si
+la profondeur risque de depasser la limite, ou si la performance l'exige.</p></div>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 8</span><strong>Sierpinski et theoreme maitre</strong><span class="diff d4">Concours</span></div>
+<p><em>Type concours.</em> Le <strong>tapis de Sierpinski</strong> et l'analyse d'algorithmes
+recursifs.</p>
+<ol>
+<li>Ecrire une fonction recursive dessinant (en caracteres) le tapis de Sierpinski d'ordre
+\(k\) : une grille \(3^k \times 3^k\) ou une case est vide si, dans l'ecriture en base 3 de ses
+coordonnees, un meme rang vaut 1 pour les deux.</li>
+<li>Etablir la recurrence donnant le nombre de cases pleines. En deduire la dimension fractale
+\(\log 8 / \log 3\).</li>
+<li>Enoncer le <strong>theoreme maitre</strong> pour \(T(n) = aT(n/b) + \Theta(n^d)\).</li>
+<li>L'appliquer aux algorithmes du programme : dichotomie, tri fusion, Karatsuba, Strassen.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def sierpinski(k):
+    """Tapis de Sierpinski d'ordre k, sous forme de liste de chaines."""
+    if k == 0:
+        return ["#"]
+    petit = sierpinski(k - 1)
+    n = len(petit)
+    vide = " " * n
+    res = []
+    for ligne in petit:
+        res.append(ligne * 3)                    # rangee du haut
+    for ligne in petit:
+        res.append(ligne + vide + ligne)         # rangee du milieu : trou central
+    for ligne in petit:
+        res.append(ligne * 3)                    # rangee du bas
+    return res
+
+for l in sierpinski(2):
+    print(l)
+
+def pleines(k):
+    """Nombre de cases pleines."""
+    return 8 ** k
+
+for k in range(5):
+    g = sierpinski(k)
+    assert sum(l.count("#") for l in g) == pleines(k)
+print("tapis de Sierpinski valide")</code></pre>
+<pre><code>########
+# ## ##
+########
+###  ###
+# #  # #
+###  ###
+########
+# ## ##
+########</code></pre>
+<p><strong>2.</strong> Le tapis d'ordre \(k\) est fait de 8 copies de celui d'ordre \(k-1\) (les
+9 blocs sauf le central) : \(P(k) = 8P(k-1)\) avec \(P(0)=1\), donc \(P(k) = 8^k\). La grille
+compte \(9^k\) cases : la proportion pleine est \((8/9)^k \to 0\), le tapis est d'aire nulle a la
+limite.</p>
+<p>La <strong>dimension fractale</strong> (dimension de similitude) est definie par : si l'objet
+est constitue de \(N\) copies de lui-meme reduites d'un facteur \(r\), alors
+\(d = \frac{\ln N}{\ln r}\). Ici \(N = 8\) et \(r = 3\), d'ou
+\[ d = \frac{\ln 8}{\ln 3} \approx 1{,}8928. \]
+Le tapis est « plus qu'une courbe, moins qu'une surface ».</p>
+<p><strong>3. Theoreme maitre.</strong> Soit \(T(n) = a\,T(n/b) + \Theta(n^d)\), avec
+\(a \ge 1\), \(b &gt; 1\), \(d \ge 0\). Alors</p>
+<p>\[ T(n) = \begin{cases}
+\Theta(n^d) &amp; \text{si } d &gt; \log_b a \quad\text{(le cout de combinaison domine)},\\[2pt]
+\Theta(n^d \log n) &amp; \text{si } d = \log_b a \quad\text{(equilibre)},\\[2pt]
+\Theta(n^{\log_b a}) &amp; \text{si } d &lt; \log_b a \quad\text{(les feuilles dominent)}.
+\end{cases} \]</p>
+<p><em>Idee de preuve</em> : l'arbre des appels a \(\log_b n\) niveaux ; le niveau \(i\) comporte
+\(a^i\) sous-problemes de taille \(n/b^i\), donc coute \(a^i (n/b^i)^d = n^d (a/b^d)^i\). La somme
+est une serie geometrique de raison \(a/b^d\), dont le comportement depend du signe de
+\(d - \log_b a\).</p>
+<p><strong>4. Applications.</strong></p>
+<table>
+<thead><tr><th>Algorithme</th><th>\(a\)</th><th>\(b\)</th><th>\(d\)</th><th>\(\log_b a\)</th>
+<th>Cas</th><th>Complexite</th></tr></thead>
+<tbody>
+<tr><td>Dichotomie</td><td>1</td><td>2</td><td>0</td><td>0</td><td>equilibre</td>
+<td>\(\Theta(\log n)\)</td></tr>
+<tr><td>Tri fusion</td><td>2</td><td>2</td><td>1</td><td>1</td><td>equilibre</td>
+<td>\(\Theta(n\log n)\)</td></tr>
+<tr><td>Produit naif de matrices</td><td>8</td><td>2</td><td>2</td><td>3</td><td>feuilles</td>
+<td>\(\Theta(n^3)\)</td></tr>
+<tr><td>Strassen</td><td>7</td><td>2</td><td>2</td><td>\(\log_2 7 \approx 2{,}807\)</td>
+<td>feuilles</td><td>\(\Theta(n^{2{,}807})\)</td></tr>
+<tr><td>Karatsuba</td><td>3</td><td>2</td><td>1</td><td>\(\log_2 3 \approx 1{,}585\)</td>
+<td>feuilles</td><td>\(\Theta(n^{1{,}585})\)</td></tr>
+<tr><td>Recherche du max</td><td>2</td><td>2</td><td>0</td><td>1</td><td>feuilles</td>
+<td>\(\Theta(n)\)</td></tr>
+</tbody></table>
+<p>Le cas de <strong>Strassen</strong> est particulierement instructif : en remplacant 8
+multiplications de blocs par 7 (au prix de 18 additions au lieu de 4), on fait passer \(a\) de 8
+a 7, ce qui change l'exposant de 3 a 2,807. Une seule multiplication economisee suffit a
+ameliorer l'ordre de grandeur — c'est toute la puissance du diviser pour regner.</p>
+<div class="box warn"><span class="box-title">Limite du theoreme</span>
+<p>Il ne s'applique pas a \(T(n) = T(n-1) + T(n-2) + \Theta(1)\) (Fibonacci naif) ni a
+\(T(n) = 2T(n-1)+1\) (Hanoi) : ces recurrences <em>decrementent</em> la taille au lieu de la
+diviser, et donnent des complexites exponentielles. Il faut alors resoudre a la main.</p></div>
+</details></div>
+<div class="exo-banner"><div><strong>Retour au cours</strong><span>Chapitre 14 — La Récursivité</span></div><a href="../lecons/14-la-recursivite.html">Relire le cours →</a></div>
+</main>
+<footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

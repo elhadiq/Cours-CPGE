@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>15. Correction et Terminaison - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="https://elhadiq.github.io/sup/lecons/15-correction-et-terminaison.html" rel="canonical"/><meta content="Correction et Terminaison — Partie III - Algorithmique · Chapitre 15. 3 sections de cours · fiche d'exercices corrigee." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="15. Correction et Terminaison - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Correction et Terminaison — Partie III - Algorithmique · Chapitre 15. 3 sections de cours · fiche d'exercices corrigee." property="og:description"/><meta content="https://elhadiq.github.io/sup/lecons/15-correction-et-terminaison.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Manuel</div><span class="course-code">Programme officiel</span></div></header><section class="lesson-hero"><div class="container"><div class="lesson-label">Partie III - Algorithmique · Chapitre 15</div><h1>Correction et Terminaison</h1><div class="lesson-sub">3 sections de cours · fiche d'exercices corrigee</div></div></section><main class="lesson-content"><section class="lesson-page"><h2 class="lesson-page-title"><span class="num">1</span><span>Specification, terminaison et variant</span></h2>
+<p>Tester un programme sur quelques exemples ne prouve rien : Dijkstra remarquait que « tester
+peut reveler la presence de bugs, jamais leur absence ». Ce chapitre donne les outils permettant
+de <strong>demontrer</strong> qu'un algorithme fait ce qu'on attend de lui.</p>
+<div class="box def"><span class="box-title">Definition — Specification</span>
+<p>La <strong>specification</strong> d'un algorithme est le contrat qu'il doit respecter :</p>
+<ul>
+<li>la <strong>precondition</strong> : ce que l'on suppose vrai sur les entrees ;</li>
+<li>la <strong>postcondition</strong> : ce qui doit etre vrai sur la sortie, en supposant la
+precondition satisfaite.</li>
+</ul>
+<p>Sans specification, la question « ce programme est-il correct ? » n'a aucun sens.</p></div>
+<pre><code class="language-python">def indice_min(t, debut):
+    """Indice du plus petit element de t[debut:].
+
+    Precondition  : t est une liste non vide, 0 &lt;= debut &lt; len(t).
+    Postcondition : renvoie i tel que debut &lt;= i &lt; len(t)
+                    et t[i] &lt;= t[j] pour tout j dans [debut, len(t)[.
+    """</code></pre>
+<div class="box def"><span class="box-title">Definition — Les trois proprietes</span>
+<table>
+<thead><tr><th>Propriete</th><th>Enonce</th></tr></thead>
+<tbody>
+<tr><td><strong>Terminaison</strong></td>
+<td>pour toute entree verifiant la precondition, l'algorithme s'arrete apres un nombre fini
+    d'operations</td></tr>
+<tr><td><strong>Correction partielle</strong></td>
+<td><em>si</em> l'algorithme s'arrete, alors la postcondition est verifiee</td></tr>
+<tr><td><strong>Correction totale</strong></td>
+<td>terminaison <em>et</em> correction partielle</td></tr>
+</tbody></table>
+<p>Les deux notions sont independantes : un programme qui boucle indefiniment est trivialement
+partiellement correct (il ne s'arrete jamais, donc l'implication est vraie « a vide »), et un
+programme qui s'arrete peut renvoyer n'importe quoi.</p></div>
+<div class="box example"><span class="box-title">Les deux notions sont bien distinctes</span>
+<pre><code class="language-python">def f(n):
+    """Postcondition : renvoie n!"""
+    while True:                # ne termine JAMAIS
+        pass
+    return 0
+# partiellement correcte (vacuement), mais pas totalement correcte
+
+def g(n):
+    """Postcondition : renvoie n!"""
+    return 0                   # termine toujours
+# termine, mais n'est pas partiellement correcte pour n &gt;= 2</code></pre></div>
+<h3>Prouver la terminaison : le variant</h3>
+<div class="box def"><span class="box-title">Definition — Variant de boucle</span>
+<p>Un <strong>variant</strong> d'une boucle est une expression \(V\) construite a partir des
+variables du programme, telle que :</p>
+<ol>
+<li>\(V\) prend ses valeurs dans \(\mathbb{N}\) (ou plus generalement dans un ensemble bien
+ordonne) a chaque passage en debut de boucle ;</li>
+<li>\(V\) <strong>decroit strictement</strong> a chaque iteration.</li>
+</ol></div>
+<div class="box prop"><span class="box-title">Theoreme</span>
+<p>Si une boucle admet un variant, elle effectue un nombre fini d'iterations.</p>
+<div class="box proof"><span class="box-title">Demonstration</span>
+<p>Supposons par l'absurde que la boucle s'execute indefiniment. Notons \(V_k\) la valeur du
+variant au debut de la \(k\)-ieme iteration. Par hypothese, \((V_k)_{k\ge0}\) est une suite
+d'entiers naturels, strictement decroissante. Alors, par recurrence immediate,
+\(V_k \le V_0 - k\) pour tout \(k\). En prenant \(k = V_0 + 1\), on obtient \(V_k \le -1 &lt;
+0\), ce qui contredit \(V_k \in \mathbb{N}\). La boucle effectue donc au plus \(V_0\)
+iterations.</p></div>
+<p><strong>Corollaire pratique</strong> : le variant initial fournit une <em>majoration du nombre
+d'iterations</em>, donc souvent directement la complexite.</p></div>
+<div class="box example"><span class="box-title">Trouver le variant : trois exemples</span>
+<pre><code class="language-python">def somme(t):
+    s, i = 0, 0
+    while i &lt; len(t):
+        s += t[i]; i += 1
+    return s
+# variant : len(t) - i.  Entier &gt;= 0 tant que i &lt; len(t), decroit de 1 par tour.
+
+def division(a, b):
+    q, r = 0, a
+    while r &gt;= b:
+        r -= b; q += 1
+    return q, r
+# variant : r.  Entier &gt;= 0 (car r &gt;= b &gt; 0 a l'entree), decroit de b &gt;= 1.
+
+def euclide(a, b):
+    while b != 0:
+        a, b = b, a % b
+    return a
+# variant : b.  Entier &gt;= 0, et a % b &lt; b : decroissance stricte.</code></pre></div>
+<div class="box warn"><span class="box-title">Un variant n'existe pas toujours</span>
+<pre><code class="language-python">def syracuse(n):
+    while n != 1:
+        n = n // 2 if n % 2 == 0 else 3*n + 1
+    return True</code></pre>
+<p>Aucun variant connu : \(n\) <em>augmente</em> a chaque etape impaire. La terminaison de cette
+boucle pour tout \(n \ge 1\) est la <strong>conjecture de Collatz</strong>, ouverte depuis 1937.
+Plus generalement, le <em>probleme de l'arret</em> est indecidable (Turing, 1936) : aucun
+algorithme ne peut decider, pour tout programme, s'il s'arrete.</p></div>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">2</span><span>Invariants de boucle et correction</span></h2>
+<div class="box def"><span class="box-title">Definition — Invariant de boucle</span>
+<p>Un <strong>invariant</strong> d'une boucle est une propriete \(P\) portant sur les variables du
+programme, telle que :</p>
+<ol>
+<li><strong>Initialisation</strong> : \(P\) est vraie juste avant la premiere iteration ;</li>
+<li><strong>Conservation</strong> : si \(P\) est vraie au debut d'une iteration et que la
+condition de boucle est vraie, alors \(P\) est encore vraie a la fin de cette iteration ;</li>
+<li><strong>Terminaison (exploitation)</strong> : a la sortie, \(P\) est vraie <em>et</em> la
+condition de boucle est fausse ; on en deduit la postcondition.</li>
+</ol>
+<p>C'est exactement un raisonnement par recurrence sur le nombre d'iterations.</p></div>
+<div class="box method"><span class="box-title">Methode — trouver un bon invariant</span>
+<ol>
+<li>Se demander : <em>« qu'est-ce que je sais de sur les variables, a chaque tour ? »</em></li>
+<li>Un bon invariant relie <strong>l'etat courant</strong> a <strong>ce qui reste a faire</strong>
+et a <strong>ce qui est deja fait</strong>.</li>
+<li>Verifier qu'il est assez <strong>fort</strong> : combine avec la negation de la condition, il
+doit donner la postcondition. Un invariant trop faible (« \(i \ge 0\) ») est vrai mais
+inutile.</li>
+<li>Verifier qu'il est assez <strong>faible</strong> pour etre vrai des l'initialisation.</li>
+</ol></div>
+<div class="box example"><span class="box-title">Exemple redige 1 — recherche du maximum</span>
+<pre><code class="language-python">def maximum(t):
+    """Precondition  : t est une liste non vide.
+    Postcondition : renvoie max(t)."""
+    m = t[0]
+    i = 1
+    while i &lt; len(t):
+        if t[i] &gt; m:
+            m = t[i]
+        i += 1
+    return m</code></pre>
+<p><strong>Terminaison.</strong> Variant \(V = \mathrm{len}(t) - i\). C'est un entier, positif
+tant que \(i &lt; \mathrm{len}(t)\), et il decroit de 1 a chaque tour. La boucle effectue donc
+exactement \(\mathrm{len}(t) - 1\) iterations.</p>
+<p><strong>Invariant.</strong> \(P_i\) : « <em>\(m = \max(t[0], \dots, t[i-1])\)</em> ».</p>
+<ul>
+<li><em>Initialisation</em> : \(i = 1\) et \(m = t[0] = \max(t[0])\). \(P_1\) est vraie.</li>
+<li><em>Conservation</em> : supposons \(P_i\) vraie, c'est-a-dire
+\(m = \max(t[0..i-1])\). Apres le corps de boucle, la nouvelle valeur de \(m\) est
+\(\max(m, t[i]) = \max(\max(t[0..i-1]), t[i]) = \max(t[0..i])\), et \(i\) devient \(i+1\) :
+\(P_{i+1}\) est vraie.</li>
+<li><em>Exploitation</em> : a la sortie, \(i = \mathrm{len}(t)\) et \(P_i\) donne
+\(m = \max(t[0..\mathrm{len}(t)-1]) = \max(t)\). C'est la postcondition.</li>
+</ul>
+<p>L'algorithme est donc <strong>totalement correct</strong>, en \(\Theta(n)\).</p></div>
+<div class="box example"><span class="box-title">Exemple redige 2 — exponentiation rapide iterative</span>
+<pre><code class="language-python">def puissance(x, n):
+    """Precondition  : n entier &gt;= 0.
+    Postcondition : renvoie x**n."""
+    resultat, base, k = 1, x, n
+    while k &gt; 0:
+        if k % 2 == 1:
+            resultat *= base
+        base *= base
+        k //= 2
+    return resultat</code></pre>
+<p><strong>Terminaison.</strong> Variant \(V = k\). Entier positif, et \(k \ge 1\) implique
+\(\lfloor k/2 \rfloor \le k/2 &lt; k\) : decroissance stricte.</p>
+<p><strong>Invariant.</strong> \(P\) : « <em>\(\texttt{resultat} \times \texttt{base}^{k}
+= x^n\)</em> ».</p>
+<ul>
+<li><em>Initialisation</em> : \(1 \times x^n = x^n\). Vrai.</li>
+<li><em>Conservation</em> : notons \(r, b, k\) les valeurs avant le tour et \(r', b', k'\) apres.
+<ul>
+<li>Si \(k\) est pair : \(r' = r\), \(b' = b^2\), \(k' = k/2\), d'ou
+\(r'b'^{k'} = r\,(b^2)^{k/2} = r\,b^{k} = x^n\).</li>
+<li>Si \(k\) est impair : \(r' = rb\), \(b' = b^2\), \(k' = (k-1)/2\), d'ou
+\(r'b'^{k'} = rb\,(b^2)^{(k-1)/2} = r\,b^{1 + k - 1} = r\,b^k = x^n\).</li>
+</ul>
+L'invariant est preserve dans les deux cas.</li>
+<li><em>Exploitation</em> : a la sortie \(k = 0\), donc \(P\) donne
+\(\texttt{resultat} \times \texttt{base}^0 = \texttt{resultat} = x^n\).</li>
+</ul>
+<p><strong>Complexite.</strong> Le variant est divise par au moins 2 a chaque tour, donc le
+nombre d'iterations est \(\lfloor\log_2 n\rfloor + 1 = \Theta(\log n)\).</p></div>
+<div class="box example"><span class="box-title">Exemple redige 3 — tri par insertion</span>
+<pre><code class="language-python">def tri_insertion(t):
+    """Postcondition : t est triee et est une permutation de sa valeur initiale."""
+    for i in range(1, len(t)):
+        x, j = t[i], i - 1
+        while j &gt;= 0 and t[j] &gt; x:
+            t[j+1] = t[j]
+            j -= 1
+        t[j+1] = x</code></pre>
+<p><strong>Invariant de la boucle externe</strong> : « <em>\(t[0..i-1]\) est triee et contient
+exactement les elements initialement en positions \(0\) a \(i-1\)</em> ».</p>
+<p><strong>Invariant de la boucle interne</strong> : « <em>\(t[j+2..i]\) est triee, tous ses
+elements sont \(&gt; x\), et \(t[0..j] \cup t[j+2..i] \cup \{x\}\) est l'ensemble initial
+\(t[0..i]\)</em> ».</p>
+<p><strong>Variant de la boucle interne</strong> : \(j+1\), entier positif decroissant de 1.</p>
+<p>La preuve complete est detaillee dans la fiche d'exercices du chapitre 12.</p></div>
+<h3>Correction des fonctions recursives</h3>
+<div class="box method"><span class="box-title">Methode</span>
+<p>On ne parle plus d'invariant mais de <strong>recurrence</strong> :</p>
+<ul>
+<li><strong>Terminaison</strong> : exhiber une quantite entiere positive qui decroit strictement a
+chaque appel recursif, et verifier que les cas de base couvrent les valeurs minimales.</li>
+<li><strong>Correction</strong> : recurrence <em>forte</em> sur cette quantite. On suppose la
+fonction correcte pour toutes les valeurs strictement inferieures, et l'on montre qu'elle l'est
+pour la valeur courante.</li>
+</ul></div>
+<div class="box example"><span class="box-title">Exemple redige — pgcd recursif</span>
+<pre><code class="language-python">def pgcd(a, b):
+    """Precondition  : a &gt;= 0, b &gt;= 0, (a, b) != (0, 0).
+    Postcondition : renvoie pgcd(a, b)."""
+    if b == 0:
+        return a
+    return pgcd(b, a % b)</code></pre>
+<p><strong>Terminaison.</strong> Variant : \(b\). C'est un entier naturel, et lorsque
+\(b \ne 0\), l'appel porte sur \((b, a \bmod b)\) dont le second argument verifie
+\(a \bmod b &lt; b\). Le variant decroit strictement, la suite d'entiers naturels est finie : on
+atteint necessairement \(b = 0\).</p>
+<p><strong>Correction.</strong> Par recurrence forte sur \(b\).</p>
+<ul>
+<li><em>Base</em> \(b = 0\) : la fonction renvoie \(a\), et
+\(\operatorname{pgcd}(a, 0) = a\) pour \(a &gt; 0\). Correct.</li>
+<li><em>Heredite</em> : soit \(b \ge 1\), supposons le resultat vrai pour tout \(b' &lt; b\).
+Comme \(a \bmod b &lt; b\), l'hypothese de recurrence s'applique a l'appel
+<code>pgcd(b, a % b)</code>, qui renvoie donc \(\operatorname{pgcd}(b, a \bmod b)\).
+Or, en ecrivant \(a = bq + r\) avec \(r = a \bmod b\) : tout diviseur commun de \(a\) et \(b\)
+divise \(r = a - bq\), et tout diviseur commun de \(b\) et \(r\) divise \(a = bq + r\). Les deux
+couples ont donc les <em>memes</em> diviseurs communs, donc le meme pgcd. La fonction renvoie
+bien \(\operatorname{pgcd}(a,b)\).</li>
+</ul></div>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">3</span><span>Assertions, verification interactive et complexite</span></h2>
+<h3>Assertions : la verification a l'execution</h3>
+<pre><code class="language-python">def dichotomie(t, v):
+    assert t == sorted(t), "precondition violee : t doit etre triee"
+    g, d = 0, len(t) - 1
+    while g &lt;= d:
+        assert 0 &lt;= g and d &lt; len(t), "indices hors bornes"
+        m = (g + d) // 2
+        if t[m] == v:
+            return m
+        if t[m] &lt; v:
+            g = m + 1
+        else:
+            d = m - 1
+    return -1</code></pre>
+<p>Un <code>assert</code> qui echoue leve <code>AssertionError</code> en indiquant la ligne : il
+localise l'erreur au plus tot, avant que ses consequences ne se propagent. On y place les
+preconditions, les invariants critiques et les postconditions.</p>
+<div class="box warn"><span class="box-title">Assertions et performance</span>
+<p>Le test <code>t == sorted(t)</code> coute \(\Theta(n\log n)\) : il annule tout l'interet de la
+dichotomie. Les assertions couteuses sont a reserver a la phase de mise au point. L'option
+<code>python -O</code> les desactive globalement.</p></div>
+<div class="viz" id="viz-inv">
+<div class="viz-title">Verifier un invariant a chaque iteration</div>
+<div class="viz-controls" style="border-top:none;padding-top:0;margin-top:0">
+<select id="iv-a" style="font-family:var(--font-mono);font-size:.88rem;padding:6px 10px;border:1px solid var(--color-rule);border-radius:6px">
+<option value="max">maximum(t) — invariant : m = max(t[0..i-1])</option>
+<option value="pui">puissance(x,n) — invariant : r * b^k = x^n</option>
+<option value="div">division(a,b) — invariant : a = b.q + r</option>
+<option value="som">somme(t) — invariant : s = somme(t[0..i-1])</option>
+</select>
+<button class="primary" id="iv-init">Initialiser</button>
+<button id="iv-step">Iteration suivante</button>
+<button id="iv-all">Tout derouler</button>
+</div>
+<div id="iv-tab" style="margin-top:14px"></div>
+<div class="viz-status" id="iv-msg">Choisir un algorithme puis « Initialiser ».</div>
+</div>
+<script>
+(function () {
+  var st = null, lignes = [], fini = false;
+  var tab = document.getElementById("iv-tab");
+  var msg = document.getElementById("iv-msg");
+
+  var A = {
+    max: {
+      cols: ["i", "m", "invariant m = max(t[0..i-1])", "variant n - i"],
+      init: function () { return {t: [3, 9, 2, 7, 5], i: 1, m: 3}; },
+      cond: function (s) { return s.i < s.t.length; },
+      step: function (s) { if (s.t[s.i] > s.m) s.m = s.t[s.i]; s.i++; },
+      row: function (s) {
+        var att = Math.max.apply(null, s.t.slice(0, s.i));
+        return [s.i, s.m, s.m === att ? "VRAI (= " + att + ")" : "FAUX", s.t.length - s.i];
+      },
+      fin: function (s) { return "Sortie : i = n, donc m = max(t) = " + s.m + "."; },
+      intro: "t = [3, 9, 2, 7, 5]. L'invariant affirme que m est le maximum du prefixe deja lu."
+    },
+    pui: {
+      cols: ["k", "resultat", "base", "invariant r * b^k", "variant k"],
+      init: function () { return {x: 3, n: 5, r: 1, b: 3, k: 5}; },
+      cond: function (s) { return s.k > 0; },
+      step: function (s) { if (s.k % 2 === 1) s.r *= s.b; s.b *= s.b; s.k = Math.floor(s.k / 2); },
+      row: function (s) {
+        var v = s.r * Math.pow(s.b, s.k);
+        return [s.k, s.r, s.b, v + (v === Math.pow(s.x, s.n) ? " = 3^5 VRAI" : " FAUX"), s.k];
+      },
+      fin: function (s) { return "Sortie : k = 0, donc resultat = 3^5 = " + s.r + "."; },
+      intro: "Calcul de 3^5. L'invariant r * b^k = x^n est conserve a chaque tour."
+    },
+    div: {
+      cols: ["q", "r", "invariant a = b.q + r", "variant r"],
+      init: function () { return {a: 17, b: 5, q: 0, r: 17}; },
+      cond: function (s) { return s.r >= s.b; },
+      step: function (s) { s.r -= s.b; s.q++; },
+      row: function (s) {
+        var v = s.b * s.q + s.r;
+        return [s.q, s.r, v + (v === s.a ? " = 17 VRAI" : " FAUX"), s.r];
+      },
+      fin: function (s) { return "Sortie : r < b, donc 17 = 5x" + s.q + " + " + s.r + "."; },
+      intro: "Division de 17 par 5 par soustractions successives."
+    },
+    som: {
+      cols: ["i", "s", "invariant s = somme(t[0..i-1])", "variant n - i"],
+      init: function () { return {t: [4, 1, 6, 2], i: 0, s: 0}; },
+      cond: function (s) { return s.i < s.t.length; },
+      step: function (s) { s.s += s.t[s.i]; s.i++; },
+      row: function (s) {
+        var att = s.t.slice(0, s.i).reduce(function (a, b) { return a + b; }, 0);
+        return [s.i, s.s, s.s === att ? "VRAI (= " + att + ")" : "FAUX", s.t.length - s.i];
+      },
+      fin: function (s) { return "Sortie : i = n, donc s = somme(t) = " + s.s + "."; },
+      intro: "t = [4, 1, 6, 2]."
+    }
+  };
+
+  function algo() { return A[document.getElementById("iv-a").value]; }
+
+  function render() {
+    var a = algo();
+    var h = "<table><thead><tr><th>tour</th>";
+    a.cols.forEach(function (c) { h += "<th>" + c + "</th>"; });
+    h += "</tr></thead><tbody>";
+    lignes.forEach(function (r, i) {
+      h += "<tr><td>" + i + "</td>";
+      r.forEach(function (v) {
+        var vrai = String(v).indexOf("VRAI") >= 0;
+        var faux = String(v).indexOf("FAUX") >= 0;
+        h += "<td" + (vrai ? ' style="color:var(--viz-ok);font-weight:600"' :
+                      faux ? ' style="color:var(--viz-bad);font-weight:600"' : "") +
+             "><code>" + v + "</code></td>";
+      });
+      h += "</tr>";
+    });
+    tab.innerHTML = h + "</tbody></table>";
+  }
+
+  function init() {
+    var a = algo();
+    st = a.init(); lignes = [a.row(st)]; fini = false;
+    render();
+    msg.textContent = a.intro + " L'invariant est vrai des l'initialisation.";
+  }
+  function step() {
+    var a = algo();
+    if (!st) { init(); return; }
+    if (fini) return;
+    if (!a.cond(st)) {
+      fini = true;
+      msg.textContent = "La condition de boucle est fausse : " + a.fin(st) +
+        " L'invariant, combine a la negation de la condition, donne la postcondition.";
+      return;
+    }
+    a.step(st); lignes.push(a.row(st)); render();
+    msg.textContent = "L'invariant est preserve (conservation) et le variant a strictement " +
+                      "diminue (terminaison).";
+  }
+  document.getElementById("iv-init").onclick = init;
+  document.getElementById("iv-step").onclick = step;
+  document.getElementById("iv-all").onclick = function () {
+    if (!st) init();
+    var g = 0;
+    while (!fini && g++ < 100) step();
+  };
+  document.getElementById("iv-a").onchange = init;
+  init();
+})();
+</script>
+<h3>Complexite : rappels et definitions</h3>
+<div class="box def"><span class="box-title">Notations de Landau</span>
+<p>Pour deux fonctions \(f, g : \mathbb{N} \to \mathbb{R}_+^*\) :</p>
+<ul>
+<li>\(f = O(g)\) s'il existe \(C &gt; 0\) et \(n_0\) tels que \(f(n) \le C g(n)\) pour tout
+\(n \ge n_0\) : \(g\) est une <em>majoration</em> ;</li>
+<li>\(f = \Omega(g)\) si \(g = O(f)\) : \(g\) est une <em>minoration</em> ;</li>
+<li>\(f = \Theta(g)\) si \(f = O(g)\) et \(f = \Omega(g)\) : \(f\) et \(g\) ont le
+<em>meme ordre de grandeur</em>.</li>
+</ul></div>
+<table>
+<thead><tr><th>Classe</th><th>Nom</th><th>\(n=10^3\)</th><th>\(n=10^6\)</th><th>Exemple</th></tr></thead>
+<tbody>
+<tr><td>\(\Theta(1)\)</td><td>constante</td><td>1</td><td>1</td><td>acces <code>t[i]</code></td></tr>
+<tr><td>\(\Theta(\log n)\)</td><td>logarithmique</td><td>10</td><td>20</td><td>dichotomie</td></tr>
+<tr><td>\(\Theta(n)\)</td><td>lineaire</td><td>\(10^3\)</td><td>\(10^6\)</td>
+<td>parcours</td></tr>
+<tr><td>\(\Theta(n\log n)\)</td><td>quasi-lineaire</td><td>\(10^4\)</td><td>\(2\cdot10^7\)</td>
+<td>tri fusion</td></tr>
+<tr><td>\(\Theta(n^2)\)</td><td>quadratique</td><td>\(10^6\)</td><td>\(10^{12}\)</td>
+<td>tri par selection</td></tr>
+<tr><td>\(\Theta(2^n)\)</td><td>exponentielle</td><td>\(10^{301}\)</td><td>—</td>
+<td>Hanoi, parties</td></tr>
+</tbody></table>
+<p>A raison de \(10^9\) operations par seconde : un algorithme quadratique traite \(10^6\)
+elements en 17 minutes, un algorithme quasi-lineaire en 0,02 seconde. Au-dela de \(n = 50\), un
+algorithme exponentiel est inutilisable, quelle que soit la machine.</p>
+<div class="box method"><span class="box-title">Methode — calculer une complexite</span>
+<ol>
+<li>Identifier l'<strong>operation elementaire</strong> pertinente (comparaison, affectation,
+appel).</li>
+<li>Compter les executions, en fonction de la taille \(n\) de l'entree.</li>
+<li>Distinguer meilleur cas, pire cas, cas moyen si necessaire.</li>
+<li>Simplifier : ne garder que le terme dominant, sans constante multiplicative.</li>
+</ol>
+<p>Sommes utiles : \(\sum_{k=1}^{n} k = \frac{n(n+1)}{2} = \Theta(n^2)\),
+\(\sum_{k=1}^{n} k^2 = \Theta(n^3)\),
+\(\sum_{k=0}^{n} 2^k = 2^{n+1}-1 = \Theta(2^n)\),
+\(\sum_{k=1}^{n} \frac1k = \ln n + \gamma + o(1) = \Theta(\log n)\).</p></div>
+<div class="keypoints">
+<h3>L'essentiel du chapitre</h3>
+<ul>
+<li>Specifier avant de coder : precondition et postcondition.</li>
+<li><strong>Terminaison</strong> : un variant entier positif strictement decroissant. Il majore
+aussi le nombre d'iterations.</li>
+<li><strong>Correction partielle</strong> : un invariant verifiant initialisation, conservation,
+exploitation.</li>
+<li>Correction totale = terminaison + correction partielle ; les deux sont independantes.</li>
+<li>Un bon invariant, combine a la negation de la condition, doit donner la
+postcondition.</li>
+<li>Pour le recursif : variant decroissant et recurrence forte.</li>
+<li>Le probleme de l'arret est indecidable : aucune methode automatique universelle n'existe.</li>
+</ul>
+</div>
+</section><div class="exo-banner"><div><strong>Fiche d'exercices — chapitre 15</strong><span>Enonces gradues, du calcul d'application au niveau concours, avec corriges detailles.</span></div><a href="../exercices/15-correction-et-terminaison.html">Ouvrir la fiche →</a></div></main><nav class="lesson-nav"><a class="" href="14-la-recursivite.html"><span class="dir">&lt;- Chapitre 14</span><span class="ttl">La Récursivité</span></a><a class="next" href="16-bibliotheques-mathematiques.html"><span class="dir">Chapitre 16 -&gt;</span><span class="ttl">Bibliothèques mathématiques</span></a></nav><footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

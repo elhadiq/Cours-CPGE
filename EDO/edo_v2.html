@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Résolution numérique des équations différentielles — Cours complet</title>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; background: #f1f5f9; color: #1e293b; line-height: 1.7; margin: 0; padding: 0; }
+    .page { max-width: 900px; margin: 0 auto; background: #ffffff; padding: 32px 40px 60px; box-shadow: 0 0 24px rgba(0,0,0,0.08); }
+    h2 { color: #3498db; font-size: 23px; border-bottom: 2px solid #3498db; padding-bottom: 6px; margin-top: 40px; }
+    h3 { color: #2c3e50; font-size: 18px; margin-top: 26px; }
+    h4 { color: #475569; font-size: 16px; margin-top: 20px; margin-bottom: 4px; }
+    p { margin: 12px 0; }
+    code { background: #f3f4f6; padding: 2px 6px; border-radius: 3px; font-family: 'Courier New', monospace; }
+    .formula { text-align: center; font-size: 17px; margin: 14px 0; }
+    .box-def { background: #eaf4fb; border-left: 4px solid #3498db; padding: 14px 18px; border-radius: 4px; margin: 18px 0; }
+    .box-thm { background: #fff7e6; border-left: 4px solid #f59e0b; padding: 14px 18px; border-radius: 4px; margin: 18px 0; }
+    .box-ex { background: #fff7e6; border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 4px; margin: 16px 0; }
+    .box-ok { background: #ecfdf5; border-left: 4px solid #10b981; padding: 14px 18px; border-radius: 4px; margin: 16px 0; }
+    .box-warn { background: #fef3f2; border-left: 4px solid #ef4444; padding: 14px 18px; border-radius: 4px; margin: 16px 0; }
+    .proof { background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #94a3b8; padding: 12px 18px; border-radius: 4px; margin: 14px 0; }
+    .proof-title { font-weight: bold; color: #475569; font-style: italic; }
+    .boxed { background: #ecfdf5; border-left: 4px solid #10b981; padding: 14px 18px; border-radius: 4px; margin: 16px 0; text-align: center; font-size: 18px; }
+    table { width: 100%; border-collapse: collapse; margin: 18px 0; }
+    th { background: #3498db; color: #fff; padding: 10px 14px; text-align: left; border: 1px solid #2980b9; }
+    td { padding: 8px 14px; border: 1px solid #cbd5e1; }
+    tr:nth-child(even) { background: #f8fafc; }
+    .codeblock { background: #0d1117; color: #e6edf3; padding: 16px 20px; border-radius: 6px; margin: 14px 0; font-family: 'Courier New', monospace; font-size: 14px; line-height: 1.55; overflow-x: auto; white-space: pre; }
+    .kw { color: #79c0ff; } .fn { color: #d2a8ff; } .num { color: #79c0ff; } .str { color: #a5d6ff; } .cm { color: #8b949e; } .vr { color: #ffa657; }
+    .hero { background: #0d1117; color: #fff; padding: 30px 34px; border-radius: 10px; margin-bottom: 8px; }
+    .hero .tag { margin: 0 0 6px 0; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #58a6ff; font-weight: bold; }
+    .hero h1 { margin: 0 0 10px 0; font-size: 28px; color: #fff; }
+    .hero p { margin: 0; font-size: 15px; color: #c9d1d9; }
+    .qed { text-align: right; color: #475569; font-weight: bold; }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <!-- HERO -->
+    <div class="hero">
+      <p class="tag">Informatique commune — CPGE</p>
+      <h1>Résolution numérique des équations différentielles</h1>
+      <p>Problème de Cauchy, méthodes d'Euler et de Runge-Kutta, systèmes différentiels — cours complet avec démonstrations</p>
+    </div>
+
+    <!-- SOMMAIRE -->
+    <div class="box-def">
+      <p style="margin:0 0 8px 0; font-weight:bold; color:#1e40af;">📋 Sommaire</p>
+      <ol style="margin:0; padding-left:22px;">
+        <li>Problème de Cauchy, existence et unicité</li>
+        <li>De l'intégrale aux schémas : la méthode d'Euler</li>
+        <li>Erreur de consistance, ordre, erreur globale et convergence</li>
+        <li>Méthodes de Runge-Kutta (point milieu, Heun, RK4) et démonstrations d'ordre</li>
+        <li>Systèmes différentiels et équations d'ordre supérieur</li>
+        <li>La fonction <code>odeint</code> de SciPy</li>
+        <li>Récapitulatif et points clés</li>
+      </ol>
+    </div>
+
+    <!-- ============ SECTION 1 ============ -->
+    <h2>1. Problème de Cauchy</h2>
+
+    <p>On s'intéresse aux équations différentielles scalaires du premier ordre que l'on peut mettre sous la <strong>forme résolue</strong> (ou normale) :</p>
+    <p class="formula">\[ x'(t) = f\bigl(x(t),\, t\bigr) \]</p>
+    <p>où \( f \) est une fonction définie sur une partie \( U \subset \mathbb{R}^2 \) à valeurs dans \( \mathbb{R} \). Une <strong>solution</strong> est une fonction \( x \) de classe \( \mathcal{C}^1 \) sur un intervalle \( I \) telle que \( (x(t), t) \in U \) et \( x'(t) = f(x(t), t) \) pour tout \( t \in I \).</p>
+
+    <p>En adjoignant une <strong>condition initiale</strong> \( (x_0, t_0) \), on obtient le <strong>problème de Cauchy</strong> :</p>
+    <p class="formula">\[ (\mathcal{C}) \qquad \begin{cases} x'(t) = f(x(t), t) \\ x(t_0) = x_0 \end{cases} \]</p>
+
+    <div class="box-thm">
+      <p style="margin:0;"><strong>📌 Théorème de Cauchy-Lipschitz.</strong> Si \( f \) est continue sur un ouvert \( U \) et <strong>localement lipschitzienne</strong> par rapport à sa première variable \( x \) — c'est-à-dire que tout point admet un voisinage sur lequel \( |f(x_1,t) - f(x_2,t)| \le L\,|x_1 - x_2| \) — alors le problème de Cauchy \( (\mathcal{C}) \) admet une <strong>unique</strong> solution maximale.</p>
+    </div>
+
+    <div class="proof">
+      <p class="proof-title">Idée de la démonstration (méthode de Picard).</p>
+      <p>On transforme \( (\mathcal{C}) \) en l'équation intégrale équivalente</p>
+      <p class="formula">\[ x(t) = x_0 + \int_{t_0}^{t} f\bigl(x(s), s\bigr)\, ds. \]</p>
+      <p>On définit l'opérateur \( \Phi \) qui à une fonction \( x \) associe \( (\Phi x)(t) = x_0 + \int_{t_0}^{t} f(x(s),s)\,ds \). Grâce au caractère lipschitzien, sur un intervalle \( [t_0 - \eta,\, t_0 + \eta] \) assez petit, \( \Phi \) est <strong>contractante</strong> pour la norme de la convergence uniforme. Le théorème du point fixe de Banach garantit l'existence d'un unique point fixe \( x = \Phi x \), qui est précisément la solution cherchée. On prolonge ensuite cette solution en une solution maximale.</p>
+      <p class="qed">∎</p>
+    </div>
+
+    <p>En pratique, dès que \( f \) est de classe \( \mathcal{C}^1 \), l'hypothèse de Cauchy-Lipschitz est satisfaite : il existe donc une solution unique, mais celle-ci n'a en général <strong>pas d'expression analytique</strong>. D'où la nécessité d'une <strong>résolution numérique approchée</strong>.</p>
+
+    <div class="box-ex">
+      <strong style="color:#92400e;">💡 Exemple — circuit RC.</strong>
+      <p style="margin:6px 0 0 0;">La charge d'un condensateur à travers une résistance vérifie \( RC\,s' + s = e(t) \). En posant \( \tau = RC \), on obtient le problème de Cauchy :</p>
+      <p class="formula" style="margin:8px 0;">\[ \frac{ds}{dt} = \frac{1}{\tau}\bigl(e(t) - s\bigr), \qquad s(0) = \frac{q_0}{C}. \]</p>
+      <p style="margin:6px 0 0 0;">Ici \( f(s,t) = \tfrac{1}{\tau}(e(t)-s) \) est affine en \( s \), donc globalement lipschitzienne : la solution existe et est unique sur \( \mathbb{R}_+ \).</p>
+    </div>
+
+    <h3>1.1 Champ de vecteurs et interprétation géométrique</h3>
+    <p>À l'équation \( x' = f(x,t) \) on associe le <strong>champ de vecteurs</strong> \( \vec{v}(x,t) = \vec{\imath} + f(x,t)\,\vec{\jmath} \) dans le plan \( (t, x) \). En tout point d'une courbe solution, ce vecteur est <strong>tangent</strong> à la courbe : résoudre l'équation revient à « suivre les flèches » du champ depuis le point initial.</p>
+    <p>La fonction <code style="background:#0d1117;color:#ffa657;">matplotlib.pyplot.quiver</code> permet de tracer un tel champ, ce qui donne une vision qualitative des solutions avant tout calcul.</p>
+
+    <!-- ============ SECTION 2 ============ -->
+    <h2>2. La méthode d'Euler</h2>
+
+    <p>L'idée fondamentale de toutes les méthodes à un pas part de l'écriture intégrale exacte. On subdivise l'intervalle d'étude \( [t_0,\, t_0+T] \) en \( n+1 \) points \( t_0 < t_1 < \dots < t_n \), et entre deux instants consécutifs, le théorème fondamental de l'analyse donne <em>exactement</em> :</p>
+    <p class="formula">\[ x(t_{k+1}) - x(t_k) = \int_{t_k}^{t_{k+1}} x'(t)\,dt = \int_{t_k}^{t_{k+1}} f\bigl(x(t),t\bigr)\,dt. \]</p>
+    <p>Toute la difficulté est que cette intégrale fait intervenir la solution inconnue \( x \). On l'<strong>approche</strong> par une formule de quadrature.</p>
+
+    <h3>2.1 Euler explicite (rectangle gauche)</h3>
+    <p>En approchant l'intégrale par la méthode du <strong>rectangle gauche</strong>, \( \int_{t_k}^{t_{k+1}} g(t)\,dt \approx (t_{k+1}-t_k)\,g(t_k) \), avec \( g(t) = f(x(t),t) \), et en notant \( h_k = t_{k+1}-t_k \) le pas, on remplace la valeur exacte \( x(t_k) \) par son approximation \( x_k \) :</p>
+    <div class="boxed">\[ \boxed{\;x_{k+1} = x_k + h_k\, f(x_k,\, t_k)\;} \]</div>
+    <p>C'est un schéma <strong>explicite</strong> : \( x_{k+1} \) se calcule directement à partir des quantités déjà connues. Géométriquement, on avance le long de la <strong>tangente</strong> à la courbe au point \( (t_k, x_k) \).</p>
+    <p>Seul le premier point \( x_0 \) est exact ; chaque pas introduit une petite erreur, et ces erreurs se <strong>cumulent</strong>. Le phénomène s'atténue quand la subdivision s'affine (\( h_k \to 0 \)) mais ne disparaît jamais totalement pour un pas fini.</p>
+
+    <h3>2.2 Euler implicite (rectangle droit)</h3>
+    <p>En choisissant cette fois la méthode du <strong>rectangle droit</strong>, \( \int_{t_k}^{t_{k+1}} g(t)\,dt \approx h_k\,g(t_{k+1}) \), on obtient :</p>
+    <div class="box-warn" style="text-align:center; font-size:18px;">\[ x_{k+1} = x_k + h_k\, f(x_{k+1},\, t_{k+1}) \]</div>
+    <p>Cette équation est <strong>implicite</strong> : l'inconnue \( x_{k+1} \) apparaît des deux côtés. Il faut en général la résoudre à chaque pas par une méthode numérique (point fixe ou Newton-Raphson). En contrepartie de ce surcoût, la méthode est <strong>nettement plus stable</strong>, en particulier sur les problèmes « raides ».</p>
+
+    <h3>2.3 Comparaison</h3>
+    <table>
+      <thead>
+        <tr><th>Critère</th><th>Euler explicite</th><th>Euler implicite</th></tr>
+      </thead>
+      <tbody>
+        <tr><td style="font-weight:bold;">Calcul d'un pas</td><td>Direct</td><td>Équation à résoudre</td></tr>
+        <tr><td style="font-weight:bold;">Coût</td><td>Faible</td><td>Élevé</td></tr>
+        <tr><td style="font-weight:bold;">Stabilité</td><td>Fragile à long terme</td><td>Stable (A-stable)</td></tr>
+        <tr><td style="font-weight:bold;">Ordre</td><td>1</td><td>1</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ============ SECTION 3 ============ -->
+    <h2>3. Schéma, consistance, ordre et convergence</h2>
+
+    <p>Un <strong>schéma numérique explicite à un pas</strong> est une récurrence de la forme :</p>
+    <p class="formula">\[ x_{k+1} = x_k + h_k\, \varphi(x_k,\, t_k,\, h_k) \]</p>
+    <p>où la fonction \( \varphi(x,t,h) \) représente la <strong>pente choisie</strong> pour approcher l'accroissement de \( x \) entre \( t \) et \( t+h \). Pour Euler explicite, \( \varphi(x,t,h) = f(x,t) \). Comparer deux méthodes revient à comparer leurs fonctions \( \varphi \).</p>
+
+    <h3>3.1 Erreur de consistance et ordre</h3>
+    <div class="box-def">
+      <p style="margin:0 0 6px 0;"><strong>Définition (erreur de consistance).</strong> En injectant la <em>solution exacte</em> \( x \) dans le schéma, on définit l'erreur locale :</p>
+      <p class="formula" style="margin:8px 0;">\[ e_{k+1} = x(t_{k+1}) - x(t_k) - h_k\, \varphi\bigl(x(t_k),\, t_k,\, h_k\bigr). \]</p>
+      <p style="margin:8px 0 0 0;">Le schéma est <strong>consistant</strong> si \( \sum_k |e_k| \to 0 \) lorsque le pas tend vers 0, et il est d'<strong>ordre \( p \)</strong> si \( e_{k+1} = O(h_k^{\,p+1}) \) (l'erreur sur un pas se comporte comme \( h^{p+1} \)).</p>
+    </div>
+
+    <div class="box-thm">
+      <p style="margin:0;"><strong>📌 Théorème.</strong> Si \( f \) est de classe \( \mathcal{C}^1 \), la méthode d'Euler explicite est consistante et d'<strong>ordre 1</strong>.</p>
+    </div>
+
+    <div class="proof">
+      <p class="proof-title">Démonstration.</p>
+      <p>La solution exacte \( x \) est de classe \( \mathcal{C}^2 \) (car \( x' = f(x,t) \) est \( \mathcal{C}^1 \)). La formule de Taylor-Lagrange à l'ordre 2 entre \( t_k \) et \( t_{k+1} = t_k + h_k \) donne, pour un certain \( \xi_k \in\, ]t_k, t_{k+1}[ \) :</p>
+      <p class="formula">\[ x(t_{k+1}) = x(t_k) + h_k\, x'(t_k) + \frac{h_k^2}{2}\, x''(\xi_k). \]</p>
+      <p>Or pour Euler \( \varphi(x(t_k),t_k,h_k) = f(x(t_k),t_k) = x'(t_k) \). En reportant dans la définition de \( e_{k+1} \) :</p>
+      <p class="formula">\[ e_{k+1} = \Bigl[x(t_k) + h_k x'(t_k) + \tfrac{h_k^2}{2} x''(\xi_k)\Bigr] - x(t_k) - h_k\, x'(t_k) = \frac{h_k^2}{2}\, x''(\xi_k). \]</p>
+      <p>Si \( M_2 = \sup |x''| \) sur \( [t_0, t_0+T] \), alors \( |e_{k+1}| \le \tfrac{M_2}{2} h_k^2 = O(h_k^2) \). On a donc bien \( p+1 = 2 \), soit \( p = 1 \) : la méthode est d'ordre 1.</p>
+      <p class="qed">∎</p>
+    </div>
+
+    <h3>3.2 De l'erreur locale à l'erreur globale</h3>
+    <p>L'ordre mesure l'erreur d'<strong>un seul</strong> pas. Ce qui intéresse l'utilisateur est l'<strong>erreur globale</strong> \( E_k = x(t_k) - x_k \) au bout de \( n \) pas. Le théorème suivant relie les deux : il faut combiner la consistance (les \( e_k \) sont petits) et la <strong>stabilité</strong> (les erreurs ne sont pas amplifiées de façon incontrôlée).</p>
+
+    <div class="box-thm">
+      <p style="margin:0;"><strong>📌 Théorème de convergence (Euler, pas constant \(h\)).</strong> Si \( f \) est \( \mathcal{C}^1 \), \( L \)-lipschitzienne en \( x \), et \( |x''| \le M_2 \), alors l'erreur globale vérifie</p>
+      <p class="formula" style="margin:8px 0 0;">\[ |E_n| = |x(t_n) - x_n| \le \frac{M_2 h}{2L}\Bigl(e^{L(t_n - t_0)} - 1\Bigr) = O(h). \]</p>
+    </div>
+
+    <div class="proof">
+      <p class="proof-title">Démonstration.</p>
+      <p>La solution exacte vérifie \( x(t_{k+1}) = x(t_k) + h f(x(t_k),t_k) + e_{k+1} \), et le schéma \( x_{k+1} = x_k + h f(x_k, t_k) \). En soustrayant :</p>
+      <p class="formula">\[ E_{k+1} = E_k + h\bigl[f(x(t_k),t_k) - f(x_k,t_k)\bigr] + e_{k+1}. \]</p>
+      <p>Le caractère \( L \)-lipschitzien donne \( |f(x(t_k),t_k) - f(x_k,t_k)| \le L\,|E_k| \), et la consistance \( |e_{k+1}| \le \tfrac{M_2}{2}h^2 \). D'où l'inégalité de récurrence :</p>
+      <p class="formula">\[ |E_{k+1}| \le (1 + hL)\,|E_k| + \frac{M_2}{2}h^2. \]</p>
+      <p>Avec \( E_0 = 0 \), une récurrence (somme géométrique de raison \( 1+hL \)) donne</p>
+      <p class="formula">\[ |E_n| \le \frac{M_2}{2}h^2 \cdot \frac{(1+hL)^n - 1}{hL}. \]</p>
+      <p>Enfin \( (1+hL)^n \le e^{nhL} = e^{L(t_n-t_0)} \) (car \( 1+u \le e^u \)), ce qui fournit la majoration annoncée. Quand \( h \to 0 \) à \( t_n \) fixé, \( |E_n| \to 0 \) linéairement en \( h \) : la méthode <strong>converge</strong>, à l'ordre 1.</p>
+      <p class="qed">∎</p>
+    </div>
+
+    <p>Ce résultat illustre le principe général de l'analyse numérique : <strong>consistance + stabilité ⟹ convergence</strong>, et l'ordre de convergence est celui de la consistance.</p>
+
+    <!-- ============ SECTION 4 ============ -->
+    <h2>4. Méthodes de Runge-Kutta</h2>
+    <p>L'ordre 1 d'Euler est médiocre : diviser le pas par 10 ne divise l'erreur que par 10. Les méthodes de Runge-Kutta améliorent l'ordre en évaluant \( f \) en <strong>plusieurs points</strong> par pas, pour mieux capturer la courbure de la solution.</p>
+
+    <h3>4.1 Méthode du point milieu (RK2)</h3>
+    <p>La pente moyenne sur \( [t_k, t_{k+1}] \) est souvent mieux représentée par la pente <strong>au milieu</strong> de l'intervalle qu'à son extrémité gauche. Mais on ne connaît pas \( x(t_k + h/2) \) : on l'estime d'abord par un demi-pas d'Euler, puis on s'en sert pour le pas complet :</p>
+    <div class="box-ok" style="text-align:center; font-size:17px;">
+      \( x_{\text{demi}} = x_k + \dfrac{h}{2}\, f(x_k, t_k) \) <br>
+      \( x_{k+1} = x_k + h\, f\!\left(x_{\text{demi}},\ t_k + \dfrac{h}{2}\right) \)
+    </div>
+    <p>Cela correspond à \( \displaystyle \varphi(x,t,h) = f\!\left(x + \tfrac{h}{2} f(x,t),\ t + \tfrac{h}{2}\right) \).</p>
+
+    <div class="box-thm">
+      <p style="margin:0;"><strong>📌 Théorème.</strong> Si \( f \) est de classe \( \mathcal{C}^2 \), la méthode du point milieu est d'<strong>ordre 2</strong>.</p>
+    </div>
+
+    <div class="proof">
+      <p class="proof-title">Démonstration (par développement de Taylor).</p>
+      <p>On compare le développement de \( \varphi \) à celui de la pente exacte. D'abord, le développement de Taylor à deux variables de \( \varphi \) au point \( (x,t) \), avec \( f \equiv f(x,t) \) et les dérivées partielles \( f_x, f_t \) prises en \( (x,t) \) :</p>
+      <p class="formula">\[ \varphi(x,t,h) = f + \frac{h}{2}\bigl(f_x\, f + f_t\bigr) + O(h^2). \]</p>
+      <p>Ensuite, la pente exacte moyenne \( \tfrac{1}{h}\bigl(x(t+h)-x(t)\bigr) \) se développe en utilisant \( x' = f \) et \( x'' = f_t + f_x f \) (dérivation de \( f(x(t),t) \)) :</p>
+      <p class="formula">\[ \frac{x(t+h)-x(t)}{h} = x'(t) + \frac{h}{2}x''(t) + O(h^2) = f + \frac{h}{2}\bigl(f_t + f_x f\bigr) + O(h^2). \]</p>
+      <p>Les deux développements <strong>coïncident jusqu'au terme en \( h \)</strong>. La différence — donc l'erreur de consistance divisée par \( h \) — est en \( O(h^2) \), soit \( e_{k+1} = O(h^3) \). La méthode est d'ordre \( p = 2 \).</p>
+      <p class="qed">∎</p>
+    </div>
+
+    <h3>4.2 Méthode de Heun (RK2 « trapèze »)</h3>
+    <p>Plutôt que la pente au milieu, Heun fait la <strong>moyenne</strong> de la pente au départ et d'une pente estimée à l'arrivée (prédiction d'Euler) — c'est l'analogue de la méthode des trapèzes :</p>
+    <div class="box-ok" style="text-align:center; font-size:17px;">
+      \[ \varphi(x,t,h) = \frac{1}{2}\Bigl(f(x,t) + f\bigl(x + h f(x,t),\ t+h\bigr)\Bigr) \]
+    </div>
+    <p>Un développement de Taylor analogue à celui du point milieu montre que Heun est également d'<strong>ordre 2</strong> : son \( \varphi \) reproduit lui aussi \( f + \tfrac{h}{2}(f_t + f_x f) \) au premier ordre.</p>
+
+    <h3>4.3 Forme générale d'une méthode RK à \( s \) étages</h3>
+    <p>Une méthode de Runge-Kutta à \( s \) étages calcule \( s \) pentes intermédiaires \( k_1,\dots,k_s \) puis les combine :</p>
+    <p class="formula" style="font-size:16px;">\[ k_i = f\!\left(x + h\sum_{j=1}^{i-1} a_{ij}\, k_j,\ \ t + c_i h\right), \qquad \varphi(x,t,h) = \sum_{i=1}^{s} b_i\, k_i. \]</p>
+    <p>avec les conditions de cohérence \( c_1 = 0 \), \( c_i = \sum_{j<i} a_{ij} \) et \( \sum_i b_i = 1 \) (cette dernière garantit la consistance, c'est-à-dire l'ordre \( \ge 1 \)). Les coefficients se rangent dans un <strong>tableau de Butcher</strong> :</p>
+    <p class="formula">\[ \begin{array}{c|cccc} c_1 & & & & \\ c_2 & a_{21} & & & \\ \vdots & \vdots & \ddots & & \\ c_s & a_{s1} & \cdots & a_{s,s-1} & \\ \hline & b_1 & b_2 & \cdots & b_s \end{array} \]</p>
+
+    <h3>4.4 La méthode RK4</h3>
+    <p>La méthode de Runge-Kutta « classique » d'ordre 4 combine quatre évaluations de \( f \) :</p>
+    <div class="box-ok">
+      <p style="margin:0 0 8px;"><strong>RK4 — un pas, avec \( h \) le pas :</strong></p>
+      <p style="margin:0; font-size:16px;">
+        \( k_1 = f(x_k,\, t_k) \) <br>
+        \( k_2 = f\!\left(x_k + \tfrac{h}{2} k_1,\ t_k + \tfrac{h}{2}\right) \) <br>
+        \( k_3 = f\!\left(x_k + \tfrac{h}{2} k_2,\ t_k + \tfrac{h}{2}\right) \) <br>
+        \( k_4 = f\!\left(x_k + h\, k_3,\ t_k + h\right) \) <br>
+        \( x_{k+1} = x_k + \dfrac{h}{6}\,(k_1 + 2k_2 + 2k_3 + k_4) \)
+      </p>
+    </div>
+    <p>Le tableau de Butcher correspondant est :</p>
+    <p class="formula">\[ \begin{array}{c|cccc} 0 & & & & \\ \tfrac12 & \tfrac12 & & & \\ \tfrac12 & 0 & \tfrac12 & & \\ 1 & 0 & 0 & 1 & \\ \hline & \tfrac16 & \tfrac13 & \tfrac13 & \tfrac16 \end{array} \]</p>
+    <p>On reconnaît la <strong>règle de Simpson</strong> dans les poids \( (\tfrac16, \tfrac13, \tfrac13, \tfrac16) \), qui intègre exactement les polynômes de degré 3 — d'où l'ordre 4.</p>
+
+    <div class="box-thm">
+      <p style="margin:0;"><strong>📌 Théorème.</strong> Si \( f \) est de classe \( \mathcal{C}^4 \), la méthode RK4 ci-dessus est d'<strong>ordre 4</strong> : \( e_{k+1} = O(h^5) \).</p>
+    </div>
+
+    <div class="proof">
+      <p class="proof-title">Principe de la démonstration.</p>
+      <p>La preuve complète consiste à développer en série de Taylor en \( h \) à la fois la solution exacte \( x(t_k + h) \) et l'incrément \( \tfrac{h}{6}(k_1 + 2k_2 + 2k_3 + k_4) \) du schéma, puis à identifier les coefficients. On obtient un système d'<strong>équations sur les coefficients de Butcher</strong> (les <em>order conditions</em>) :</p>
+      <p style="margin:6px 0;">\( \sum_i b_i = 1 \) (ordre 1), \( \sum_i b_i c_i = \tfrac12 \) (ordre 2), \( \sum_i b_i c_i^2 = \tfrac13 \) et \( \sum_{i,j} b_i a_{ij} c_j = \tfrac16 \) (ordre 3), puis quatre conditions supplémentaires pour l'ordre 4.</p>
+      <p>On vérifie que les coefficients du tableau ci-dessus satisfont <strong>toutes ces conditions jusqu'à l'ordre 4</strong> (par exemple \( \sum b_i c_i = \tfrac13\cdot\tfrac12 + \tfrac13\cdot\tfrac12 + \tfrac16\cdot 1 = \tfrac12 \) ✓). La concordance des développements jusqu'au terme \( h^4 \) inclus assure \( e_{k+1} = O(h^5) \), donc l'ordre 4.</p>
+      <p class="qed">∎</p>
+    </div>
+
+    <p>En conséquence, diviser le pas par 10 divise l'erreur globale par environ \( 10^4 \) : c'est ce qui fait de RK4 la méthode explicite <strong>la plus couramment utilisée</strong> en pratique.</p>
+
+    <h3>4.5 Tableau de synthèse des fonctions \( \varphi \)</h3>
+    <table>
+      <thead>
+        <tr><th>Méthode</th><th>Ordre</th><th>Pente \( \varphi(x,t,h) \)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Euler explicite</strong></td><td>1</td><td>\( f(x,t) \)</td></tr>
+        <tr><td><strong>Point milieu</strong></td><td>2</td><td>\( f\!\left(x + \tfrac{h}{2} f(x,t),\ t + \tfrac{h}{2}\right) \)</td></tr>
+        <tr><td><strong>Heun</strong></td><td>2</td><td>\( \tfrac{1}{2}\bigl(f(x,t) + f(x + h f(x,t),\, t+h)\bigr) \)</td></tr>
+        <tr><td><strong>RK4</strong></td><td>4</td><td>\( \tfrac{1}{6}(k_1 + 2k_2 + 2k_3 + k_4) \)</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ============ SECTION 5 ============ -->
+    <h2>5. Systèmes différentiels et ordre supérieur</h2>
+
+    <h3>5.1 Mise sous forme vectorielle</h3>
+    <p>Un système de \( p \) équations du premier ordre s'écrit sous forme vectorielle \( X' = F(X, t) \) où \( X = (x_1, \dots, x_p) \in \mathbb{R}^p \) et \( F = (f_1, \dots, f_p) \). Le point essentiel est que <strong>toutes les méthodes précédentes s'étendent telles quelles</strong> : il suffit de lire \( x \), \( f \), \( \varphi \) comme des vecteurs. Pour Euler :</p>
+    <div class="box-ok" style="text-align:center; font-size:17px;">\[ X_{k+1} = X_k + h_k\, F(X_k,\, t_k) \]</div>
+    <p>Les théorèmes d'ordre et de convergence restent valables, la valeur absolue étant remplacée par une norme sur \( \mathbb{R}^p \).</p>
+
+    <h3>5.2 Réduction d'une équation d'ordre supérieur</h3>
+    <p>Une équation scalaire d'ordre 2, \( x'' = f(x, x', t) \), se ramène à un système d'ordre 1 en posant \( y = x' \) :</p>
+    <p class="formula">\[ \begin{cases} x' = y \\ y' = f(x, y, t) \end{cases} \quad\Longleftrightarrow\quad X' = F(X,t), \ \ X = \begin{pmatrix} x \\ y \end{pmatrix}. \]</p>
+    <p>Plus généralement, une équation d'ordre \( n \) se transforme en un système de \( n \) équations d'ordre 1, en prenant pour composantes \( x, x', \dots, x^{(n-1)} \).</p>
+
+    <div class="box-ex">
+      <strong style="color:#92400e;">💡 Pendule pesant.</strong>
+      <p style="margin:6px 0;">L'équation \( \ddot{\theta} + \omega^2 \sin\theta = 0 \) (avec \( \omega^2 = g/\ell \)) devient, en posant \( \theta_2 = \dot\theta \) :</p>
+      <p class="formula" style="margin:6px 0;">\[ \begin{cases} \dot{\theta} = \theta_2 \\ \dot{\theta_2} = -\omega^2 \sin\theta \end{cases} \]</p>
+      <p style="margin:6px 0 0;">On peut alors appliquer Euler, RK4 ou <code>odeint</code> au vecteur \( (\theta, \theta_2) \). Le tracé de \( \theta_2 \) en fonction de \( \theta \) donne le <strong>portrait de phase</strong>.</p>
+    </div>
+
+    <!-- ============ SECTION 6 ============ -->
+    <h2>6. La fonction <code style="background:#0d1117;color:#ffa657;font-size:18px;">odeint</code></h2>
+    <p>En pratique, on n'implémente Euler ou RK4 à la main qu'à des fins pédagogiques. La fonction <code>odeint</code> du module <code>scipy.integrate</code> résout un système différentiel avec des méthodes adaptatives avancées (LSODA), bien plus précises et robustes que Euler.</p>
+    <div class="codeblock"><span class="cm">&gt;&gt;&gt;</span> <span class="kw">from</span> scipy.integrate <span class="kw">import</span> odeint
+<span class="cm">&gt;&gt;&gt;</span> y = odeint(<span class="vr">func</span>, <span class="vr">y0</span>, <span class="vr">t</span>)</div>
+    <table>
+      <thead>
+        <tr><th>Paramètre</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>func(y, t)</code></td><td>Fonction qui retourne la dérivée \( y' \) (scalaire ou liste)</td></tr>
+        <tr><td><code>y0</code></td><td>Condition initiale (scalaire ou vecteur)</td></tr>
+        <tr><td><code>t</code></td><td>Tableau des instants où calculer la solution (<code>t[0] = t0</code>)</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Retour :</strong> un tableau de forme <code>(len(t), len(y0))</code>. Chaque ligne est l'état du système à un instant donné.</p>
+
+    <h3>6.1 Exemple — équation scalaire (circuit RC)</h3>
+    <div class="codeblock"><span class="kw">def</span> <span class="fn">f</span>(s, t):
+    <span class="kw">return</span> (e(t) - s) / tau
+
+t = np.linspace(<span class="num">0</span>, <span class="num">0.01</span>, <span class="num">200</span>)
+s = odeint(f, q0/C, t)
+plt.plot(t, s)</div>
+
+    <h3>6.2 Exemple — équation d'ordre 2 (pendule)</h3>
+    <div class="codeblock"><span class="kw">def</span> <span class="fn">f</span>(x, t):
+    theta, dtheta = x
+    <span class="kw">return</span> [dtheta, -omega**<span class="num">2</span>*np.sin(theta)]
+
+t = np.linspace(<span class="num">0</span>, <span class="num">30</span>, <span class="num">200</span>)
+x = odeint(f, [theta0, <span class="num">0</span>], t)
+plt.plot(t, x[:, <span class="num">0</span>])          <span class="cm"># theta(t)</span>
+plt.plot(x[:, <span class="num">0</span>], x[:, <span class="num">1</span>])    <span class="cm"># portrait de phase</span></div>
+
+    <!-- ============ RECAP ============ -->
+    <h2>📌 Récapitulatif</h2>
+    <table>
+      <thead>
+        <tr style="background:#2c3e50;"><th style="background:#2c3e50;">Méthode</th><th style="background:#2c3e50;">Formule (1 pas)</th><th style="background:#2c3e50;">Ordre</th><th style="background:#2c3e50;">Usage</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Euler explicite</strong></td><td>\( x_{k+1} = x_k + h\,f(x_k,t_k) \)</td><td>1</td><td>Pédagogique, simple</td></tr>
+        <tr><td><strong>Euler implicite</strong></td><td>\( x_{k+1} = x_k + h\,f(x_{k+1},t_{k+1}) \)</td><td>1</td><td>Systèmes raides</td></tr>
+        <tr><td><strong>Point milieu</strong></td><td>RK2 au point milieu</td><td>2</td><td>Précision moyenne</td></tr>
+        <tr><td><strong>Heun</strong></td><td>Moyenne des pentes en \( t \) et \( t+h \)</td><td>2</td><td>Équations régulières</td></tr>
+        <tr><td><strong>RK4</strong></td><td>4 évaluations par pas (Simpson)</td><td>4</td><td>Choix par défaut</td></tr>
+        <tr><td><strong>odeint</strong></td><td>Méthode adaptative (LSODA)</td><td>variable</td><td>Production / recherche</td></tr>
+      </tbody>
+    </table>
+
+    <div class="box-def">
+      <p style="margin:0 0 6px 0; font-weight:bold; color:#1e40af;">🎯 À retenir</p>
+      <ul style="margin:6px 0 0 0; padding-left:20px;">
+        <li>Tout part de l'<strong>écriture intégrale exacte</strong> \( x(t_{k+1})-x(t_k)=\int f \) ; le choix de la quadrature donne le schéma.</li>
+        <li>L'<strong>ordre</strong> mesure l'erreur d'un pas (\( e \sim h^{p+1} \)) ; la <strong>convergence</strong> (erreur globale \( \sim h^{p} \)) résulte de <em>consistance + stabilité</em>.</li>
+        <li>Euler est d'ordre 1, point milieu et Heun d'ordre 2, RK4 d'ordre 4 : démonstrations par développement de Taylor.</li>
+        <li>Tout système ou équation d'ordre supérieur se ramène à \( X' = F(X,t) \) ; les méthodes s'étendent sans changement.</li>
+        <li>En pratique : <code>scipy.integrate.odeint</code>.</li>
+      </ul>
+    </div>
+
+  </div>
+</body>
+
+</html>

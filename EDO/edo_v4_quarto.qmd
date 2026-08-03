@@ -1,0 +1,226 @@
+---
+title: "Comment construire les méthodes numériques"
+subtitle: "La genèse des schémas — Informatique commune, CPGE Bab Essahra Guelmim"
+author: "Zouhair"
+date: today
+lang: fr
+jupyter: python3
+format:
+  revealjs:
+    theme: moon
+    slide-number: true
+    chalkboard:
+      theme: whiteboard
+      boardmarker-width: 4
+      buttons: true
+    katex: true
+    transition: slide
+    code-line-numbers: true
+    fig-align: center
+execute:
+  echo: true
+  warning: false
+---
+
+## L'idée directrice
+
+Toutes les méthodes naissent d'**une seule** relation **exacte** :
+
+$$x(t_{k+1}) - x(t_k) = \int_{t_k}^{t_{k+1}} f\bigl(x(t),t\bigr)\,dt$$
+
+::: {.callout-note}
+On ne sait pas calculer cette intégrale (l'intégrande dépend de la solution cherchée).
+**Chaque façon d'approcher cette aire = une méthode.**
+:::
+
+::: {.notes}
+Objectif : montrer d'où viennent Euler, point milieu, Heun, RK4 — pas comment les appliquer.
+:::
+
+## Approcher l'aire = inventer une méthode
+
+L'intégrale est l'**aire** sous $g(t)=f(x(t),t)$ sur $[t_k, t_{k+1}]$ (largeur $h$).
+On la remplace par une **quadrature** :
+
+```{python}
+#| code-fold: true
+import numpy as np, matplotlib.pyplot as plt
+
+g = lambda t: 1 + 1.6*t - 0.5*t**2      # courbe illustrative
+a, b = 0, 1; m = (a+b)/2
+tt = np.linspace(a, b, 200)
+fig, ax = plt.subplots(2, 2, figsize=(8.6, 4.2))
+titres = ["Rectangle gauche → Euler explicite", "Rectangle droit → Euler implicite",
+          "Point milieu → RK2", "Trapèze → Heun"]
+for k, axi in enumerate(ax.flat):
+    axi.plot(tt, g(tt), color="#0d1117", lw=2)
+    if k == 0:   axi.fill_between([a,b],[g(a),g(a)],color="#3aa0ff",alpha=.3); axi.plot(a,g(a),"o",color="#3aa0ff")
+    elif k == 1: axi.fill_between([a,b],[g(b),g(b)],color="#f87171",alpha=.3); axi.plot(b,g(b),"o",color="#f87171")
+    elif k == 2: axi.fill_between([a,b],[g(m),g(m)],color="#34d399",alpha=.3); axi.plot(m,g(m),"o",color="#34d399")
+    else:        axi.fill_between([a,b],[g(a),g(b)],color="#fbbf24",alpha=.3); axi.plot([a,b],[g(a),g(b)],"o-",color="#fbbf24")
+    axi.set_title(titres[k], fontsize=9); axi.set_xticks([a,b]); axi.set_xticklabels(["$t_k$","$t_{k+1}$"]); axi.set_yticks([])
+plt.tight_layout(); plt.show()
+```
+
+# Les rectangles → Euler {background-color="#2a3a5e"}
+
+## Rectangle gauche → Euler explicite
+
+On suppose $g$ **constante**, égale à sa valeur à gauche :
+
+$$\int_{t_k}^{t_{k+1}} f\,dt \;\approx\; h\, f(x_k, t_k)$$
+
+$$\boxed{\;x_{k+1} = x_k + h\, f(x_k, t_k)\;}$$
+
+::: {.callout-tip}
+**Explicite** : tout est connu à droite → calcul direct.
+:::
+
+## Rectangle droit → Euler implicite
+
+Même idée, hauteur prise à **droite** :
+
+$$\int_{t_k}^{t_{k+1}} f\,dt \;\approx\; h\, f(x_{k+1}, t_{k+1})
+\;\Longrightarrow\; x_{k+1} = x_k + h\, f(x_{k+1}, t_{k+1})$$
+
+::: {.callout-warning}
+$x_{k+1}$ apparaît **des deux côtés** → schéma **implicite**, une équation à résoudre à chaque pas.
+:::
+
+::: {.callout-note}
+Une **seule** idée (rectangle), appliquée à gauche ou à droite. Quadrature grossière → méthodes peu précises (ordre 1).
+:::
+
+# Le verrou et le prédicteur {background-color="#2a3a5e"}
+
+## Mieux que le rectangle ?
+
+On voudrait des quadratures plus fines :
+
+- **rectangle du milieu** → demande $x(t_k + h/2)$… inconnu
+- **trapèze** → demande $x(t_{k+1})$… inconnu
+
+::: {.callout-tip}
+**Idée clé — prédicteur / correcteur :**
+on **estime** d'abord la valeur manquante par un pas d'Euler bon marché (prédicteur),
+puis on l'utilise dans la bonne quadrature (correcteur).
+:::
+
+C'est le principe de **toutes** les méthodes de Runge-Kutta.
+
+## Quadrature du milieu → Point milieu
+
+Quadrature visée : $\displaystyle \int_{t_k}^{t_{k+1}} f\,dt \approx h\,f\bigl(x(t_k+\tfrac h2),\,t_k+\tfrac h2\bigr)$
+
+$$\begin{aligned}
+x_{\text{mil}} &= x_k + \tfrac{h}{2}\, f(x_k, t_k) && \text{(prédicteur : demi-Euler)}\\
+x_{k+1} &= x_k + h\, f\bigl(x_{\text{mil}},\ t_k+\tfrac{h}{2}\bigr) && \text{(correcteur)}
+\end{aligned}$$
+
+Soit $\varphi(x,t,h) = f\!\left(x + \tfrac h2 f(x,t),\ t+\tfrac h2\right)$ — précision « ordre 2 ».
+
+## Quadrature du trapèze → Heun
+
+Quadrature visée : $\displaystyle \int_{t_k}^{t_{k+1}} f\,dt \approx \tfrac{h}{2}\bigl(f_k + f_{k+1}\bigr)$
+
+$$\begin{aligned}
+k_1 &= f(x_k, t_k)\\
+k_2 &= f\bigl(x_k + h\,k_1,\ t_k + h\bigr) && \text{(pente prédite à l'arrivée)}\\
+x_{k+1} &= x_k + \tfrac{h}{2}(k_1 + k_2)
+\end{aligned}$$
+
+::: {.callout-note}
+On **moyenne** la pente de départ et la pente prédite à l'arrivée : c'est l'esprit du trapèze.
+:::
+
+# Vue unifiée : Runge-Kutta {background-color="#2a3a5e"}
+
+## Combiner des pentes
+
+Même moule partout : évaluer $f$ (des **pentes** $k_i$) en quelques points, puis les **combiner** :
+
+$$k_i = f\!\Bigl(x + h\sum_{j<i} a_{ij} k_j,\ t + c_i h\Bigr), \qquad
+x_{k+1} = x_k + h\sum_{i=1}^{s} b_i\, k_i$$
+
+::: {.callout-tip}
+« Trouver une méthode » = choisir les coefficients $a_{ij}, c_i, b_i$ — rangés dans un **tableau de Butcher**.
+:::
+
+## Les tableaux de Butcher
+
+::: {.columns}
+::: {.column width="50%"}
+**Euler**
+$$\begin{array}{c|c} 0 & \\ \hline & 1 \end{array}$$
+
+**Point milieu**
+$$\begin{array}{c|cc} 0 & & \\ \tfrac12 & \tfrac12 & \\ \hline & 0 & 1 \end{array}$$
+:::
+::: {.column width="50%"}
+**Heun**
+$$\begin{array}{c|cc} 0 & & \\ 1 & 1 & \\ \hline & \tfrac12 & \tfrac12 \end{array}$$
+
+**RK4**
+$$\begin{array}{c|cccc} 0 & & & & \\ \tfrac12 & \tfrac12 & & & \\ \tfrac12 & 0 & \tfrac12 & & \\ 1 & 0 & 0 & 1 \\ \hline & \tfrac16 & \tfrac13 & \tfrac13 & \tfrac16 \end{array}$$
+:::
+:::
+
+## RK4 → quadrature de Simpson
+
+Simpson pondère gauche, milieu (×2), droite par $\tfrac16,\tfrac46,\tfrac16$. On prédit milieu et arrivée en cascade → **4 pentes** :
+
+$$\begin{aligned}
+k_1 &= f(x_k, t_k) & k_2 &= f(x_k + \tfrac h2 k_1,\ t_k+\tfrac h2)\\
+k_3 &= f(x_k + \tfrac h2 k_2,\ t_k+\tfrac h2) & k_4 &= f(x_k + h k_3,\ t_k+h)
+\end{aligned}$$
+
+$$x_{k+1} = x_k + \tfrac{h}{6}\,(k_1 + 2k_2 + 2k_3 + k_4)$$
+
+Poids de Simpson $(\tfrac16,\tfrac26,\tfrac26,\tfrac16)$ → précision « ordre 4 ».
+
+## On vérifie : plus la quadrature est fine, mieux ça colle
+
+```{python}
+#| code-fold: true
+def avance(phi, x0, t):
+    x = np.zeros(len(t)); x[0] = x0
+    for k in range(len(t)-1):
+        h = t[k+1]-t[k]; x[k+1] = x[k] + h*phi(x[k], t[k], h)
+    return x
+
+f = lambda x, t: x                                   # x'=x, exact e^t
+euler = lambda x,t,h: f(x,t)
+milieu = lambda x,t,h: f(x + h/2*f(x,t), t+h/2)
+def rk4(x,t,h):
+    k1=f(x,t); k2=f(x+h/2*k1,t+h/2); k3=f(x+h/2*k2,t+h/2); k4=f(x+h*k3,t+h)
+    return (k1+2*k2+2*k3+k4)/6
+
+t = np.linspace(0, 3, 13); tf = np.linspace(0, 3, 300)
+fig, ax = plt.subplots(figsize=(7, 3.2))
+ax.plot(tf, np.exp(tf), color="#e6edf3", lw=2.4, label="exact $e^t$")
+ax.plot(t, avance(euler,1,t),  "o--", color="#f87171", label="Euler (rectangle)")
+ax.plot(t, avance(milieu,1,t), "s--", color="#34d399", label="Point milieu")
+ax.plot(t, avance(rk4,1,t),    "^--", color="#fbbf24", label="RK4 (Simpson)")
+ax.legend(fontsize=9); ax.grid(alpha=.3); ax.set(xlabel="t", ylabel="x")
+plt.show()
+```
+
+## La recette pour « trouver » une méthode {.scrollable}
+
+| Approximation de l'aire | Verrou | Méthode |
+|-------------------------|--------|---------|
+| Rectangle gauche | — | **Euler explicite** |
+| Rectangle droit | $x_{k+1}$ → implicite | **Euler implicite** |
+| Rectangle du milieu | milieu prédit (demi-Euler) | **Point milieu** |
+| Trapèze | arrivée prédite (Euler) | **Heun** |
+| Simpson | prédictions en cascade | **RK4** |
+
+::: {.callout-note}
+**Recette :** ① relation exacte $\int f\,dt$ → ② choisir une quadrature → ③ repérer la valeur inconnue → ④ la **prédire** puis **corriger** → ⑤ résumé par un tableau de Butcher.
+:::
+
+# Questions ?
+
+::: {.notes}
+Touche B : tableau noir. Touche C : annoter la slide.
+:::

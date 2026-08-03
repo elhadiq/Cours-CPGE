@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>Exercices 4. Les Fonctions - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="https://elhadiq.github.io/sup/exercices/04-les-fonctions.html" rel="canonical"/><meta content="Les Fonctions — Partie I - Fondamentaux Python · Chapitre 4 · Fiche d'exercices. 8 exercices corriges · difficulte croissante." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="Exercices 4. Les Fonctions - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Les Fonctions — Partie I - Fondamentaux Python · Chapitre 4 · Fiche d'exercices. 8 exercices corriges · difficulte croissante." property="og:description"/><meta content="https://elhadiq.github.io/sup/exercices/04-les-fonctions.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Fiche d'exercices</div><span class="course-code">Programme officiel</span></div></header>
+<section class="lesson-hero"><div class="container"><div class="lesson-label">Partie I - Fondamentaux Python · Chapitre 4 · Fiche d'exercices</div><h1>Les Fonctions</h1><div class="lesson-sub">8 exercices corriges · difficulte croissante</div></div></section>
+<main class="lesson-content">
+<p>Toutes les fonctions demandees doivent etre accompagnees d'une docstring precisant leur
+specification et de tests par <code>assert</code>.</p>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 1</span><strong>Effets de bord : predire l'etat final</strong><span class="diff d1">Application</span></div>
+<p>Que vaut <code>x</code> apres chaque fragment ? Justifier.</p>
+<pre><code class="language-python">a) def f(n): n = n * 2
+   x = 3; f(x)
+
+b) def f(t): t.append(0)
+   x = [1]; f(x)
+
+c) def f(t): t = t + [0]
+   x = [1]; f(x)
+
+d) def f(t): t[0] = 99
+   x = [1, 2]; f(x)
+
+e) def f(s): s = s.upper()
+   x = "ab"; f(x)
+
+f) def f(t): return t.sort()
+   x = [3, 1]; y = f(x)</code></pre>
+<details class="sol"><summary>Afficher le corrige</summary>
+<table>
+<thead><tr><th></th><th>Valeur de <code>x</code></th><th>Explication</th></tr></thead>
+<tbody>
+<tr><td>a</td><td><code>3</code></td><td><code>int</code> immuable ; <code>n</code> est un nom local reaffecte</td></tr>
+<tr><td>b</td><td><code>[1, 0]</code></td><td><code>append</code> modifie l'objet lui-meme</td></tr>
+<tr><td>c</td><td><code>[1]</code></td><td><code>t + [0]</code> cree une <em>nouvelle</em> liste, affectee au nom local</td></tr>
+<tr><td>d</td><td><code>[99, 2]</code></td><td>affectation d'une case : modification en place</td></tr>
+<tr><td>e</td><td><code>"ab"</code></td><td>les chaines sont immuables ; <code>upper</code> renvoie une copie</td></tr>
+<tr><td>f</td><td><code>[1, 3]</code>, et <code>y</code> vaut <code>None</code></td>
+<td><code>sort</code> trie en place et renvoie <code>None</code></td></tr>
+</tbody></table>
+<div class="box tip"><span class="box-title">Regle mnemotechnique</span>
+<p>Une <em>affectation</em> <code>t = ...</code> dans la fonction ne sort jamais. Une
+<em>mutation</em> <code>t.append(...)</code>, <code>t[i] = ...</code>, <code>t.sort()</code>
+sort toujours (si l'objet est mutable).</p></div>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 2</span><strong>Primalite et decomposition en facteurs premiers</strong><span class="diff d2">Entrainement</span></div>
+<ol>
+<li>Ecrire <code>est_premier(n)</code> renvoyant un booleen.</li>
+<li>Ecrire <code>premiers_jusqua(n)</code> renvoyant la liste des nombres premiers \(\le n\), en
+reutilisant la fonction precedente.</li>
+<li>Ecrire <code>nieme_premier(k)</code> renvoyant le \(k\)-ieme nombre premier
+(<code>nieme_premier(1)</code> vaut 2).</li>
+<li>Ecrire <code>decomposition(n)</code> renvoyant la liste des facteurs premiers de \(n\) avec
+repetition : <code>decomposition(360)</code> vaut <code>[2, 2, 2, 3, 3, 5]</code>.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def est_premier(n):
+    """n est-il un nombre premier ? n entier quelconque."""
+    if n &lt; 2:
+        return False
+    if n % 2 == 0:
+        return n == 2
+    d = 3
+    while d * d &lt;= n:
+        if n % d == 0:
+            return False
+        d += 2                    # seuls les diviseurs impairs restent a tester
+    return True
+
+def premiers_jusqua(n):
+    """Liste croissante des nombres premiers &lt;= n."""
+    return [k for k in range(2, n + 1) if est_premier(k)]
+
+def nieme_premier(k):
+    """k-ieme nombre premier, k &gt;= 1."""
+    compte, n = 0, 1
+    while compte &lt; k:
+        n += 1
+        if est_premier(n):
+            compte += 1
+    return n
+
+def decomposition(n):
+    """Facteurs premiers de n &gt;= 2, avec multiplicite, en ordre croissant."""
+    facteurs = []
+    d = 2
+    while d * d &lt;= n:
+        while n % d == 0:         # on epuise le facteur d
+            facteurs.append(d)
+            n //= d
+        d += 1
+    if n &gt; 1:                     # reste un facteur premier &gt; sqrt(n initial)
+        facteurs.append(n)
+    return facteurs
+
+assert premiers_jusqua(20) == [2, 3, 5, 7, 11, 13, 17, 19]
+assert nieme_premier(1) == 2 and nieme_premier(100) == 541
+assert decomposition(360) == [2, 2, 2, 3, 3, 5]
+assert decomposition(97) == [97]
+from math import prod
+for n in range(2, 2000):
+    assert prod(decomposition(n)) == n</code></pre>
+<p>Dans <code>decomposition</code>, le test final <code>if n &gt; 1</code> est indispensable :
+apres la boucle, ce qui reste de <code>n</code> est soit 1, soit un facteur premier superieur a
+la racine de la valeur courante (par exemple pour \(n = 2\cdot 97\)).</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 3</span><strong>Reecrire les fonctions natives</strong><span class="diff d1">Application</span></div>
+<p>Ecrire, sans utiliser les fonctions natives correspondantes :</p>
+<ol>
+<li><code>mon_max(t)</code> : maximum d'une liste non vide.</li>
+<li><code>mon_sum(t)</code> : somme des elements.</li>
+<li><code>mon_abs(x)</code>, <code>mon_min(a, b)</code>.</li>
+<li><code>moyenne_ponderee(valeurs, poids)</code> : \(\frac{\sum v_i p_i}{\sum p_i}\), avec
+verification que les deux listes ont meme longueur et que la somme des poids est non nulle.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def mon_max(t):
+    """Plus grand element de la liste non vide t."""
+    m = t[0]
+    for x in t:
+        if x &gt; m:
+            m = x
+    return m
+
+def mon_sum(t):
+    """Somme des elements de t (0 si t est vide)."""
+    s = 0
+    for x in t:
+        s += x
+    return s
+
+def mon_abs(x):
+    return x if x &gt;= 0 else -x
+
+def mon_min(a, b):
+    return a if a &lt; b else b
+
+def moyenne_ponderee(valeurs, poids):
+    """Moyenne de valeurs ponderee par poids.
+
+    Preconditions : meme longueur, somme des poids non nulle.
+    Renvoie None si elles ne sont pas verifiees.
+    """
+    if len(valeurs) != len(poids) or len(valeurs) == 0:
+        return None
+    total = mon_sum(poids)
+    if total == 0:
+        return None
+    s = 0
+    for i in range(len(valeurs)):
+        s += valeurs[i] * poids[i]
+    return s / total
+
+assert mon_max([-5, -2, -9]) == -2
+assert mon_sum([]) == 0
+assert moyenne_ponderee([12, 16], [1, 3]) == 15.0
+assert moyenne_ponderee([1], [0]) is None</code></pre>
+<p>Noter que <code>mon_sum([])</code> vaut 0 (element neutre) alors que <code>mon_max([])</code>
+n'a pas de sens : d'ou la precondition « liste non vide », qu'il faut expliciter.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 4</span><strong>Le piege de la valeur par defaut mutable</strong><span class="diff d2">Entrainement</span></div>
+<p>On considere :</p>
+<pre><code class="language-python">def mystere(t, x=[]):
+    x.append(t)
+    return x
+
+print(mystere(1))
+print(mystere(2))
+print(mystere(3, []))
+print(mystere(4))</code></pre>
+<ol>
+<li>Predire l'affichage, puis verifier.</li>
+<li>Expliquer precisement le mecanisme.</li>
+<li>Corriger la fonction.</li>
+<li>Existe-t-il des cas ou une valeur par defaut mutable est acceptable ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1.</strong></p>
+<pre><code>[1]
+[1, 2]
+[3]
+[1, 2, 4]</code></pre>
+<p><strong>2.</strong> L'expression <code>[]</code> qui sert de valeur par defaut est evaluee
+<strong>une seule fois</strong>, au moment ou l'instruction <code>def</code> est executee. La
+liste ainsi creee est stockee dans l'attribut <code>mystere.__defaults__</code> et
+<em>reutilisee</em> a chaque appel omettant l'argument. Les appels 1, 2 et 4 partagent donc la
+meme liste, qui s'allonge. Le troisieme appel fournit explicitement une nouvelle liste, sans
+effet sur celle par defaut.</p>
+<pre><code class="language-python">print(mystere.__defaults__)     # ([1, 2, 4],)  : la liste partagee</code></pre>
+<p><strong>3.</strong></p>
+<pre><code class="language-python">def correcte(t, x=None):
+    """x=None signifie 'liste vide neuve a chaque appel'."""
+    if x is None:
+        x = []
+    x.append(t)
+    return x</code></pre>
+<p><strong>4.</strong> Oui, si la valeur par defaut n'est jamais modifiee, ou si le partage est
+precisement l'effet recherche (memoisation par cache partage, compteur d'appels). Mais il faut
+alors le documenter explicitement, car c'est contre-intuitif :</p>
+<pre><code class="language-python">def fib(n, cache={0: 0, 1: 1}):
+    """Le cache partage entre les appels est ici volontaire (memoisation)."""
+    if n not in cache:
+        cache[n] = fib(n-1, cache) + fib(n-2, cache)
+    return cache[n]</code></pre>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 5</span><strong>Fonctions d'ordre superieur et point fixe</strong><span class="diff d3">Approfondissement</span></div>
+<p>Une fonction \(f\) etant donnee, ecrire les fonctions suivantes qui prennent
+<code>f</code> en parametre :</p>
+<ol>
+<li><code>tabule(f, a, b, n)</code> : liste des \(f(a + k h)\) pour \(k = 0..n\), \(h=(b-a)/n\).</li>
+<li><code>compose(f, g)</code> : renvoie la fonction \(x \mapsto f(g(x))\).</li>
+<li><code>iterer(f, n)</code> : renvoie \(f^{\circ n}\), c'est-a-dire \(f\) composee \(n\) fois
+avec elle-meme (\(f^{\circ 0} = \mathrm{id}\)).</li>
+<li><code>point_fixe(f, x0, eps, nmax)</code> : itere \(x_{k+1} = f(x_k)\) jusqu'a
+\(|x_{k+1}-x_k| &lt; \varepsilon\) ou \(n_{\max}\) iterations. Tester sur
+\(f(x)=\cos x\).</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def tabule(f, a, b, n):
+    """Valeurs de f en n+1 points equirepartis de [a, b]."""
+    h = (b - a) / n
+    return [f(a + k*h) for k in range(n + 1)]
+
+def compose(f, g):
+    """Renvoie la fonction x -&gt; f(g(x))."""
+    def h(x):
+        return f(g(x))
+    return h
+
+def iterer(f, n):
+    """Renvoie f o f o ... o f (n fois). n = 0 donne l'identite."""
+    def h(x):
+        for _ in range(n):
+            x = f(x)
+        return x
+    return h
+
+def point_fixe(f, x0, eps=1e-12, nmax=1000):
+    """Iteration de point fixe. Renvoie (x, nb_iterations, convergence)."""
+    x = x0
+    for k in range(1, nmax + 1):
+        y = f(x)
+        if abs(y - x) &lt; eps:
+            return y, k, True
+        x = y
+    return x, nmax, False
+
+from math import cos, sqrt
+carre = lambda x: x*x
+assert compose(carre, lambda x: x + 1)(3) == 16      # (3+1)^2
+assert iterer(lambda x: 2*x, 5)(1) == 32             # 2^5
+assert iterer(carre, 0)(7) == 7                      # identite
+
+x, k, ok = point_fixe(cos, 1.0)
+print(x, k, ok)      # 0.7390851332151607  (le "nombre de Dottie"), ~90 iterations</code></pre>
+<div class="box tip"><span class="box-title">Notion — fonction d'ordre superieur</span>
+<p>Une fonction qui prend une fonction en argument ou en renvoie une est dite <strong>d'ordre
+superieur</strong>. C'est possible parce qu'en Python les fonctions sont des objets de premiere
+classe : on peut les affecter, les stocker dans une liste, les passer en parametre. Cette idee
+est reutilisee pour les cles de tri (<code>key=</code>) et pour les methodes numeriques des
+chapitres 21 a 23, ou l'on passe la fonction a integrer ou a annuler.</p></div>
+<p>La convergence de \(x_{k+1} = \cos(x_k)\) est garantie par le theoreme du point fixe :
+\(\cos\) est \(k\)-lipschitzienne de rapport \(|\sin| \le \sin(1) \approx 0{,}84 &lt; 1\) sur
+\([0,1]\), qui est stable par \(\cos\). La convergence est <em>lineaire</em>, d'ou le nombre
+eleve d'iterations ; la methode de Newton (chapitre 21) fera bien mieux.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 6</span><strong>Un module de calcul polynomial</strong><span class="diff d3">Approfondissement</span></div>
+<p>Ecrire un module de gestion de polynomes representes par la liste de leurs coefficients,
+\(P = \sum a_i X^i\) etant code par <code>[a0, a1, ..., an]</code>.</p>
+<ol>
+<li><code>evalue(P, x)</code> par le schema de Horner.</li>
+<li><code>somme(P, Q)</code> et <code>produit(P, Q)</code>.</li>
+<li><code>derive(P)</code>.</li>
+<li>Verifier sur des exemples que \((PQ)' = P'Q + PQ'\).</li>
+<li>Quelle est la complexite de <code>produit</code> ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def evalue(P, x):
+    """Valeur en x du polynome P = [a0, a1, ..., an], par Horner. n multiplications."""
+    v = 0
+    for a in reversed(P):
+        v = v * x + a
+    return v
+
+def somme(P, Q):
+    """Somme de deux polynomes."""
+    n = max(len(P), len(Q))
+    R = [0] * n
+    for i, a in enumerate(P):
+        R[i] += a
+    for i, a in enumerate(Q):
+        R[i] += a
+    return R
+
+def produit(P, Q):
+    """Produit de deux polynomes (algorithme naif)."""
+    if not P or not Q:
+        return []
+    R = [0] * (len(P) + len(Q) - 1)
+    for i, a in enumerate(P):
+        for j, b in enumerate(Q):
+            R[i + j] += a * b
+    return R
+
+def derive(P):
+    """Polynome derive."""
+    return [i * P[i] for i in range(1, len(P))]
+
+P = [1, 2, 3]        # 1 + 2X + 3X^2
+Q = [0, 1]           # X
+assert evalue(P, 2) == 1 + 4 + 12
+assert somme(P, Q) == [1, 3, 3]
+assert produit(P, Q) == [0, 1, 2, 3]
+assert derive(P) == [2, 6]
+
+# (PQ)' = P'Q + PQ'
+import random
+for _ in range(200):
+    A = [random.randint(-5, 5) for _ in range(random.randint(1, 6))]
+    B = [random.randint(-5, 5) for _ in range(random.randint(1, 6))]
+    g = derive(produit(A, B))
+    d = somme(produit(derive(A), B), produit(A, derive(B)))
+    g += [0] * (len(d) - len(g))
+    d += [0] * (len(g) - len(d))
+    assert g == d
+print("formule de Leibniz verifiee")</code></pre>
+<p><strong>5.</strong> La double boucle de <code>produit</code> effectue exactement
+\(\deg P \cdot \deg Q\) multiplications, soit \(\Theta(nm)\) et \(\Theta(n^2)\) pour deux
+polynomes de meme degre. L'algorithme de Karatsuba abaisse ce cout a
+\(\Theta(n^{\log_2 3}) \approx \Theta(n^{1{,}585})\), et la transformee de Fourier rapide a
+\(\Theta(n\log n)\).</p>
+<p>Le schema de Horner, lui, n'utilise que \(n\) multiplications et \(n\) additions pour evaluer
+un polynome de degre \(n\), contre \(\Theta(n^2)\) pour la methode naive qui recalcule chaque
+\(x^i\). On peut montrer que \(n\) multiplications sont necessaires : Horner est optimal.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 7</span><strong>Ecrire son propre banc de tests</strong><span class="diff d2">Entrainement</span></div>
+<p>On veut ecrire un mini-systeme de test.</p>
+<ol>
+<li>Ecrire <code>verifie(nom, obtenu, attendu)</code> qui affiche <code>OK</code> ou un message
+d'erreur detaille, et renvoie un booleen.</li>
+<li>Ecrire <code>lance_tests(f, cas)</code> ou <code>cas</code> est une liste de couples
+<code>(arguments, resultat_attendu)</code>, qui applique <code>f</code> et compte les
+reussites.</li>
+<li>L'appliquer a une fonction <code>fibonacci(n)</code>.</li>
+<li>Que se passe-t-il si <code>f</code> leve une exception ? Rendre <code>lance_tests</code>
+robuste.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def verifie(nom, obtenu, attendu):
+    """Compare obtenu et attendu, affiche le resultat, renvoie un booleen."""
+    if obtenu == attendu:
+        print(f"  OK   {nom}")
+        return True
+    print(f"  ECHEC {nom} : obtenu {obtenu!r}, attendu {attendu!r}")
+    return False
+
+def lance_tests(f, cas):
+    """cas : liste de (tuple_arguments, resultat_attendu). Renvoie (reussis, total)."""
+    reussis = 0
+    print(f"Tests de {f.__name__} :")
+    for args, attendu in cas:
+        nom = f"{f.__name__}{args}"
+        try:
+            obtenu = f(*args)
+        except Exception as e:
+            print(f"  ERREUR {nom} : {type(e).__name__} : {e}")
+            continue
+        if verifie(nom, obtenu, attendu):
+            reussis += 1
+    print(f"=&gt; {reussis}/{len(cas)} tests reussis\n")
+    return reussis, len(cas)
+
+def fibonacci(n):
+    """n-ieme terme de la suite de Fibonacci, F(0)=0, F(1)=1."""
+    if n &lt; 0:
+        raise ValueError("n doit etre positif")
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+lance_tests(fibonacci, [
+    ((0,), 0), ((1,), 1), ((10,), 55), ((30,), 832040),
+    ((-1,), None),          # provoque volontairement une exception
+    ((5,), 999),            # echec volontaire
+])</code></pre>
+<pre><code>Tests de fibonacci :
+  OK   fibonacci(0,)
+  OK   fibonacci(1,)
+  OK   fibonacci(10,)
+  OK   fibonacci(30,)
+  ERREUR fibonacci(-1,) : ValueError : n doit etre positif
+  ECHEC fibonacci(5,) : obtenu 5, attendu 999
+=&gt; 4/6 tests reussis</code></pre>
+<p><strong>4.</strong> Sans le bloc <code>try / except</code>, la premiere exception
+interromprait toute la campagne de tests. Le capturer permet de signaler l'anomalie et de
+poursuivre. Noter <code>f.__name__</code> qui donne le nom de la fonction, et
+<code>f(*args)</code> qui <em>deballe</em> le tuple d'arguments.</p>
+<div class="box tip"><span class="box-title">Bonne pratique</span>
+<p>En Python, on utilise en pratique le module <code>unittest</code> ou
+<code>pytest</code>. En CPGE, un simple <code>assert</code> suffit : il est concis et leve
+<code>AssertionError</code> en pointant la ligne fautive.</p></div>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 8</span><strong>Memoisation et comptage de chemins</strong><span class="diff d4">Concours</span></div>
+<p><em>Type concours.</em> Une fonction \(f\) est dite <strong>memoisee</strong> si elle
+conserve les resultats deja calcules pour ne pas les recalculer.</p>
+<ol>
+<li>Ecrire <code>memoise(f)</code> qui prend une fonction d'un argument entier et renvoie une
+version memoisee.</li>
+<li>L'appliquer a une fonction de comptage des chemins dans une grille : \(C(i,j)\) est le
+nombre de chemins allant de \((0,0)\) a \((i,j)\) par pas unitaires vers la droite ou vers le
+haut. Etablir la relation de recurrence.</li>
+<li>Sans memoisation, montrer que le nombre d'appels pour calculer \(C(n,n)\) est au moins
+\(\binom{2n}{n}\). Avec memoisation, quel est le cout ?</li>
+<li>Verifier que \(C(i,j) = \binom{i+j}{i}\).</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def memoise(f):
+    """Renvoie une version memoisee de f (fonction d'un ou plusieurs arguments hachables)."""
+    cache = {}
+    def g(*args):
+        if args not in cache:
+            cache[args] = f(*args)
+        return cache[args]
+    g.cache = cache          # accessible pour l'inspection
+    g.__name__ = "memo_" + f.__name__
+    return g</code></pre>
+<p><strong>2.</strong> Pour atteindre \((i,j)\), le dernier pas vient soit de \((i-1,j)\), soit
+de \((i,j-1)\). Ces deux familles de chemins sont disjointes et les recouvrent toutes, d'ou
+\[ C(i,j) = C(i-1,j) + C(i,j-1), \qquad C(i,0) = C(0,j) = 1. \]</p>
+<pre><code class="language-python">appels = 0
+
+def chemins(i, j):
+    global appels
+    appels += 1
+    if i == 0 or j == 0:
+        return 1
+    return chemins(i-1, j) + chemins(i, j-1)
+
+appels = 0; chemins(10, 10); print(appels)        # 369511 appels
+
+chemins_memo = memoise(chemins)
+appels = 0; print(chemins_memo(10, 10), appels)   # 184756, et bien moins d'appels</code></pre>
+<p><strong>3.</strong> Sans memoisation, l'arbre des appels a exactement \(C(n,n)\) feuilles
+(chaque feuille correspond a un chemin complet, puisque le calcul explore un a un tous les
+chemins). Un arbre binaire a \(F\) feuilles ayant au moins \(F\) noeuds internes lorsque chaque
+noeud interne a deux fils, le nombre total d'appels est \(\ge 2C(n,n) - 1\), avec
+\(C(n,n) = \binom{2n}{n} \sim \frac{4^n}{\sqrt{\pi n}}\) : croissance <strong>exponentielle</strong>.</p>
+<p>Avec memoisation, chaque couple \((i,j)\) de la grille n'est calcule qu'une fois, et son calcul
+coute \(O(1)\) : le total est \(\Theta(n^2)\) operations et \(\Theta(n^2)\) memoire. On passe de
+\(4^n\) a \(n^2\).</p>
+<p><strong>4.</strong> Un chemin de \((0,0)\) a \((i,j)\) est une suite de \(i+j\) pas dont
+exactement \(i\) sont horizontaux : il est entierement determine par le choix des positions de
+ces \(i\) pas parmi \(i+j\). D'ou \(C(i,j) = \binom{i+j}{i}\).</p>
+<pre><code class="language-python">from math import comb
+for i in range(9):
+    for j in range(9):
+        assert chemins_memo(i, j) == comb(i + j, i)
+print("formule verifiee")</code></pre>
+<div class="box tip"><span class="box-title">A retenir</span>
+<p>La memoisation transforme un algorithme recursif exponentiel en algorithme polynomial des que
+le nombre de sous-problemes <em>distincts</em> est polynomial. C'est le principe de la
+<strong>programmation dynamique descendante</strong>. Python fournit le decorateur
+<code>functools.lru_cache</code> qui fait exactement cela.</p></div>
+</details></div>
+<div class="exo-banner"><div><strong>Retour au cours</strong><span>Chapitre 4 — Les Fonctions</span></div><a href="../lecons/04-les-fonctions.html">Relire le cours →</a></div>
+</main>
+<footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

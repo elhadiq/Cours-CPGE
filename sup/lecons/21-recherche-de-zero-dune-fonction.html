@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>21. Recherche de zéro d’une fonction - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="https://elhadiq.github.io/sup/lecons/21-recherche-de-zero-dune-fonction.html" rel="canonical"/><meta content="Recherche de zéro d’une fonction — Partie IV - Calcul scientifique · Chapitre 21. 3 sections de cours · fiche d'exercices corrigee." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="21. Recherche de zéro d’une fonction - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Recherche de zéro d’une fonction — Partie IV - Calcul scientifique · Chapitre 21. 3 sections de cours · fiche d'exercices corrigee." property="og:description"/><meta content="https://elhadiq.github.io/sup/lecons/21-recherche-de-zero-dune-fonction.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Manuel</div><span class="course-code">Programme officiel</span></div></header><section class="lesson-hero"><div class="container"><div class="lesson-label">Partie IV - Calcul scientifique · Chapitre 21</div><h1>Recherche de zéro d’une fonction</h1><div class="lesson-sub">3 sections de cours · fiche d'exercices corrigee</div></div></section><main class="lesson-content"><section class="lesson-page"><h2 class="lesson-page-title"><span class="num">1</span><span>Dichotomie et methode de Newton</span></h2>
+<div class="box def"><span class="box-title">Le probleme</span>
+<p>Etant donne \(f : [a,b] \to \mathbb R\), trouver \(\ell\) tel que \(f(\ell) = 0\).</p>
+<p>Toute equation \(g(x) = h(x)\) se ramene a ce probleme en posant \(f = g - h\). Or la plupart
+des equations n'ont pas de solution exprimable : \(\cos x = x\), \(xe^x = 1\),
+\(x^5 - x - 1 = 0\) (theoreme d'Abel : pas de radicaux au-dela du degre 4). Le calcul approche
+est donc la regle, pas l'exception.</p></div>
+<div class="box prop"><span class="box-title">Theoreme des valeurs intermediaires</span>
+<p>Si \(f\) est <strong>continue</strong> sur \([a,b]\) et si \(f(a)f(b) &lt; 0\), alors il existe
+\(\ell \in\;]a,b[\) tel que \(f(\ell) = 0\). Si de plus \(f\) est strictement monotone, ce zero
+est unique.</p>
+<p>C'est ce theoreme qui fonde la methode de dichotomie : il garantit qu'un changement de signe
+enferme une racine.</p></div>
+<h3>Methode de dichotomie</h3>
+<div class="box method"><span class="box-title">Principe</span>
+<p>On maintient un intervalle \([a,b]\) contenant une racine (signes opposes aux bornes). A chaque
+etape, on evalue \(f\) au milieu \(m\) et l'on conserve la moitie ou le changement de signe
+persiste. La longueur de l'intervalle est divisee par 2 a chaque iteration.</p></div>
+<pre><code class="language-python">def dichotomie(f, a, b, eps=1e-12, nmax=200):
+    """Zero de f dans [a,b]. Precondition : f continue et f(a)*f(b) &lt; 0.
+
+    Renvoie (racine, nombre d'iterations).
+    """
+    fa, fb = f(a), f(b)
+    if fa == 0: return a, 0
+    if fb == 0: return b, 0
+    if fa * fb &gt; 0:
+        raise ValueError("f(a) et f(b) doivent etre de signes opposes")
+    n = 0
+    while b - a &gt; eps and n &lt; nmax:
+        m = (a + b) / 2
+        fm = f(m)
+        if fm == 0:
+            return m, n
+        if fa * fm &lt; 0:
+            b = m                      # le zero est dans [a, m]
+        else:
+            a, fa = m, fm              # il est dans [m, b]
+        n += 1
+    return (a + b) / 2, n
+
+from math import cos
+r, n = dichotomie(lambda x: cos(x) - x, 0, 1)
+print(f"{r:.15f} en {n} iterations")     # 0.739085133215161 en 40 iterations</code></pre>
+<div class="box prop"><span class="box-title">Analyse</span>
+<p><strong>Terminaison et vitesse</strong> : apres \(n\) iterations,
+\(b_n - a_n = \dfrac{b_0-a_0}{2^n}\), donc
+\[ |x_n - \ell| \le \frac{b_0-a_0}{2^{n+1}}, \qquad
+   n \ge \log_2\!\left(\frac{b_0-a_0}{\varepsilon}\right). \]
+Pour \(b_0-a_0 = 1\) et \(\varepsilon = 10^{-15}\) : 50 iterations. La convergence est
+<strong>lineaire de rapport \(1/2\)</strong> : on gagne 1 bit, soit environ 0,3 decimale, par
+iteration.</p>
+<p><strong>Invariant</strong> : « \(f(a)f(b) &lt; 0\), donc \([a,b]\) contient un zero de
+\(f\) ». Il est preserve par construction, et le variant \(b - a\) tend vers 0 : la methode est
+totalement correcte.</p></div>
+<div class="box tip"><span class="box-title">Forces et faiblesses</span>
+<table>
+<thead><tr><th>Avantages</th><th>Inconvenients</th></tr></thead>
+<tbody>
+<tr><td>convergence <strong>garantie</strong> sous ses hypotheses</td><td>lente (lineaire)</td></tr>
+<tr><td>ne demande que la continuite</td><td>exige un changement de signe (rate les racines
+    doubles)</td></tr>
+<tr><td>erreur majoree <em>a priori</em></td><td>ne se generalise pas a la dimension
+    superieure</td></tr>
+<tr><td>insensible aux pathologies de \(f'\)</td><td>n'exploite pas la regularite de \(f\)</td></tr>
+</tbody></table></div>
+<h3>Methode de Newton</h3>
+<div class="box method"><span class="box-title">Principe</span>
+<p>On remplace \(f\) par sa <strong>tangente</strong> au point courant, et l'on prend pour
+nouvelle approximation le zero de cette tangente. La tangente en \(x_n\) a pour equation
+\(y = f(x_n) + f'(x_n)(x - x_n)\), qui s'annule en</p>
+<p>\[ \boxed{\;x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}.\;} \]</p></div>
+<pre><code class="language-python">def newton(f, fp, x0, eps=1e-14, nmax=100):
+    """Zero de f par la methode de Newton. fp est la derivee.
+
+    Renvoie (racine, nombre d'iterations, convergence).
+    """
+    x = x0
+    for n in range(1, nmax + 1):
+        d = fp(x)
+        if d == 0:
+            return x, n, False           # tangente horizontale : echec
+        x_nouveau = x - f(x) / d
+        if abs(x_nouveau - x) &lt; eps * max(1.0, abs(x_nouveau)):
+            return x_nouveau, n, True
+        x = x_nouveau
+    return x, nmax, False
+
+from math import cos, sin
+r, n, ok = newton(lambda x: cos(x) - x, lambda x: -sin(x) - 1, 1.0)
+print(f"{r:.15f} en {n} iterations")     # 0.739085133215161 en 5 iterations</code></pre>
+<div class="box prop"><span class="box-title">Theoreme de convergence quadratique</span>
+<p>Soit \(\ell\) un zero <strong>simple</strong> de \(f\) (\(f'(\ell) \ne 0\)), \(f\) de classe
+\(\mathcal C^2\) au voisinage de \(\ell\). Alors il existe \(\delta &gt; 0\) tel que, pour tout
+\(x_0 \in [\ell-\delta, \ell+\delta]\), la suite de Newton converge vers \(\ell\) et
+\[ |x_{n+1} - \ell| \;\le\; K\,|x_n - \ell|^2, \qquad
+   K = \frac{\max|f''|}{2\min|f'|}. \]</p>
+<div class="box proof"><span class="box-title">Demonstration</span>
+<p>La formule de Taylor-Lagrange a l'ordre 2 entre \(x_n\) et \(\ell\) donne l'existence de
+\(\xi\) entre les deux tels que
+\[ 0 = f(\ell) = f(x_n) + (\ell - x_n)f'(x_n) + \frac{(\ell-x_n)^2}{2}f''(\xi). \]
+En divisant par \(f'(x_n)\) (non nul au voisinage de \(\ell\)) :
+\[ 0 = \frac{f(x_n)}{f'(x_n)} + \ell - x_n + \frac{(\ell-x_n)^2}{2}\frac{f''(\xi)}{f'(x_n)}. \]
+Or \(x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}\), donc
+\[ \ell - x_{n+1} = -\frac{(\ell-x_n)^2}{2}\frac{f''(\xi)}{f'(x_n)}, \]
+d'ou \(|x_{n+1}-\ell| \le K|x_n-\ell|^2\) en majorant.</p></div>
+<p><strong>Interpretation</strong> : le nombre de decimales exactes <strong>double</strong> a
+chaque iteration. Partant de 1 decimale : 2, 4, 8, 16. Cinq iterations suffisent pour atteindre
+la precision machine.</p></div>
+<div class="box warn"><span class="box-title">Newton peut echouer</span>
+<pre><code class="language-python">from math import atan
+# 1. divergence : le point de depart est trop loin
+r, n, ok = newton(atan, lambda x: 1/(1+x*x), 2.0)
+print(ok)          # False : la suite oscille en s'eloignant
+
+# 2. tangente horizontale
+newton(lambda x: x**3 - 2*x + 2, lambda x: 3*x*x - 2, 0.0)   # cycle 0 -&gt; 1 -&gt; 0
+
+# 3. racine double : convergence seulement lineaire
+newton(lambda x: (x-1)**2, lambda x: 2*(x-1), 2.0)</code></pre>
+<p>Trois modes d'echec : divergence si \(x_0\) est mal choisi, division par zero si
+\(f'(x_n) = 0\), et perte de la convergence quadratique sur une racine multiple.</p></div>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">2</span><span>Visualisation, secante et comparaison</span></h2>
+<div class="viz" id="viz-zero">
+<div class="viz-title">Dichotomie et Newton, pas a pas</div>
+<div class="viz-controls" style="border-top:none;padding-top:0;margin-top:0">
+<select id="z-f" style="font-family:var(--font-mono);font-size:.88rem;padding:6px 10px;border:1px solid var(--color-rule);border-radius:6px">
+<option value="cos">cos(x) - x</option>
+<option value="cube">x^3 - 2</option>
+<option value="exp">exp(x) - 3</option>
+<option value="atan">atan(x)  (Newton diverge si x0 est grand)</option>
+</select>
+<select id="z-m" style="font-family:var(--font-mono);font-size:.88rem;padding:6px 10px;border:1px solid var(--color-rule);border-radius:6px">
+<option value="dicho">dichotomie</option>
+<option value="newton">Newton</option>
+</select>
+<button class="primary" id="z-init">Initialiser</button>
+<button id="z-step">Iteration</button>
+<button id="z-all">10 iterations</button>
+<span class="viz-step-counter" id="z-count"></span>
+</div>
+<div class="viz-stage" id="z-stage" style="min-height:300px;align-items:center"></div>
+<div class="viz-status" id="z-msg">Choisir une fonction et une methode, puis « Initialiser ».</div>
+</div>
+<script>
+(function () {
+  var W = 560, H = 290, PAD = 40;
+  var stage = document.getElementById("z-stage");
+  var msg = document.getElementById("z-msg");
+  var cnt = document.getElementById("z-count");
+
+  var F = {
+    cos:  {f: function (x) { return Math.cos(x) - x; },
+           d: function (x) { return -Math.sin(x) - 1; },
+           a: -0.5, b: 2, x0: 2, r: 0.7390851332151607, nom: "cos(x) - x"},
+    cube: {f: function (x) { return x*x*x - 2; },
+           d: function (x) { return 3*x*x; },
+           a: 0.2, b: 2.5, x0: 2.5, r: Math.cbrt(2), nom: "x^3 - 2"},
+    exp:  {f: function (x) { return Math.exp(x) - 3; },
+           d: function (x) { return Math.exp(x); },
+           a: -0.5, b: 2.5, x0: 2.5, r: Math.log(3), nom: "exp(x) - 3"},
+    atan: {f: Math.atan, d: function (x) { return 1/(1+x*x); },
+           a: -6, b: 6, x0: 2, r: 0, nom: "atan(x)"}
+  };
+
+  var etat = null;
+
+  function px(x, d) { return PAD + (x - d.a) / (d.b - d.a) * (W - 2*PAD); }
+  function py(y, ymin, ymax) { return H - PAD - (y - ymin) / (ymax - ymin) * (H - 2*PAD); }
+
+  function render() {
+    if (!etat) return;
+    var d = etat.d;
+    var ymin = Infinity, ymax = -Infinity, courbe = [];
+    for (var k = 0; k <= 400; k++) {
+      var x = d.a + (d.b - d.a) * k / 400, y = d.f(x);
+      courbe.push([x, y]);
+      if (y < ymin) ymin = y;
+      if (y > ymax) ymax = y;
+    }
+    var mg = (ymax - ymin) * 0.12; ymin -= mg; ymax += mg;
+
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="max-width:' + W +
+            'px" xmlns="http://www.w3.org/2000/svg">';
+    s += '<rect x="' + PAD + '" y="' + PAD/2 + '" width="' + (W-2*PAD) + '" height="' +
+         (H-PAD-PAD/2) + '" fill="var(--viz-plot-bg)" stroke="var(--color-rule)"/>';
+    var y0 = py(0, ymin, ymax);
+    s += '<line x1="' + PAD + '" y1="' + y0.toFixed(1) + '" x2="' + (W-PAD) + '" y2="' +
+         y0.toFixed(1) + '" stroke="var(--viz-axis)"/>';
+    var dd = "";
+    courbe.forEach(function (p, i) {
+      dd += (i ? " L " : "M ") + px(p[0], d).toFixed(1) + " " +
+            py(p[1], ymin, ymax).toFixed(1);
+    });
+    s += '<path d="' + dd + '" fill="none" stroke="var(--primary)" stroke-width="2"/>';
+
+    if (etat.methode === "dicho") {
+      // intervalle courant
+      s += '<rect x="' + px(etat.a, d).toFixed(1) + '" y="' + (PAD/2) + '" width="' +
+           Math.max(1, px(etat.b, d) - px(etat.a, d)).toFixed(1) + '" height="' +
+           (H-PAD-PAD/2) + '" fill="var(--viz-cmp)" opacity="0.13"/>';
+      [["a", etat.a, "var(--viz-blue)"], ["b", etat.b, "var(--viz-blue)"],
+       ["m", (etat.a+etat.b)/2, "var(--viz-bad)"]].forEach(function (q) {
+        var X = px(q[1], d);
+        s += '<line x1="' + X.toFixed(1) + '" y1="' + PAD/2 + '" x2="' + X.toFixed(1) +
+             '" y2="' + (H-PAD) + '" stroke="' + q[2] + '" stroke-width="1.4" ' +
+             'stroke-dasharray="4,3"/>' +
+             '<text x="' + X.toFixed(1) + '" y="' + (PAD/2 - 3) +
+             '" text-anchor="middle" font-size="11" fill="' + q[2] + '">' + q[0] + "</text>";
+      });
+    } else {
+      // tangentes successives
+      etat.hist.forEach(function (x, i) {
+        var op = 0.25 + 0.75 * (i + 1) / etat.hist.length;
+        var fx = d.f(x), fpx = d.d(x);
+        var X = px(x, d), Y = py(fx, ymin, ymax);
+        s += '<line x1="' + X.toFixed(1) + '" y1="' + Y.toFixed(1) + '" x2="' +
+             X.toFixed(1) + '" y2="' + y0.toFixed(1) +
+             '" stroke="var(--viz-axis)" stroke-width="1" stroke-dasharray="3,3"/>';
+        if (fpx !== 0) {
+          var xs = x - fx / fpx;
+          s += '<line x1="' + X.toFixed(1) + '" y1="' + Y.toFixed(1) + '" x2="' +
+               px(xs, d).toFixed(1) + '" y2="' + y0.toFixed(1) +
+               '" stroke="var(--viz-cmp)" stroke-width="1.6" opacity="' + op.toFixed(2) + '"/>';
+        }
+        s += '<circle cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) +
+             '" r="3.4" fill="var(--viz-bad)" opacity="' + op.toFixed(2) + '"/>';
+      });
+    }
+    s += '<circle cx="' + px(d.r, d).toFixed(1) + '" cy="' + y0.toFixed(1) +
+         '" r="4" fill="var(--viz-ok)" stroke="var(--viz-plot-bg)" stroke-width="1.5"/>';
+    stage.innerHTML = s + "</svg>";
+  }
+
+  function init() {
+    var d = F[document.getElementById("z-f").value];
+    var m = document.getElementById("z-m").value;
+    etat = {d: d, methode: m, a: d.a, b: d.b, x: d.x0, hist: [d.x0], n: 0};
+    render();
+    cnt.textContent = "0 iteration";
+    msg.textContent = m === "dicho"
+      ? "Intervalle initial [" + d.a.toFixed(2) + ", " + d.b.toFixed(2) +
+        "]. A chaque etape, on garde la moitie ou f change de signe."
+      : "Point de depart x0 = " + d.x0.toFixed(2) +
+        ". A chaque etape, on suit la tangente jusqu'a l'axe des abscisses.";
+  }
+
+  function step() {
+    if (!etat) { init(); return; }
+    var d = etat.d;
+    etat.n++;
+    if (etat.methode === "dicho") {
+      var m = (etat.a + etat.b) / 2;
+      if (d.f(etat.a) * d.f(m) < 0) etat.b = m; else etat.a = m;
+      var e = Math.abs((etat.a + etat.b)/2 - d.r);
+      msg.textContent = "Iteration " + etat.n + " : intervalle [" + etat.a.toFixed(8) +
+        ", " + etat.b.toFixed(8) + "], largeur " + (etat.b - etat.a).toExponential(2) +
+        ", erreur " + e.toExponential(2) + ". La largeur est divisee par 2 a chaque etape.";
+    } else {
+      var fp = d.d(etat.x);
+      if (fp === 0) { msg.textContent = "Tangente horizontale : la methode echoue."; return; }
+      etat.x = etat.x - d.f(etat.x) / fp;
+      etat.hist.push(etat.x);
+      if (etat.hist.length > 9) etat.hist.shift();
+      var er = Math.abs(etat.x - d.r);
+      msg.textContent = "Iteration " + etat.n + " : x = " + etat.x.toFixed(12) +
+        ", erreur " + er.toExponential(2) +
+        (er > 1e3 ? "  -- LA METHODE DIVERGE : x0 etait trop loin de la racine."
+                  : "  Le nombre de decimales exactes double a chaque etape.");
+    }
+    cnt.textContent = etat.n + " iteration(s)";
+    render();
+  }
+
+  document.getElementById("z-init").onclick = init;
+  document.getElementById("z-step").onclick = step;
+  document.getElementById("z-all").onclick = function () {
+    for (var i = 0; i < 10; i++) step();
+  };
+  document.getElementById("z-f").onchange = init;
+  document.getElementById("z-m").onchange = init;
+  init();
+})();
+</script>
+<h3>Methode de la secante</h3>
+<p>Newton exige de connaitre \(f'\). Quand elle est inconnue ou couteuse, on la remplace par le
+taux d'accroissement entre les deux derniers points :</p>
+<p>\[ x_{n+1} = x_n - f(x_n)\,\frac{x_n - x_{n-1}}{f(x_n) - f(x_{n-1})}. \]</p>
+<pre><code class="language-python">def secante(f, x0, x1, eps=1e-14, nmax=100):
+    """Newton sans derivee. Ordre de convergence : le nombre d'or ~ 1.618."""
+    f0, f1 = f(x0), f(x1)
+    for n in range(1, nmax + 1):
+        if f1 == f0:
+            return x1, n, False
+        x2 = x1 - f1 * (x1 - x0) / (f1 - f0)
+        if abs(x2 - x1) &lt; eps * max(1.0, abs(x2)):
+            return x2, n, True
+        x0, f0, x1, f1 = x1, f1, x2, f(x2)
+    return x1, nmax, False</code></pre>
+<div class="box prop"><span class="box-title">Ordre de la secante</span>
+<p>L'erreur verifie \(e_{n+1} \approx K e_n e_{n-1}\). En cherchant \(e_n \approx A e_{n-1}^\alpha\),
+on obtient \(\alpha^2 = \alpha + 1\), donc \(\alpha = \varphi = \frac{1+\sqrt5}{2} \approx
+1{,}618\) : c'est le <strong>nombre d'or</strong>.</p>
+<p>Moins bien que Newton par iteration, mais la secante n'evalue \(f\) qu'<strong>une</strong>
+fois par etape contre deux (\(f\) et \(f'\)) pour Newton. A cout egal, son ordre effectif est
+\(\varphi^2 \approx 2{,}6 &gt; 2\) : elle est souvent <strong>plus efficace</strong> en
+pratique.</p></div>
+<h3>Comparaison</h3>
+<table>
+<thead><tr><th></th><th>Dichotomie</th><th>Newton</th><th>Secante</th></tr></thead>
+<tbody>
+<tr><td>Ordre</td><td>1 (rapport 1/2)</td><td>2</td><td>1,618</td></tr>
+<tr><td>Convergence garantie</td><td><strong>oui</strong></td><td>non (locale)</td><td>non</td></tr>
+<tr><td>Hypotheses</td><td>continuite, changement de signe</td>
+<td>\(\mathcal C^2\), \(f'(\ell) \ne 0\), \(x_0\) proche</td>
+<td>deux points initiaux</td></tr>
+<tr><td>Evaluations par iteration</td><td>1 (\(f\))</td><td>2 (\(f\) et \(f'\))</td>
+<td>1 (\(f\))</td></tr>
+<tr><td>Iterations pour \(10^{-15}\)</td><td>~50</td><td>~5</td><td>~7</td></tr>
+<tr><td>Generalisation a \(\mathbb R^n\)</td><td>non</td><td>oui (jacobienne)</td><td>oui
+    (quasi-Newton)</td></tr>
+</tbody></table>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">3</span><span>Methodes hybrides, criteres d'arret et applications</span></h2>
+<h3>Methodes hybrides</h3>
+<div class="box method"><span class="box-title">Le meilleur des deux mondes</span>
+<p>On combine la <strong>surete</strong> de la dichotomie et la <strong>vitesse</strong> de
+Newton : on tente un pas de Newton ; s'il sort de l'intervalle d'encadrement ou ne reduit pas
+assez l'erreur, on effectue un pas de dichotomie a la place.</p></div>
+<pre><code class="language-python">def hybride(f, fp, a, b, eps=1e-14, nmax=100):
+    """Newton securise par dichotomie. Convergence garantie ET rapide."""
+    fa, fb = f(a), f(b)
+    if fa * fb &gt; 0:
+        raise ValueError("pas de changement de signe")
+    x = (a + b) / 2
+    for n in range(1, nmax + 1):
+        d = fp(x)
+        pas_newton = (d != 0)
+        if pas_newton:
+            xn = x - f(x) / d
+            pas_newton = (a &lt; xn &lt; b)          # le pas reste-t-il dans l'encadrement ?
+        x = xn if pas_newton else (a + b) / 2   # sinon : dichotomie
+        fx = f(x)
+        if fx == 0 or (b - a) &lt; eps:
+            return x, n, "Newton" if pas_newton else "dichotomie"
+        if fa * fx &lt; 0:
+            b = x
+        else:
+            a, fa = x, fx
+    return x, nmax, "max atteint"
+
+from math import atan
+# atan fait diverger Newton depuis x0 = 2, mais l'hybride converge
+print(hybride(atan, lambda x: 1/(1+x*x), -6, 6))</code></pre>
+<p>C'est le principe de la <strong>methode de Brent</strong>, utilisee par
+<code>scipy.optimize.brentq</code> : elle combine dichotomie, secante et interpolation quadratique
+inverse, avec convergence garantie et un ordre pratique proche de 1,8.</p>
+<h3>Choix du critere d'arret</h3>
+<div class="box warn"><span class="box-title">Trois criteres, trois pieges</span>
+<pre><code class="language-python">while abs(f(x)) &gt; eps:        # 1. residu : trompeur si |f'| est tres petit
+while abs(x1 - x0) &gt; eps:     # 2. increment absolu : mal adapte aux grandes valeurs
+while abs(x1 - x0) &gt; eps * abs(x1):   # 3. increment relatif : le plus robuste</code></pre>
+<ul>
+<li>Le <strong>residu</strong> \(|f(x)|\) peut etre minuscule loin de la racine si \(f\) est tres
+plate : sur \(f(x) = (x-1)^7\), \(|f(1{,}1)| = 10^{-7}\) alors que l'erreur vaut \(0{,}1\).</li>
+<li>L'<strong>increment absolu</strong> ne convient pas si la racine vaut \(10^{10}\) : demander
+\(10^{-15}\) d'increment absolu est impossible en double precision.</li>
+<li>La bonne pratique combine les deux, avec un <strong>nombre maximal d'iterations</strong> pour
+garantir la terminaison.</li>
+</ul>
+<pre><code class="language-python">def critere(x_nouveau, x, f_x, eps=1e-14, tol=1e-14):
+    return (abs(x_nouveau - x) &lt; eps * max(1.0, abs(x_nouveau))
+            or abs(f_x) &lt; tol)</code></pre></div>
+<h3>Applications classiques</h3>
+<div class="box example"><span class="box-title">Racine \(k\)-ieme sans <code>**</code></span>
+<p>Pour calculer \(\sqrt[k]{A}\), on annule \(f(x) = x^k - A\). Newton donne</p>
+<p>\[ x_{n+1} = x_n - \frac{x_n^k - A}{k x_n^{k-1}}
+   = \frac{1}{k}\left((k-1)x_n + \frac{A}{x_n^{k-1}}\right). \]</p>
+<pre><code class="language-python">def racine_kieme(A, k, eps=1e-15):
+    """Racine k-ieme de A &gt; 0 par Newton (methode de Heron generalisee)."""
+    x = A if A &gt; 1 else 1.0
+    for _ in range(100):
+        x_nouveau = ((k-1)*x + A / x**(k-1)) / k
+        if abs(x_nouveau - x) &lt; eps * x:
+            return x_nouveau
+        x = x_nouveau
+    return x
+
+assert abs(racine_kieme(2, 2) - 2**0.5) &lt; 1e-14
+assert abs(racine_kieme(1000, 3) - 10) &lt; 1e-12</code></pre>
+<p>Pour \(k = 2\) on retrouve la <strong>methode de Heron</strong>
+\(x_{n+1} = \frac12(x_n + A/x_n)\), connue des Babyloniens vers 1700 av. J.-C.</p></div>
+<div class="box example"><span class="box-title">Inverse sans division</span>
+<p>Pour calculer \(1/A\) sans diviser, on annule \(f(x) = 1/x - A\), d'ou
+\(f'(x) = -1/x^2\) et</p>
+<p>\[ x_{n+1} = x_n - \frac{1/x_n - A}{-1/x_n^2} = x_n(2 - Ax_n). \]</p>
+<pre><code class="language-python">def inverse(A, x0=None, n=30):
+    """1/A par Newton, sans aucune division. Convergence si 0 &lt; x0 &lt; 2/A."""
+    x = x0 if x0 is not None else 2.0**(-A.bit_length()) if isinstance(A, int) else 0.1
+    for _ in range(n):
+        x = x * (2 - A*x)
+    return x
+
+print(inverse(7, 0.1), 1/7)      # 0.14285714285714285 0.14285714285714285</code></pre>
+<p>Cette iteration est reellement utilisee dans les processeurs : la division materielle etant
+lente, on calcule l'inverse par quelques iterations de Newton a partir d'une valeur initiale lue
+dans une table, puis on multiplie.</p></div>
+<div class="box example"><span class="box-title">Point fixe et theoreme de Banach</span>
+<p>Resoudre \(f(x) = 0\) equivaut souvent a resoudre \(g(x) = x\) pour un \(g\) bien choisi.</p>
+<pre><code class="language-python">def point_fixe(g, x0, eps=1e-14, nmax=1000):
+    """Iteration x -&gt; g(x). Converge si g est contractante au voisinage du point fixe."""
+    x = x0
+    for n in range(1, nmax+1):
+        y = g(x)
+        if abs(y - x) &lt; eps * max(1.0, abs(y)):
+            return y, n, True
+        x = y
+    return x, nmax, False
+
+from math import cos, sqrt
+print(point_fixe(cos, 1.0))                     # 0.739085..., ~85 iterations
+print(point_fixe(lambda x: sqrt(2 + x), 0.0))   # 2.0, ~30 iterations</code></pre>
+<p><strong>Theoreme du point fixe de Banach</strong> : si \(g\) est \(k\)-lipschitzienne avec
+\(k &lt; 1\) sur un intervalle stable \(I\) (c'est-a-dire \(g(I) \subset I\)), alors \(g\) admet
+un unique point fixe \(\ell\) dans \(I\), la suite \(x_{n+1} = g(x_n)\) converge vers \(\ell\)
+pour tout \(x_0 \in I\), et
+\[ |x_n - \ell| \le \frac{k^n}{1-k}|x_1 - x_0|. \]
+La convergence est <strong>lineaire</strong> de rapport \(k = |g'(\ell)|\). Newton est en fait
+un point fixe pour \(g(x) = x - f(x)/f'(x)\), dont on verifie que \(g'(\ell) = 0\) : c'est ce qui
+donne l'ordre 2.</p></div>
+<div class="keypoints">
+<h3>L'essentiel du chapitre</h3>
+<ul>
+<li><strong>Dichotomie</strong> : sure, lente (lineaire, rapport 1/2), exige un changement de
+signe. Erreur majoree a priori par \((b-a)/2^{n+1}\).</li>
+<li><strong>Newton</strong> : \(x_{n+1} = x_n - f(x_n)/f'(x_n)\), quadratique mais convergence
+seulement <em>locale</em>. Le nombre de decimales double a chaque etape.</li>
+<li><strong>Secante</strong> : ordre \(\varphi \approx 1{,}618\), sans derivee, souvent la plus
+efficace a cout egal.</li>
+<li>Newton echoue sur les racines multiples (convergence lineaire), les tangentes horizontales et
+les mauvais points de depart.</li>
+<li>Les methodes <strong>hybrides</strong> (Brent) combinent surete et vitesse.</li>
+<li>Critere d'arret : increment <em>relatif</em>, et toujours un nombre maximal
+d'iterations.</li>
+</ul>
+</div>
+</section><div class="exo-banner"><div><strong>Fiche d'exercices — chapitre 21</strong><span>Enonces gradues, du calcul d'application au niveau concours, avec corriges detailles.</span></div><a href="../exercices/21-recherche-de-zero-dune-fonction.html">Ouvrir la fiche →</a></div></main><nav class="lesson-nav"><a class="" href="20-ingenierie-numerique.html"><span class="dir">&lt;- Chapitre 20</span><span class="ttl">Ingénierie numérique</span></a><a class="next" href="22-integration-numeriques.html"><span class="dir">Chapitre 22 -&gt;</span><span class="ttl">Intégration numériques</span></a></nav><footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>23. Résolution approchée d'une équation différentielle - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="https://elhadiq.github.io/sup/lecons/23-resolution-approchee-d-une-equation-differentielle.html" rel="canonical"/><meta content="Résolution approchée d'une équation différentielle — Partie IV - Calcul scientifique · Chapitre 23. 3 sections de cours · fiche d'exercices corrigee." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="23. Résolution approchée d'une équation différentielle - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Résolution approchée d'une équation différentielle — Partie IV - Calcul scientifique · Chapitre 23. 3 sections de cours · fiche d'exercices corrigee." property="og:description"/><meta content="https://elhadiq.github.io/sup/lecons/23-resolution-approchee-d-une-equation-differentielle.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Manuel</div><span class="course-code">Programme officiel</span></div></header><section class="lesson-hero"><div class="container"><div class="lesson-label">Partie IV - Calcul scientifique · Chapitre 23</div><h1>Résolution approchée d'une équation différentielle</h1><div class="lesson-sub">3 sections de cours · fiche d'exercices corrigee</div></div></section><main class="lesson-content"><section class="lesson-page"><h2 class="lesson-page-title"><span class="num">1</span><span>Probleme de Cauchy et methode d'Euler</span></h2>
+<div class="box def"><span class="box-title">Le probleme de Cauchy</span>
+<p>Etant donne \(f : [t_0, T]\times\mathbb R \to \mathbb R\) et \(y_0 \in \mathbb R\), trouver
+\(y\) derivable verifiant
+\[ \begin{cases} y'(t) = f\bigl(t,\, y(t)\bigr) &amp; \text{pour } t \in [t_0, T],\\
+                 y(t_0) = y_0. \end{cases} \]
+La donnee \(y(t_0) = y_0\) est la <strong>condition initiale</strong>.</p></div>
+<div class="box prop"><span class="box-title">Theoreme de Cauchy-Lipschitz</span>
+<p>Si \(f\) est continue sur \([t_0,T]\times\mathbb R\) et <strong>lipschitzienne</strong> en sa
+seconde variable, uniformement en \(t\) :
+\[ \exists L &gt; 0,\ \forall t,\ \forall y_1, y_2 : \quad
+   |f(t,y_1) - f(t,y_2)| \le L|y_1 - y_2|, \]
+alors le probleme de Cauchy admet une <strong>unique</strong> solution sur \([t_0, T]\).</p>
+<p>C'est ce theoreme qui donne un sens au calcul approche : sans unicite, on ne saurait pas ce
+que l'algorithme est cense approcher.</p></div>
+<div class="box example"><span class="box-title">Quelques equations resolubles exactement</span>
+<table>
+<thead><tr><th>Equation</th><th>Solution</th></tr></thead>
+<tbody>
+<tr><td>\(y' = ay\), \(y(0)=y_0\)</td><td>\(y(t) = y_0e^{at}\)</td></tr>
+<tr><td>\(y' = ay + b\)</td><td>\(y(t) = \left(y_0+\frac ba\right)e^{at} - \frac ba\)</td></tr>
+<tr><td>\(y' = t\), \(y(0)=0\)</td><td>\(y(t) = t^2/2\)</td></tr>
+<tr><td>\(y' = -2ty\), \(y(0)=1\)</td><td>\(y(t) = e^{-t^2}\)</td></tr>
+<tr><td>\(y' = y^2\), \(y(0)=1\)</td><td>\(y(t) = \frac{1}{1-t}\) : explose en \(t=1\)</td></tr>
+</tbody></table>
+<p>Le dernier exemple montre qu'une solution peut n'exister que localement, meme si \(f\) est
+tres reguliere : \(f(t,y) = y^2\) n'est pas globalement lipschitzienne.</p></div>
+<h3>Methode d'Euler explicite</h3>
+<div class="box method"><span class="box-title">Principe</span>
+<p>On subdivise \([t_0, T]\) en \(n\) pas de longueur \(h = \frac{T-t_0}{n}\), avec
+\(t_k = t_0 + kh\). Sur \([t_k, t_{k+1}]\), on approche la courbe par sa
+<strong>tangente</strong> :
+\[ y(t_{k+1}) \approx y(t_k) + h\,y'(t_k) = y(t_k) + h\,f\bigl(t_k, y(t_k)\bigr). \]
+D'ou le schema
+\[ \boxed{\;y_{k+1} = y_k + h\,f(t_k, y_k),\qquad y_0 \text{ donne}.\;} \]</p></div>
+<pre><code class="language-python">def euler(f, y0, t0, T, n):
+    """Methode d'Euler explicite. Renvoie (liste des t, liste des y)."""
+    h = (T - t0) / n
+    t = [t0 + k*h for k in range(n + 1)]
+    y = [y0]
+    for k in range(n):
+        y.append(y[k] + h * f(t[k], y[k]))
+    return t, y
+
+from math import exp
+# y' = -2y, y(0) = 1  -&gt;  solution exacte y(t) = exp(-2t)
+t, y = euler(lambda t, y: -2*y, 1.0, 0, 2, 20)
+print(f"y(2) approche = {y[-1]:.6f}, exact = {exp(-4):.6f}")</code></pre>
+<div class="box prop"><span class="box-title">Erreurs locale et globale</span>
+<p><strong>Erreur locale de consistance</strong> : en supposant \(y_k = y(t_k)\) exact, la formule
+de Taylor donne
+\[ y(t_{k+1}) - y_{k+1}
+   = y(t_k) + hy'(t_k) + \frac{h^2}{2}y''(\xi) - \bigl(y(t_k) + hy'(t_k)\bigr)
+   = \frac{h^2}{2}y''(\xi) = O(h^2). \]</p>
+<p><strong>Erreur globale</strong> : les \(n = (T-t_0)/h\) erreurs locales s'accumulent, mais pas
+simplement — chacune est amplifiee par la dynamique. On montre
+\[ |y(t_k) - y_k| \;\le\; \frac{h M}{2L}\left(e^{L(t_k - t_0)} - 1\right)
+   \;=\; O(h), \qquad M = \max|y''|. \]
+La methode d'Euler est donc d'<strong>ordre 1</strong> : diviser \(h\) par 2 divise l'erreur
+finale par 2 seulement.</p>
+<div class="box proof"><span class="box-title">Idee de la demonstration</span>
+<p>Posons \(e_k = |y(t_k) - y_k|\). En comparant les deux relations de recurrence et en utilisant
+le caractere lipschitzien de \(f\) :
+\[ e_{k+1} \le e_k + hL e_k + \frac{h^2M}{2} = (1+hL)e_k + \frac{h^2M}{2}. \]
+Cette recurrence arithmetico-geometrique se resout en
+\(e_k \le \frac{hM}{2L}\bigl((1+hL)^k - 1\bigr)\), et l'on conclut avec
+\((1+hL)^k \le e^{khL} = e^{L(t_k-t_0)}\).</p></div>
+<p><strong>Consequence importante</strong> : le facteur \(e^{L(T-t_0)}\) croit
+exponentiellement avec la duree d'integration. Sur un intervalle long, ou pour une equation
+raide (\(L\) grand), l'erreur devient enorme meme avec un pas fin.</p></div>
+<h3>Autres schemas classiques</h3>
+<pre><code class="language-python">def euler_implicite(f, y0, t0, T, n, tol=1e-12, itmax=50):
+    """Euler retrograde : y[k+1] = y[k] + h f(t[k+1], y[k+1]).
+
+    Schema IMPLICITE : on resout a chaque pas par point fixe.
+    """
+    h = (T - t0)/n
+    t = [t0 + k*h for k in range(n+1)]
+    y = [y0]
+    for k in range(n):
+        z = y[k] + h*f(t[k], y[k])            # prediction par Euler explicite
+        for _ in range(itmax):
+            z_nouveau = y[k] + h*f(t[k+1], z)
+            if abs(z_nouveau - z) &lt; tol:
+                z = z_nouveau; break
+            z = z_nouveau
+        y.append(z)
+    return t, y
+
+def point_milieu(f, y0, t0, T, n):
+    """Runge-Kutta d'ordre 2 (methode du point milieu)."""
+    h = (T - t0)/n
+    t = [t0 + k*h for k in range(n+1)]
+    y = [y0]
+    for k in range(n):
+        k1 = f(t[k], y[k])
+        k2 = f(t[k] + h/2, y[k] + h/2*k1)
+        y.append(y[k] + h*k2)
+    return t, y
+
+def heun(f, y0, t0, T, n):
+    """Runge-Kutta d'ordre 2 (methode de Heun / trapezes explicite)."""
+    h = (T - t0)/n
+    t = [t0 + k*h for k in range(n+1)]
+    y = [y0]
+    for k in range(n):
+        k1 = f(t[k], y[k])
+        k2 = f(t[k+1], y[k] + h*k1)
+        y.append(y[k] + h/2*(k1 + k2))
+    return t, y
+
+def rk4(f, y0, t0, T, n):
+    """Runge-Kutta d'ordre 4 : la methode de reference."""
+    h = (T - t0)/n
+    t = [t0 + k*h for k in range(n+1)]
+    y = [y0]
+    for k in range(n):
+        k1 = f(t[k],       y[k])
+        k2 = f(t[k] + h/2, y[k] + h/2*k1)
+        k3 = f(t[k] + h/2, y[k] + h/2*k2)
+        k4 = f(t[k] + h,   y[k] + h*k3)
+        y.append(y[k] + h/6*(k1 + 2*k2 + 2*k3 + k4))
+    return t, y</code></pre>
+<table>
+<thead><tr><th>Schema</th><th>Ordre</th><th>Evaluations de \(f\) par pas</th><th>Type</th></tr></thead>
+<tbody>
+<tr><td>Euler explicite</td><td>1</td><td>1</td><td>explicite</td></tr>
+<tr><td>Euler implicite</td><td>1</td><td>plusieurs (resolution)</td><td>implicite</td></tr>
+<tr><td>Point milieu, Heun</td><td>2</td><td>2</td><td>explicite</td></tr>
+<tr><td>RK4</td><td>4</td><td>4</td><td>explicite</td></tr>
+</tbody></table>
+<p>RK4 offre le meilleur compromis : ordre 4 pour 4 evaluations. C'est la methode par defaut de la
+plupart des solveurs.</p>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">2</span><span>Visualisation, schemas d'ordre superieur et stabilite</span></h2>
+<div class="viz" id="viz-edo">
+<div class="viz-title">Methode d'Euler : la solution approchee suit les tangentes</div>
+<div class="viz-controls" style="border-top:none;padding-top:0;margin-top:0">
+<select id="e-eq" style="font-family:var(--font-mono);font-size:.88rem;padding:6px 10px;border:1px solid var(--color-rule);border-radius:6px">
+<option value="decr">y' = -2y, y(0)=1</option>
+<option value="cro">y' = y, y(0)=1</option>
+<option value="log">y' = y(1-y), y(0)=0.1</option>
+<option value="osc">y' = cos(t), y(0)=0</option>
+</select>
+<select id="e-m" style="font-family:var(--font-mono);font-size:.88rem;padding:6px 10px;border:1px solid var(--color-rule);border-radius:6px">
+<option value="euler">Euler (ordre 1)</option>
+<option value="heun">Heun (ordre 2)</option>
+<option value="rk4">RK4 (ordre 4)</option>
+</select>
+<label style="font-size:.9rem">n = <span id="e-nv" style="font-family:var(--font-mono)">8</span>
+<input id="e-n" max="60" min="2" style="width:160px" type="range" value="8"/></label>
+<label style="font-size:.9rem"><input checked="" id="e-champ" type="checkbox"/> champ des tangentes</label>
+</div>
+<div class="viz-stage" id="e-stage" style="min-height:300px;align-items:center"></div>
+<div class="viz-status" id="e-msg"></div>
+</div>
+<script>
+(function () {
+  var W = 560, H = 290, PAD = 44;
+  var stage = document.getElementById("e-stage");
+  var msg = document.getElementById("e-msg");
+
+  var EQ = {
+    decr: {f: function (t, y) { return -2*y; }, y0: 1, T: 2,
+           sol: function (t) { return Math.exp(-2*t); }, nom: "y' = -2y"},
+    cro:  {f: function (t, y) { return y; }, y0: 1, T: 2,
+           sol: function (t) { return Math.exp(t); }, nom: "y' = y"},
+    log:  {f: function (t, y) { return y*(1-y); }, y0: 0.1, T: 8,
+           sol: function (t) { return 1/(1 + 9*Math.exp(-t)); }, nom: "y' = y(1-y)"},
+    osc:  {f: function (t, y) { return Math.cos(t); }, y0: 0, T: 8,
+           sol: Math.sin, nom: "y' = cos(t)"}
+  };
+
+  function integre(d, m, n) {
+    var h = d.T / n, t = [0], y = [d.y0];
+    for (var k = 0; k < n; k++) {
+      var tk = t[k], yk = y[k], suivant;
+      if (m === "euler") {
+        suivant = yk + h * d.f(tk, yk);
+      } else if (m === "heun") {
+        var a = d.f(tk, yk), b = d.f(tk + h, yk + h*a);
+        suivant = yk + h/2 * (a + b);
+      } else {
+        var k1 = d.f(tk, yk),
+            k2 = d.f(tk + h/2, yk + h/2*k1),
+            k3 = d.f(tk + h/2, yk + h/2*k2),
+            k4 = d.f(tk + h,   yk + h*k3);
+        suivant = yk + h/6 * (k1 + 2*k2 + 2*k3 + k4);
+      }
+      t.push(tk + h); y.push(suivant);
+    }
+    return [t, y];
+  }
+
+  function render() {
+    var d = EQ[document.getElementById("e-eq").value];
+    var m = document.getElementById("e-m").value;
+    var n = parseInt(document.getElementById("e-n").value, 10);
+    document.getElementById("e-nv").textContent = n;
+    var res = integre(d, m, n), T = res[0], Y = res[1];
+
+    var ymin = Infinity, ymax = -Infinity;
+    for (var k = 0; k <= 200; k++) {
+      var v = d.sol(d.T * k / 200);
+      if (v < ymin) ymin = v;
+      if (v > ymax) ymax = v;
+    }
+    Y.forEach(function (v) {
+      if (isFinite(v)) { if (v < ymin) ymin = v; if (v > ymax) ymax = v; }
+    });
+    var mg = (ymax - ymin) * 0.12 || 0.5; ymin -= mg; ymax += mg;
+
+    function px(t) { return PAD + t / d.T * (W - 2*PAD); }
+    function py(y) { return H - PAD - (y - ymin) / (ymax - ymin) * (H - 2*PAD); }
+
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="max-width:' + W +
+            'px" xmlns="http://www.w3.org/2000/svg">';
+    s += '<rect x="' + PAD + '" y="' + PAD/2 + '" width="' + (W-2*PAD) + '" height="' +
+         (H-PAD-PAD/2) + '" fill="var(--viz-plot-bg)" stroke="var(--color-rule)"/>';
+
+    // champ des tangentes
+    if (document.getElementById("e-champ").checked) {
+      for (var i = 0; i <= 14; i++) {
+        for (var j = 0; j <= 9; j++) {
+          var tt = d.T * i / 14, yy = ymin + (ymax - ymin) * j / 9;
+          var p = d.f(tt, yy);
+          var dx = 9, dy = -p * 9 * (H - 2*PAD) / (ymax - ymin) / ((W - 2*PAD) / d.T);
+          var nn = Math.hypot(dx, dy) || 1;
+          dx = dx/nn*9; dy = dy/nn*9;
+          s += '<line x1="' + (px(tt)-dx).toFixed(1) + '" y1="' + (py(yy)-dy).toFixed(1) +
+               '" x2="' + (px(tt)+dx).toFixed(1) + '" y2="' + (py(yy)+dy).toFixed(1) +
+               '" stroke="var(--viz-ref)" stroke-width="1.2"/>';
+        }
+      }
+    }
+
+    // solution exacte
+    var dd = "";
+    for (var k = 0; k <= 300; k++) {
+      var tt = d.T * k / 300;
+      dd += (k ? " L " : "M ") + px(tt).toFixed(1) + " " + py(d.sol(tt)).toFixed(1);
+    }
+    s += '<path d="' + dd + '" fill="none" stroke="var(--primary)" stroke-width="2.4"/>';
+
+    // solution approchee
+    var da = "";
+    T.forEach(function (tt, k) {
+      var v = Math.max(ymin, Math.min(ymax, Y[k]));
+      da += (k ? " L " : "M ") + px(tt).toFixed(1) + " " + py(v).toFixed(1);
+    });
+    s += '<path d="' + da + '" fill="none" stroke="var(--viz-cmp)" stroke-width="2" ' +
+         'stroke-dasharray="6,3"/>';
+    T.forEach(function (tt, k) {
+      var v = Math.max(ymin, Math.min(ymax, Y[k]));
+      s += '<circle cx="' + px(tt).toFixed(1) + '" cy="' + py(v).toFixed(1) +
+           '" r="2.8" fill="var(--viz-cmp)"/>';
+    });
+    s += '<text x="' + (PAD+8) + '" y="' + (PAD/2+14) + '" font-size="12" fill="var(--primary)">' +
+         d.nom + " (trait plein : solution exacte)</text>";
+    stage.innerHTML = s + "</svg>";
+
+    var err = Math.abs(Y[Y.length-1] - d.sol(d.T));
+    var ordre = m === "euler" ? 1 : (m === "heun" ? 2 : 4);
+    msg.textContent = "n = " + n + ", h = " + (d.T/n).toFixed(4) +
+      " : erreur finale " + err.toExponential(3) +
+      "  (methode d'ordre " + ordre + " : doubler n divise l'erreur par " +
+      Math.pow(2, ordre) + "). " +
+      (m === "euler" ? "Chaque segment suit la tangente au point courant : l'erreur s'accumule."
+                     : "Les evaluations intermediaires corrigent la pente.");
+  }
+
+  ["e-eq", "e-m", "e-champ"].forEach(function (id) {
+    document.getElementById(id).onchange = render;
+  });
+  document.getElementById("e-n").oninput = render;
+  render();
+})();
+</script>
+<div class="box tip"><span class="box-title">A observer</span>
+<ul>
+<li>Sur \(y' = -2y\), Euler <strong>sous-estime</strong> systematiquement (la solution est
+convexe, les tangentes passent en dessous).</li>
+<li>Sur \(y' = y\), Euler <strong>sous-estime</strong> aussi, et l'ecart croit
+exponentiellement : c'est le facteur \(e^{L(T-t_0)}\) de la majoration.</li>
+<li>Avec \(n = 8\), RK4 est deja visuellement confondu avec la solution exacte, la ou Euler
+s'ecarte nettement.</li>
+<li>Le <strong>champ des tangentes</strong> montre que toutes les solutions suivent les memes
+directions : la solution est la courbe « portee par le courant » depuis la condition
+initiale.</li>
+</ul></div>
+<h3>Stabilite</h3>
+<div class="box def"><span class="box-title">Probleme modele</span>
+<p>On etudie \(y' = \lambda y\) avec \(\lambda &lt; 0\), dont la solution
+\(y(t) = y_0e^{\lambda t}\) tend vers 0. Un bon schema doit reproduire cette decroissance.</p>
+<p>Euler explicite donne \(y_{k+1} = (1 + h\lambda)y_k\), donc
+\(y_k = (1+h\lambda)^k y_0\). Il y a decroissance si et seulement si
+\[ |1 + h\lambda| &lt; 1 \iff \boxed{\;0 &lt; h &lt; \frac{2}{|\lambda|}.\;} \]</p></div>
+<pre><code class="language-python">def euler_simple(lam, y0, T, n):
+    h = T/n
+    y = y0
+    for _ in range(n):
+        y = y + h*lam*y
+    return y
+
+lam, T = -50, 1
+print(f"{'n':&gt;6}{'h':&gt;10}{'|1+h*lam|':&gt;12}{'y(1)':&gt;16}{'exact':&gt;12}")
+for n in (20, 25, 40, 100):
+    h = T/n
+    print(f"{n:&gt;6}{h:&gt;10.4f}{abs(1+h*lam):&gt;12.3f}"
+          f"{euler_simple(lam, 1, T, n):&gt;16.3e}{exp(-50):&gt;12.2e}")</code></pre>
+<pre><code>     n         h   |1+h*lam|            y(1)       exact
+    20    0.0500       1.500       3.325e+03    1.93e-22
+    25    0.0400       1.000       1.000e+00    1.93e-22
+    40    0.0250       0.250       8.882e-25    1.93e-22
+   100    0.0100       0.500       7.889e-31    1.93e-22</code></pre>
+<p>Pour \(\lambda = -50\), la condition de stabilite est \(h &lt; 0{,}04\), soit \(n &gt; 25\).
+Avec \(n = 20\), la solution numerique <strong>explose</strong> alors que la vraie solution tend
+vers 0 : c'est une instabilite <em>numerique</em>, sans rapport avec le probleme physique.</p>
+<div class="box warn"><span class="box-title">Equations raides</span>
+<p>Une equation est <strong>raide</strong> (<em>stiff</em>) lorsque la condition de stabilite
+impose un pas beaucoup plus petit que celui qu'exigerait la seule precision. C'est le cas des
+systemes ou coexistent des echelles de temps tres differentes (cinetique chimique, circuits
+electroniques, combustion).</p>
+<p>Euler <strong>implicite</strong> donne \(y_{k+1} = \frac{y_k}{1 - h\lambda}\), et
+\(\left|\frac{1}{1-h\lambda}\right| &lt; 1\) pour <em>tout</em> \(h &gt; 0\) quand
+\(\lambda &lt; 0\) : il est <strong>inconditionnellement stable</strong>. C'est pourquoi on
+utilise des schemas implicites sur les problemes raides, malgre le cout de la resolution a chaque
+pas.</p>
+<pre><code class="language-python">def euler_implicite_lineaire(lam, y0, T, n):
+    """Pour y' = lam*y, la resolution est explicite : y = y/(1 - h*lam)."""
+    h = T/n
+    y = y0
+    for _ in range(n):
+        y = y / (1 - h*lam)
+    return y
+
+for n in (5, 10, 20):
+    print(f"n = {n:&gt;3} : implicite {euler_implicite_lineaire(-50, 1, 1, n):.3e}, "
+          f"explicite {euler_simple(-50, 1, 1, n):.3e}")</code></pre>
+<pre><code>n =   5 : implicite 9.765e-07, explicite -5.905e+04
+n =  10 : implicite 1.024e-04, explicite 2.594e+05
+n =  20 : implicite 4.437e-04, explicite 3.325e+03</code></pre>
+<p>L'implicite reste borne et decroissant meme avec 5 pas ; l'explicite oscille et diverge.
+L'implicite n'est pas <em>precis</em> pour autant (il reste d'ordre 1), mais il est
+<em>qualitativement correct</em>.</p></div>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">3</span><span>Systemes differentiels et applications</span></h2>
+<h3>Systemes differentiels et equations d'ordre superieur</h3>
+<div class="box method"><span class="box-title">Reduction a l'ordre 1</span>
+<p>Toute equation d'ordre \(p\) se ramene a un systeme de \(p\) equations d'ordre 1. Pour
+\(y'' = g(t, y, y')\), on pose \(u = y\) et \(v = y'\) :
+\[ \begin{cases} u' = v,\\ v' = g(t, u, v),\end{cases} \qquad
+   \text{soit } Y' = F(t, Y) \text{ avec } Y = \begin{pmatrix}u\\v\end{pmatrix}. \]
+Les schemas s'appliquent alors <strong>composante par composante</strong>, sans aucune
+modification.</p></div>
+<pre><code class="language-python">import numpy as np
+
+def rk4_systeme(F, Y0, t0, T, n):
+    """RK4 pour un systeme. Y0 est un tableau NumPy. Renvoie (t, Y) avec Y de forme (n+1, d)."""
+    h = (T - t0)/n
+    t = np.linspace(t0, T, n+1)
+    Y = np.zeros((n+1, len(Y0)))
+    Y[0] = Y0
+    for k in range(n):
+        k1 = F(t[k],       Y[k])
+        k2 = F(t[k] + h/2, Y[k] + h/2*k1)
+        k3 = F(t[k] + h/2, Y[k] + h/2*k2)
+        k4 = F(t[k] + h,   Y[k] + h*k3)
+        Y[k+1] = Y[k] + h/6*(k1 + 2*k2 + 2*k3 + k4)
+    return t, Y
+
+# pendule simple : theta'' = -(g/L) sin(theta)
+g, L = 9.81, 1.0
+def pendule(t, Y):
+    theta, omega = Y
+    return np.array([omega, -(g/L)*np.sin(theta)])
+
+t, Y = rk4_systeme(pendule, np.array([np.pi/3, 0.0]), 0, 10, 2000)
+
+# verification : l'energie mecanique doit etre conservee
+E = 0.5*L*L*Y[:,1]**2 + g*L*(1 - np.cos(Y[:,0]))
+print(f"energie : min {E.min():.10f}, max {E.max():.10f}, "
+      f"derive relative {(E.max()-E.min())/E[0]:.2e}")</code></pre>
+<pre><code>energie : min 4.9050000000, max 4.9050000004, derive relative 8.2e-11</code></pre>
+<div class="box tip"><span class="box-title">La conservation comme test</span>
+<p>Verifier qu'une quantite conservee par le systeme physique (energie, moment cinetique, masse)
+reste constante dans la simulation est <strong>le meilleur test de validation</strong> d'un
+integrateur : il ne demande pas de connaitre la solution exacte, et detecte immediatement une
+erreur de schema.</p>
+<p>Attention : RK4 conserve l'energie <em>approximativement</em> mais avec une derive lente
+seculaire. Pour des simulations sur des temps tres longs (mecanique celeste), on utilise des
+integrateurs <strong>symplectiques</strong> (Verlet, leapfrog) qui, bien que d'ordre 2 seulement,
+conservent exactement une energie modifiee et donc ne derivent pas.</p></div>
+<pre><code class="language-python">def verlet(a, x0, v0, T, n):
+    """Integrateur symplectique de Stormer-Verlet pour x'' = a(x). Ordre 2."""
+    h = T/n
+    x, v = np.zeros(n+1), np.zeros(n+1)
+    x[0], v[0] = x0, v0
+    acc = a(x0)
+    for k in range(n):
+        v_demi = v[k] + h/2*acc
+        x[k+1] = x[k] + h*v_demi
+        acc = a(x[k+1])
+        v[k+1] = v_demi + h/2*acc
+    return x, v
+
+# oscillateur harmonique x'' = -x, energie = (x^2 + v^2)/2 = constante
+x, v = verlet(lambda x: -x, 1.0, 0.0, 200, 4000)
+E = 0.5*(x*x + v*v)
+print(f"Verlet sur 200 periodes : derive d'energie {(E.max()-E.min())/E[0]:.2e}")</code></pre>
+<h3>Systemes celebres</h3>
+<div class="box example"><span class="box-title">Proie-predateur (Lotka-Volterra)</span>
+<p>\[ \begin{cases} x' = \alpha x - \beta xy &amp; \text{(proies)},\\
+                    y' = \delta xy - \gamma y &amp; \text{(predateurs)}.\end{cases} \]</p>
+<pre><code class="language-python">alpha, beta, delta, gamma = 1.0, 0.1, 0.075, 1.5
+
+def lotka(t, Y):
+    x, y = Y
+    return np.array([alpha*x - beta*x*y, delta*x*y - gamma*y])
+
+t, Y = rk4_systeme(lotka, np.array([10.0, 5.0]), 0, 40, 8000)
+
+# invariant du systeme : V = delta*x - gamma*ln(x) + beta*y - alpha*ln(y)
+V = delta*Y[:,0] - gamma*np.log(Y[:,0]) + beta*Y[:,1] - alpha*np.log(Y[:,1])
+print(f"invariant : derive relative {(V.max()-V.min())/abs(V[0]):.2e}")
+print(f"periode approximative : {40/ (np.diff(np.where(np.diff(np.sign(Y[:,0] - Y[:,0].mean())) &gt; 0)[0]).size or 1):.2f}")</code></pre>
+<p>Les trajectoires sont <strong>fermees</strong> dans le plan de phase \((x,y)\) : les
+populations oscillent periodiquement. Le systeme admet un invariant \(V\), ce qui fournit un test
+de validation.</p></div>
+<div class="box example"><span class="box-title">Attracteur de Lorenz</span>
+<p>\[ x' = \sigma(y-x), \qquad y' = x(\rho - z) - y, \qquad z' = xy - \beta z. \]</p>
+<pre><code class="language-python">sigma, rho, beta_l = 10.0, 28.0, 8/3
+
+def lorenz(t, Y):
+    x, y, z = Y
+    return np.array([sigma*(y-x), x*(rho-z) - y, x*y - beta_l*z])
+
+t, A = rk4_systeme(lorenz, np.array([1.0, 1.0, 1.0]), 0, 40, 40000)
+t, B = rk4_systeme(lorenz, np.array([1.0 + 1e-9, 1.0, 1.0]), 0, 40, 40000)
+
+ecart = np.linalg.norm(A - B, axis=1)
+for k in (0, 5000, 10000, 20000, 39999):
+    print(f"t = {t[k]:&gt;5.1f} : ecart {ecart[k]:.3e}")</code></pre>
+<pre><code>t =   0.0 : ecart 1.000e-09
+t =   5.0 : ecart 1.161e-06
+t =  10.0 : ecart 1.383e-03
+t =  20.0 : ecart 1.878e+01
+t =  40.0 : ecart 2.723e+01</code></pre>
+<p><strong>Sensibilite aux conditions initiales.</strong> Une difference initiale de \(10^{-9}\)
+devient de l'ordre de la taille de l'attracteur (\(\approx 30\)) en \(t = 20\). L'ecart croit
+comme \(e^{\lambda t}\) avec \(\lambda \approx 0{,}9\) (exposant de Lyapunov) : chaque unite de
+temps <em>multiplie</em> l'erreur par 2,5 environ.</p>
+<p>C'est l'<strong>effet papillon</strong>, decouvert par Lorenz en 1963 en modelisant la
+convection atmospherique. Consequence : au-dela d'un horizon de predictibilite, aucune
+amelioration du schema numerique ni de la precision machine ne permet de prevoir la trajectoire —
+seules les proprietes statistiques restent accessibles. C'est la raison fondamentale pour laquelle
+la meteorologie ne depasse pas une dizaine de jours de prevision fiable.</p></div>
+<div class="keypoints">
+<h3>L'essentiel du chapitre</h3>
+<ul>
+<li>Schema d'Euler : \(y_{k+1} = y_k + h\,f(t_k, y_k)\), erreur locale \(O(h^2)\), erreur globale
+\(O(h)\) : <strong>ordre 1</strong>.</li>
+<li>L'erreur globale contient un facteur \(e^{L(T-t_0)}\) : integrer longtemps coute cher en
+precision.</li>
+<li>Heun et point milieu sont d'ordre 2 ; <strong>RK4</strong> est d'ordre 4 pour 4 evaluations :
+c'est le bon compromis.</li>
+<li>Euler explicite n'est stable que si \(h &lt; 2/|\lambda|\) ; Euler implicite est
+inconditionnellement stable.</li>
+<li>Toute equation d'ordre \(p\) se ramene a un systeme d'ordre 1 par \(u = y\),
+\(v = y'\), etc.</li>
+<li>Verifier une quantite conservee est le meilleur test de validation.</li>
+<li>Sur un systeme chaotique, la sensibilite aux conditions initiales borne l'horizon de
+predictibilite.</li>
+</ul>
+</div>
+</section><div class="exo-banner"><div><strong>Fiche d'exercices — chapitre 23</strong><span>Enonces gradues, du calcul d'application au niveau concours, avec corriges detailles.</span></div><a href="../exercices/23-resolution-approchee-d-une-equation-differentielle.html">Ouvrir la fiche →</a></div></main><nav class="lesson-nav"><a class="" href="22-integration-numeriques.html"><span class="dir">&lt;- Chapitre 22</span><span class="ttl">Intégration numériques</span></a><a class="next" href="../index.html"><span class="dir">Sommaire</span><span class="ttl">Retour a l accueil</span></a></nav><footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

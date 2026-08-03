@@ -1,0 +1,1201 @@
+\chapter{Notions de base}
+
+\section{Introduction et notion de programme}
+
+\subsection*{Introduction et Notion de Programme en Python}
+
+Comprendre ce qu’est un programme et comment Python permet de le créer et l’exécuter.
+
+\subsection*{Qu’est-ce qu’un programme ?}
+
+Un \textbf{programme informatique} est un \textbf{ensemble d’instructions} écrites dans un langage compréhensible par l’ordinateur.
+
+Ces instructions indiquent~\textbf{comment résoudre un problème} ou \textbf{réaliser une tâche}.
+
+En Python, un programme est simplement un fichier texte avec l’extension \texttt{.py} contenant des instructions exécutées \textbf{ligne par ligne} par l’interpréteur Python.
+
+\begin{lstlisting}
+# Exemple de programme simple
+print("Bienvenue en Python !")
+a = 5
+b = 3
+print("La somme est :", a + b)
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+Bienvenue en Python !
+La somme est : 8
+\end{lstlisting}
+
+\subsection*{Langage de programmation}
+
+Un \textbf{langage de programmation} permet à l’humain de communiquer avec la machine.
+
+\begin{itemize}
+  \item Lisible par l’humain
+  \item Compréhensible par l’ordinateur
+\end{itemize}
+
+Python est un langage :
+
+\begin{itemize}
+  \item \textbf{Interprété} : le code est exécuté ligne par ligne.
+  \item \textbf{Multi-plateforme} : fonctionne sur Windows, macOS, Linux\dots{}
+  \item \textbf{Simple et lisible} : proche du langage naturel.
+\end{itemize}
+
+\subsection*{Cycle de développement d’un programme Python}
+
+\begin{enumerate}
+  \item \textbf{Écriture} du code source dans un éditeur (VS Code, Thonny, etc.)
+  \item \textbf{Exécution} : l’interpréteur Python lit et exécute les instructions
+  \item \textbf{Affichage} du résultat dans la console
+  \item \textbf{Correction} et amélioration du code (débogage)
+\end{enumerate}
+
+\subsection*{Exemple illustré}
+
+\begin{lstlisting}
+# Calcul de la surface d’un rectangle
+longueur = 6
+largeur = 4
+surface = longueur * largeur
+print("La surface du rectangle est :", surface)
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+La surface du rectangle est : 24
+\end{lstlisting}
+
+\subsection*{Différence entre Script et Programme}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Élément} & \textbf{Script} & \textbf{Programme} \\
+\midrule
+Taille & Court, simple & Plus long, structuré \\
+Objectif & Automatiser une tâche simple & Résoudre un problème complet \\
+Exemple & Afficher un message & Application complète (calculateur, jeu\dots{}) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Les caractéristiques de Python}
+
+\begin{itemize}
+  \item Langage \textbf{interprété} (pas de compilation).
+  \item \textbf{Typage dynamique} : le type d’une variable est déterminé automatiquement.
+  \item \textbf{Syntaxe simple} : indentation obligatoire, pas de point-virgule.
+  \item \textbf{Bibliothèque standard} riche : calculs, fichiers, graphiques, etc.
+\end{itemize}
+
+\subsection*{Résumé}
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Élément} & \textbf{Description} \\
+\midrule
+Programme & Ensemble d’instructions exécutées pour accomplir une tâche \\
+Langage Python & Langage interprété, lisible et portable \\
+Exécution & Effectuée ligne par ligne par l’interpréteur \\
+Fichier source & Extension \texttt{.py} \\
+Avantages & Simplicité, lisibilité, large communauté \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Types de données}
+
+\subsection*{Les types de données de base en Python}
+
+Découvrons les catégories fondamentales de valeurs que Python sait manipuler directement.
+
+\subsection*{1 Les nombres (\texttt{int}, \texttt{float}, \texttt{complex})}
+
+\begin{itemize}
+  \item \textbf{\texttt{int}} : nombres entiers (positifs ou négatifs)
+
+\begin{lstlisting}
+a = 10
+b = -3
+\end{lstlisting}
+  \item \textbf{\texttt{float}} : nombres à virgule flottante
+
+\begin{lstlisting}
+pi = 3.14
+temperature = -5.7
+\end{lstlisting}
+  \item \textbf{\texttt{complex}} : nombres complexes
+
+\begin{lstlisting}
+z = 2 + 3j
+\end{lstlisting}
+\end{itemize}
+
+\subsection*{2 Les chaînes de caractères (\texttt{str})}
+
+Représentent du texte entre guillemets simples ou doubles.
+
+\begin{lstlisting}
+nom = "Alice"
+phrase = 'Bonjour le monde'
+\end{lstlisting}
+
+Les chaînes sont \emph{immutables} : on ne peut pas les modifier directement.
+
+\subsection*{3 Les booléens (\texttt{bool})}
+
+Valeurs logiques : \texttt{True} ou \texttt{False}.
+
+\begin{lstlisting}
+est_etudiant = True
+a_plus_grand_que_b = (5 > 3)  # True
+\end{lstlisting}
+
+Souvent utilisés dans les conditions (\texttt{if}, \texttt{while}, etc.).
+
+\subsection*{4 Les séquences}
+
+Collections ordonnées d’éléments :
+
+\begin{itemize}
+  \item \textbf{\texttt{list}} : liste modifiable
+
+\begin{lstlisting}
+notes = [12, 14, 15.5, 17]
+notes[0] = 13
+\end{lstlisting}
+  \item \textbf{\texttt{tuple}} : liste non modifiable
+
+\begin{lstlisting}
+coord = (34.5, -6.8)
+\end{lstlisting}
+  \item \textbf{\texttt{range}} : suite d’entiers
+
+\begin{lstlisting}
+for i in range(5):
+    print(i)
+\end{lstlisting}
+\end{itemize}
+
+\subsection*{5 Les ensembles (\texttt{set}, \texttt{frozenset})}
+
+\begin{itemize}
+  \item \textbf{\texttt{set}} : collection non ordonnée et sans doublons
+
+\begin{lstlisting}
+fruits = {"pomme", "banane", "orange"}
+\end{lstlisting}
+  \item \textbf{\texttt{frozenset}} : version non modifiable d’un ensemble
+\end{itemize}
+
+\subsection*{6 Les dictionnaires (\texttt{dict})}
+
+Associations clé $\rightarrow$ valeur, comme une table de correspondance.
+
+\begin{lstlisting}
+etudiant = {"nom": "Alice", "age": 20, "ville": "Rabat"}
+print(etudiant["nom"])  # Alice
+\end{lstlisting}
+
+\subsection*{Résumé des types de base}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Catégorie} & \textbf{Type} & \textbf{Exemple} \\
+\midrule
+Entier & \texttt{int} & \texttt{42} \\
+Flottant & \texttt{float} & \texttt{3.14} \\
+Complexe & \texttt{complex} & \texttt{2+3j} \\
+Booléen & \texttt{bool} & \texttt{True} \\
+Chaîne & \texttt{str} & \texttt{"Python"} \\
+Liste & \texttt{list} & \texttt{[1, 2, 3]} \\
+Tuple & \texttt{tuple} & \texttt{(1, 2, 3)} \\
+Ensemble & \texttt{set} & \texttt{\{1, 2, 3\}} \\
+Dictionnaire & \texttt{dict} & \texttt{\{"a": 1, "b": 2\}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Variable : Définition et affectation}
+
+\subsection*{Les Variables en Python}
+
+Définition, règles de nommage et affectation des valeurs
+
+\subsection*{Définition}
+
+Une \textbf{variable} est un \textbf{nom} qui permet de \textbf{stocker une valeur en mémoire} pour la réutiliser plus tard dans un programme.
+
+On peut la voir comme une \emph{étiquette} collée sur une boîte : la boîte contient la valeur, et l’étiquette (le nom de la variable) permet d’y accéder.
+
+\begin{lstlisting}
+age = 20
+nom = "Alice"
+\end{lstlisting}
+
+Ici, \texttt{age} contient la valeur \textbf{20} et \texttt{nom} contient la valeur \textbf{"Alice"}.
+
+\subsection*{Règles de nommage}
+
+\begin{itemize}
+  \item Commencer par une \textbf{lettre} ou un \textbf{underscore} (\texttt{\_})
+  \item Ne pas commencer par un chiffre
+  \item Ne pas contenir d’espace ni de caractères spéciaux
+  \item Être \textbf{sensible à la casse} (\texttt{Nom} $\ne$ \texttt{nom})
+\end{itemize}
+ Exemples valides
+\begin{lstlisting}
+x = 5
+temperature_max = 32.5
+_nom = "Python"
+\end{lstlisting}
+ Exemples invalides
+\begin{lstlisting}
+2x = 5        # commence par un chiffre
+nom complet = "Ali"   # contient un espace
+@var = 3      # caractère interdit
+\end{lstlisting}
+
+\subsection*{Affectation d’une valeur}
+
+L’\textbf{affectation} consiste à donner une valeur à une variable à l’aide du signe \texttt{=} :
+
+\begin{lstlisting}
+a = 10
+b = 3.14
+message = "Bonjour"
+\end{lstlisting}
+
+On peut ensuite utiliser ces variables :
+
+\begin{lstlisting}
+print(a)
+print("Le message est :", message)
+\end{lstlisting}
+
+\subsection*{Affectations multiples}
+
+\begin{itemize}
+  \item \textbf{En une ligne :}
+
+\begin{lstlisting}
+x, y, z = 1, 2, 3
+\end{lstlisting}
+  \item \textbf{Échange de valeurs :}
+
+\begin{lstlisting}
+a, b = b, a
+\end{lstlisting}
+  \item \textbf{Même valeur pour plusieurs variables :}
+
+\begin{lstlisting}
+x = y = z = 0
+\end{lstlisting}
+\end{itemize}
+
+\subsection*{Types de données dans les variables}
+
+Une variable peut contenir différents \textbf{types de données} :
+
+\begin{lstlisting}
+nom = "Alice"       # str
+age = 20            # int
+pi = 3.14           # float
+actif = True        # bool
+\end{lstlisting}
+
+Le type est \textbf{déterminé automatiquement} par Python (langage à typage dynamique).
+
+\subsection*{Résumé}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Élément} & \textbf{Description} & \textbf{Exemple} \\
+\midrule
+Définition & Nom donné à une valeur en mémoire & \texttt{x = 10} \\
+Affectation & Donne une valeur à une variable & \texttt{nom = "Python"} \\
+Règles & Pas d’espace, pas de chiffre au début, casse sensible & \texttt{\_nom}, \texttt{temperature\_max} \\
+Types possibles & int, float, str, bool, list, dict, etc. & \texttt{age = 20}, \texttt{nom = "Ali"} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Les Entrées et Sorties}
+
+\subsection*{Les Entrées et Sorties en Python}
+
+Lire et afficher des informations dans un programme Python
+
+\subsection*{Entrée (Input)}
+
+Une \textbf{entrée} est une donnée fournie par l’utilisateur au programme. En Python, on utilise la fonction \texttt{input()} pour lire une valeur au clavier.
+
+\begin{lstlisting}
+print("Hello world")
+a = input("Donner qlq chose")
+\end{lstlisting}
+
+Le programme affiche :
+
+\begin{lstlisting}
+Hello world
+Donner qlq chose Hello
+\end{lstlisting}
+
+\subsection*{Le type de l’entrée}
+
+Par défaut, \texttt{input()} renvoie une \textbf{chaîne de caractères} (\texttt{str}), même si l’utilisateur saisit un nombre.
+
+\begin{lstlisting}
+age = input("Entrez votre âge : ")
+print(age + 1)  # Erreur ! car age est une chaîne
+\end{lstlisting}
+
+Pour corriger cela, il faut \textbf{convertir} l’entrée vers un type numérique :
+
+\begin{lstlisting}
+age = int(input("Entrez votre âge : "))
+print("L’année prochaine, vous aurez", age + 1, "ans.")
+\end{lstlisting}
+
+Autres conversions possibles :
+
+\begin{lstlisting}
+float_val = float(input("Entrez un nombre réel : "))
+text_val = str(input("Entrez un mot : "))
+bool_val = bool(int(input("Entrez 1 pour True, 0 pour False : ")))
+\end{lstlisting}
+
+\subsection*{Sortie (Output)}
+
+Une \textbf{sortie} est une information affichée à l’écran par le programme. On utilise la fonction \texttt{print()} :
+
+\begin{lstlisting}
+print("Bienvenue en Python !")
+\end{lstlisting}
+
+\subsection*{Afficher plusieurs éléments}
+
+\begin{lstlisting}
+nom = "Alice"
+age = 20
+print("Nom :", nom, "| Âge :", age)
+\end{lstlisting}
+
+\begin{lstlisting}
+Nom : Alice | Âge : 20
+\end{lstlisting}
+
+\subsection*{Personnaliser print()}
+
+\begin{lstlisting}
+print("Python", "CPGE", sep=" - ")
+# Résultat : Python - CPGE
+
+print("Bonjour", end=" ")
+print("tout le monde !")
+# Résultat : Bonjour tout le monde !
+
+a, b = 5, 3
+print("La somme de", a, "et", b, "vaut", a + b)
+\end{lstlisting}
+
+\subsection*{Combiner Entrée et Sortie}
+
+\begin{lstlisting}
+nom = input("Votre prénom : ")
+age = int(input("Votre âge : "))
+print("Bonjour", nom, "!", "Vous avez", age, "ans.")
+\end{lstlisting}
+
+\subsection*{Résumé}
+
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Élément} & \textbf{Fonction} & \textbf{Description} & \textbf{Exemple} \\
+\midrule
+Entrée & \texttt{input()} & Lire une donnée saisie au clavier & \texttt{nom = input("Nom : ")} \\
+Sortie & \texttt{print()} & Afficher une donnée à l’écran & \texttt{print("Bonjour")} \\
+Conversion & \texttt{int()}, \texttt{float()}, \texttt{str()} & Changer le type d’une entrée & \texttt{age = int(input())} \\
+Options de print() & \texttt{sep}, \texttt{end} & Modifier le séparateur ou la fin de ligne & \texttt{print(a, b, sep="-")} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Formatage des chaînes de caractères}
+
+\subsection*{Formatage des chaînes de caractères – \texttt{str.format()}}
+
+Une méthode puissante et flexible pour insérer des variables dans des chaînes de texte en Python.
+
+\subsection*{Définition}
+
+La fonction \texttt{str.format()} est un outil puissant et flexible de formatage des chaînes de caractères introduit dans \textbf{Python 3}.
+
+Elle fonctionne en reliant les espaces réservés marqués par des accolades \texttt{\{\}} aux valeurs passées à la fonction \texttt{format()}.
+
+\subsection*{Syntaxe}
+
+\begin{lstlisting}
+"chaîne {var1} texte {var2}".format(var1, var2, ...)
+\end{lstlisting}
+
+Les accolades \texttt{\{\}} sont remplacées dans l’ordre par les valeurs fournies en argument à \texttt{format()}.
+
+\subsection*{Exemple simple}
+
+\begin{lstlisting}
+nom, ville, age = "Ahmed", "Meknes", 20
+
+msg = "Tu t'appelles {}, tu as {} ans et tu vis à {}.".format(nom, age, ville)
+print(msg)
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+Tu t'appelles Ahmed, tu as 20 ans et tu vis à Meknes.
+\end{lstlisting}
+
+\subsection*{Formatage positionnel}
+
+On peut spécifier l’ordre des valeurs à insérer à l’aide d’indices (0, 1, 2, ...).
+
+\begin{lstlisting}
+nom, ville, age = "Ahmed", "Meknes", 20
+
+msg = "Tu t'appelles {0}, tu as {1} ans et tu vis à {2}.".format(nom, age, ville)
+print(msg)
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+Tu t'appelles Ahmed, tu as 20 ans et tu vis à Meknes.
+\end{lstlisting}
+
+\subsection*{Formatage nommé}
+
+On peut aussi utiliser des \textbf{noms de variables} dans les espaces réservés, ce qui rend le code plus lisible.
+
+\begin{lstlisting}
+msg = "Tu t'appelles {nom}, tu as {age} ans et tu vis à {ville}.".format(
+    nom="Ahmed", age=20, ville="Meknes")
+
+print(msg)
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+Tu t'appelles Ahmed, tu as 20 ans et tu vis à Meknes.
+\end{lstlisting}
+
+\subsection*{Comparaison des deux méthodes}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Type de formatage} & \textbf{Syntaxe} & \textbf{Avantage} \\
+\midrule
+Positionnel & \texttt{"\{0\} \{1\}".format(var1, var2)} & Rapide et simple si l’ordre est fixe \\
+Basé sur le nom & \texttt{"\{nom\} \{ville\}".format(nom="Ali", ville="Rabat")} & Lisible et indépendant de l’ordre \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Résumé}
+
+\begin{itemize}
+  \item \texttt{str.format()} permet d’insérer des variables dans une chaîne sans utiliser la concaténation.
+  \item Les \texttt{\{\}} agissent comme des espaces réservés pour les valeurs à insérer.
+  \item On peut utiliser un formatage \textbf{positionnel} (\texttt{\{0\}}, \texttt{\{1\}}) ou \textbf{nommé} (\texttt{\{nom\}}, \texttt{\{ville\}}).
+  \item Cette méthode est toujours utile même si les f-strings (\texttt{f"..."}) sont plus modernes depuis Python 3.6.
+\end{itemize}
+
+\section{Formatage des chaînes de caractères – f-Strings}
+
+\subsection*{Formatage des chaînes de caractères – f-Strings}
+
+Une méthode moderne, rapide et lisible pour formater des chaînes en Python.
+
+\subsection*{Définition}
+
+Introduites à partir de \textbf{Python 3.6}, les \textbf{f-strings} (ou \emph{formatted string literals}) permettent d’insérer directement des variables ou expressions dans une chaîne de caractères.
+
+On précède la chaîne de la lettre \texttt{f} (ou \texttt{F}) et on place les expressions entre accolades \texttt{\{\}}.
+
+\subsection*{Syntaxe}
+
+\begin{lstlisting}
+f"texte {variable} texte {expression}"
+\end{lstlisting}
+
+Chaque paire d’accolades \texttt{\{\}} est remplacée par la valeur évaluée de la variable ou expression correspondante.
+
+\subsection*{Exemple simple}
+
+\begin{lstlisting}
+nom, ville, age = "Ahmed", "Meknès", 20
+msg = f"Tu t'appelles {nom}, tu as {age} ans et tu vis à {ville}."
+print(msg)
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+Tu t'appelles Ahmed, tu as 20 ans et tu vis à Meknès.
+\end{lstlisting}
+
+\subsection*{Expressions dans les f-strings}
+
+Les f-strings permettent d’évaluer directement des expressions Python :
+
+\begin{lstlisting}
+a, b = 5, 3
+print(f"La somme de {a} et {b} vaut {a + b}")
+print(f"Le carré de {a} est {a**2}")
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+La somme de 5 et 3 vaut 8
+Le carré de 5 est 25
+\end{lstlisting}
+
+\subsection*{Formatage numérique}
+
+On peut spécifier la mise en forme des nombres à l’aide de deux points \texttt{:} :
+
+\begin{lstlisting}
+pi = 3.1415926535
+print(f"Pi arrondi à deux décimales : {pi:.2f}")
+\end{lstlisting}
+
+\begin{lstlisting}
+Pi arrondi à deux décimales : 3.14
+\end{lstlisting}
+
+\begin{lstlisting}
+valeur = 1234567
+print(f"Nombre formaté avec des séparateurs : {valeur:,}")
+\end{lstlisting}
+
+\begin{lstlisting}
+Nombre formaté avec des séparateurs : 1,234,567
+\end{lstlisting}
+
+\subsection*{Formatage de chaînes}
+
+On peut aussi contrôler la largeur et l’alignement :
+
+\begin{lstlisting}
+nom = "Alice"
+print(f"|{nom:>10}|")   # Aligné à droite
+print(f"|{nom:<10}|")   # Aligné à gauche
+print(f"|{nom:^10}|")   # Centré
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+|     Alice|
+|Alice     |
+|  Alice   |
+\end{lstlisting}
+
+\subsection*{Comparaison avec d'autres méthodes}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Méthode} & \textbf{Exemple} & \textbf{Lisibilité} \\
+\midrule
+\texttt{str.format()} & \texttt{"\{\} a \{\}".format(x, y)} & Moyenne \\
+\texttt{f-String} & \texttt{f"\{x\} a \{y\}"} & Excellente \\
+Concaténation & \texttt{"x = " + str(x)} & Peu pratique \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Résumé}
+
+\begin{itemize}
+  \item Une f-string commence par \texttt{f"..."} ou \texttt{F"..."}.
+  \item Les expressions entre \texttt{\{\}} sont évaluées directement.
+  \item Plus \textbf{rapide} et \textbf{lisible} que \texttt{str.format()}.
+  \item Idéale pour les affichages dynamiques et le débogage.
+\end{itemize}
+
+\section{Les Instructions et l’Indentation en Python}
+
+\subsection*{Les Instructions et l’Indentation en Python}
+
+Comprendre comment structurer le code Python grâce aux instructions et à l’indentation.
+
+\subsection*{Définition}
+
+Une \textbf{instruction} (ou \emph{statement}) est une ligne de code que Python peut exécuter. Chaque instruction correspond à une action : affectation, affichage, condition, boucle, etc.
+
+\begin{lstlisting}
+x = 10        # instruction d’affectation
+print(x)      # instruction d’affichage
+\end{lstlisting}
+
+\subsection*{Les instructions simples}
+
+Une instruction se termine automatiquement à la fin de la ligne (pas besoin de point-virgule).
+
+\begin{lstlisting}
+a = 5
+b = 3
+print(a + b)
+\end{lstlisting}
+
+Affiche :
+
+\begin{lstlisting}
+8
+\end{lstlisting}
+
+On peut écrire plusieurs instructions sur une même ligne en les séparant par un \texttt{;} (peu recommandé) :
+
+\begin{lstlisting}
+a = 5; b = 3; print(a + b)
+\end{lstlisting}
+
+\subsection*{Les instructions composées}
+
+Certaines instructions (conditions, boucles, fonctions) contiennent d’autres instructions. Elles utilisent donc \textbf{l’indentation} pour définir les blocs de code.
+
+\begin{lstlisting}
+if True:
+    print("Bloc conditionnel")
+    print("Toujours exécuté")
+print("En dehors du bloc")
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+Bloc conditionnel
+Toujours exécuté
+En dehors du bloc
+\end{lstlisting}
+
+\subsection*{L’indentation}
+
+L’\textbf{indentation} est \textbf{obligatoire} en Python : elle indique le début et la fin d’un bloc. Elle remplace les accolades \texttt{\{\}} utilisées dans d’autres langages.
+
+Chaque bloc doit être indenté avec des espaces ou des tabulations (généralement \textbf{4 espaces}).
+
+\subsubsection*{Erreur d’indentation :}
+
+\begin{lstlisting}
+if True:
+print("Erreur !")  # Pas indenté
+\end{lstlisting}
+
+\subsubsection*{Correct :}
+
+\begin{lstlisting}
+if True:
+    print("OK !")
+\end{lstlisting}
+
+\subsection*{Exemple complet}
+
+\begin{lstlisting}
+x = 10
+if x > 0:
+    print("x est positif")
+    if x % 2 == 0:
+        print("x est pair")
+    else:
+        print("x est impair")
+else:
+    print("x est négatif")
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+x est positif
+x est pair
+\end{lstlisting}
+
+\subsection*{Conseils}
+
+\begin{itemize}
+  \item Toujours utiliser \textbf{4 espaces} (jamais un mélange espaces/tabulations).
+  \item Conserver une \textbf{indentation cohérente} dans tout le code.
+  \item Un bloc peut contenir une ou plusieurs instructions.
+  \item L’indentation améliore la \textbf{lisibilité} et la structure du code.
+\end{itemize}
+
+\subsection*{Résumé}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Élément} & \textbf{Description} & \textbf{Exemple} \\
+\midrule
+Instruction simple & Ligne de code exécutable & \texttt{print("Bonjour")} \\
+Instructions multiples & Séparées par \texttt{;} & \texttt{a = 5; b = 6; print(a+b)} \\
+Indentation & Définit les blocs & \texttt{if x>0: print(x)} \\
+Bonne pratique & 4 espaces par niveau & \emph{PEP 8} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Les Instructions et l’Indentation en Python}
+
+\subsection*{Les Instructions et l’Indentation en Python}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{1. Les instructions en Python}
+
+En Python, une \textbf{instruction} correspond à une action exécutée par l’interpréteur. La \textbf{fin d’une instruction} est marquée par un \textbf{retour à la ligne}.
+
+\subsubsection*{Exemple :}
+
+\begin{lstlisting}
+a = 5
+b = 7
+c = a
+a = b
+b = c
+print("a =", a, " b =", b)
+  
+\end{lstlisting}
+
+Ici, chaque ligne est une instruction distincte exécutée séquentiellement.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{2. Qu’est-ce que l’indentation ?}
+
+L’\textbf{indentation} est l’\textbf{espace vide} (espaces ou tabulations) placé au début d’une ligne de code. Elle permet de \textbf{définir les blocs d’instructions} (par exemple ceux d’un \texttt{if}, \texttt{for} ou \texttt{while}).
+
+\subsubsection*{Exemple :}
+
+\begin{lstlisting}
+bloc1
+    bloc2
+    bloc2
+        bloc3
+        bloc3
+    bloc2
+bloc1
+bloc1
+  
+\end{lstlisting}
+
+Chaque niveau d’indentation correspond à un \textbf{bloc logique} du programme.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{3. Règles d’indentation en Python}
+
+\begin{itemize}
+  \item L’indentation est \textbf{obligatoire} pour définir les blocs d’instructions.
+  \item Python utilise \textbf{quatre espaces} par défaut pour chaque niveau d’indentation.
+  \item Le nombre d’espaces doit être \textbf{constant} dans un même bloc.
+  \item La première ligne de code \textbf{ne doit pas être indentée}.
+  \item Il est préférable d’utiliser \textbf{des espaces} plutôt que des tabulations.
+\end{itemize}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{4. Exemple d’utilisation de l’indentation}
+
+\begin{lstlisting}
+for i in range(5):
+    if i == 3:
+        break
+    print(i)
+
+print("Thank you")
+  
+\end{lstlisting}
+
+Les instructions \texttt{if}, \texttt{break} et \texttt{print(i)} sont indentées pour montrer qu’elles appartiennent au bloc du \texttt{for}. \texttt{print("Thank you")} n’est pas indentée : elle est donc en dehors de la boucle.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\emph{CPGE Kingdom – Python Fondamentaux}
+
+\section{Les Commentaires en Python}
+
+\subsection*{Les Commentaires en Python}
+
+Documenter et expliquer le code pour le rendre plus clair et compréhensible.
+
+\subsection*{Définition}
+
+Un \textbf{commentaire} est une ligne de texte que Python ignore lors de l'exécution. Les commentaires servent à \textbf{expliquer le code}, à \textbf{documenter un programme}, ou à \textbf{désactiver temporairement} une partie du code.
+
+\subsection*{Syntaxe de base}
+
+Un commentaire commence par le symbole \texttt{\#}, suivi du texte explicatif.
+
+\begin{lstlisting}
+# Ceci est un commentaire
+print("Bonjour")  # Ceci est un commentaire sur la même ligne
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+Bonjour
+\end{lstlisting}
+
+\subsection*{Commentaires sur plusieurs lignes}
+
+Python n'a pas de véritable syntaxe multi-lignes pour les commentaires, mais deux méthodes sont possibles :
+
+\subsubsection*{1 Plusieurs symboles \texttt{\#} successifs}
+
+\begin{lstlisting}
+# Ligne 1
+# Ligne 2
+# Ligne 3
+\end{lstlisting}
+
+\subsubsection*{2 Une chaîne de caractères multilignes \texttt{""" ... """}}
+
+Elle est ignorée si elle n'est pas affectée à une variable. Elle est souvent utilisée pour documenter du code.
+
+\begin{lstlisting}
+"""
+Ceci est un bloc de texte ignoré
+utilisé pour décrire un programme
+ou une fonction.
+"""
+\end{lstlisting}
+
+\subsection*{Les docstrings}
+
+Les \textbf{docstrings} (\emph{documentation strings}) sont un cas particulier de chaînes multilignes \texttt{""" ... """} placées juste après la définition d'une fonction, d'une classe ou d'un module.
+
+Elles servent à \textbf{documenter le code} et peuvent être affichées avec la fonction \texttt{help()}.
+
+\begin{lstlisting}
+def aire_cercle(r):
+    """Calcule l'aire d'un cercle de rayon r."""
+    return 3.14 * r**2
+
+print(help(aire_cercle))
+\end{lstlisting}
+
+Résultat (extrait) :
+
+\begin{lstlisting}
+Help on function aire_cercle in module __main__:
+aire_cercle(r)
+    Calcule l'aire d'un cercle de rayon r.
+\end{lstlisting}
+
+\subsection*{Bonnes pratiques}
+
+\begin{itemize}
+  \item Utiliser des commentaires \textbf{clairs et concis}.
+  \item Éviter de répéter ce que le code montre déjà.
+  \item Mettre à jour les commentaires quand le code change.
+  \item Utiliser les \textbf{docstrings} pour décrire les fonctions, classes ou fichiers.
+\end{itemize}
+
+\subsection*{Résumé}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Type} & \textbf{Symbole / Syntaxe} & \textbf{Utilisation principale} \\
+\midrule
+Commentaire simple & \texttt{\# texte} & Explication courte ou note \\
+Commentaire multi-lignes & Plusieurs \texttt{\#} ou \texttt{"""..."""} & Description plus longue \\
+Docstring & \texttt{"""..."""} (dans une fonction/classe) & Documentation interne, utilisée par \texttt{help()} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Opérations arithmétiques sur les nombres}
+
+\subsection*{Opérations arithmétiques sur les nombres en Python}
+
+Manipuler les nombres et effectuer des calculs mathématiques de base.
+
+\subsection*{Introduction}
+
+Python permet d’effectuer facilement toutes les \textbf{opérations mathématiques de base} : addition, soustraction, multiplication, division, etc. Les nombres peuvent être \textbf{entiers (\texttt{int})} ou \textbf{réels (\texttt{float})}.
+
+\begin{lstlisting}
+a = 10
+b = 3
+\end{lstlisting}
+
+\subsection*{Opérations de base}
+
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Opération} & \textbf{Symbole} & \textbf{Exemple} & \textbf{Résultat} \\
+\midrule
+Addition & \texttt{+} & \texttt{a + b} & 13 \\
+Soustraction & \texttt{-} & \texttt{a - b} & 7 \\
+Multiplication & \texttt{*} & \texttt{a * b} & 30 \\
+Division réelle & \texttt{/} & \texttt{a / b} & 3.3333... \\
+Division entière & \texttt{//} & \texttt{a // b} & 3 \\
+Modulo (reste) & \texttt{\%} & \texttt{a \% b} & 1 \\
+Puissance & \texttt{**} & \texttt{a ** b} & 1000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lstlisting}
+a = 10
+b = 3
+print("a + b =", a + b)
+print("a / b =", a / b)
+print("a // b =", a // b)
+print("a % b =", a % b)
+print("a ** b =", a ** b)
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+a + b = 13
+a / b = 3.3333333333333335
+a // b = 3
+a % b = 1
+a ** b = 1000
+\end{lstlisting}
+
+\subsection*{Ordre des opérations (priorité)}
+
+L’ordre de priorité des opérateurs est le même qu’en mathématiques :
+
+\begin{enumerate}
+  \item Parenthèses \texttt{( )}
+  \item Puissance \texttt{**}
+  \item Multiplication \texttt{*}, Division \texttt{/}, Division entière \texttt{//}, Modulo \texttt{\%}
+  \item Addition \texttt{+}, Soustraction \texttt{-}
+\end{enumerate}
+
+\begin{lstlisting}
+x = 2 + 3 * 4
+y = (2 + 3) * 4
+print(x, y)
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+14 20
+\end{lstlisting}
+
+\subsection*{Affectations combinées}
+
+Python permet de combiner les opérations avec l’affectation :
+
+\begin{lstlisting}
+x = 5
+x += 3   # équivaut à x = x + 3
+x *= 2   # équivaut à x = x * 2
+x -= 4   # équivaut à x = x - 4
+print(x)
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+12
+\end{lstlisting}
+
+\subsection*{Division entière et modulo}
+
+Ces deux opérateurs sont très utiles ensemble, notamment pour calculer le quotient et le reste d'une division :
+
+\begin{lstlisting}
+a = 17
+b = 5
+print("Quotient :", a // b)
+print("Reste :", a % b)
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+Quotient : 3
+Reste : 2
+\end{lstlisting}
+
+\subsection*{Exemple pratique}
+
+\begin{lstlisting}
+prix_ht = 120
+tva = 0.2
+prix_ttc = prix_ht * (1 + tva)
+print(f"Prix TTC : {prix_ttc} DH")
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+Prix TTC : 144.0 DH
+\end{lstlisting}
+
+\subsection*{Résumé}
+
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Opérateur} & \textbf{Signification} & \textbf{Exemple} & \textbf{Résultat} \\
+\midrule
+\texttt{+} & Addition & \texttt{2 + 3} & 5 \\
+\texttt{-} & Soustraction & \texttt{5 - 2} & 3 \\
+\texttt{*} & Multiplication & \texttt{4 * 3} & 12 \\
+\texttt{/} & Division réelle & \texttt{7 / 2} & 3.5 \\
+\texttt{//} & Division entière & \texttt{7 // 2} & 3 \\
+\texttt{\%} & Modulo (reste) & \texttt{7 \% 2} & 1 \\
+\texttt{**} & Puissance & \texttt{2 ** 3} & 8 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Exemple d'appilication 1}
+
+\subsection*{Activité Pratique — Calculs de base en Python}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Application 1 : Calcul du périmètre d’un rectangle}
+
+Étant donnée la \textbf{longueur} (\texttt{L}) et la \textbf{largeur} (\texttt{l}) d’un rectangle, écrire un programme Python qui calcule et affiche son \textbf{périmètre}.
+
+La formule du périmètre est : 
+\par \texttt{P = 2 × (L + l)}
+
+\begin{lstlisting}
+  
+  # Écrire ici le programme complet
+  # Entrée : longueur et largeur du rectangle
+  # Sortie : périmètre du rectangle
+  
+  
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Application 2 : Calcul du discriminant d’une équation du second degré}
+
+Étant donnés les \textbf{coefficients} \texttt{a}, \texttt{b} et \texttt{c} d’une équation du second degré : \texttt{ax²
+      + bx + c = 0}, écrire un programme Python qui calcule et affiche le \textbf{discriminant}.
+
+La formule du discriminant est : 
+\par \texttt{Δ = b² - 4ac}
+
+\begin{lstlisting}
+  
+  # Écrire ici le programme complet
+  # Entrée : coefficients a, b, c
+  # Sortie : discriminant de l'équation
+  
+  
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Consignes à l’étudiant}
+
+\begin{itemize}
+  \item Créer deux fichiers Python distincts : \texttt{rectangle.py} et \texttt{discriminant.py}.
+  \item Exécuter chaque programme dans un terminal Python ou un environnement comme Thonny, Jupyter ou VS Code.
+  \item Tester vos programmes avec au moins trois jeux de valeurs différents.
+  \item Vérifier que les résultats affichés correspondent bien aux calculs manuels.
+  \item Uploader vos fichiers \textbf{.py} sur Moodle dans le devoir associé à cette séance.
+\end{itemize}
+
+Objectif : S’exercer à la lecture de données au clavier et aux calculs simples en Python.
+
+\section{Exemple d'application 2}
+
+\subsection*{Application 2 — Conversion du nombre de jours}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Objectif}
+
+Étant donné un \textbf{nombre de jours}, écrire un programme Python qui le convertit en :
+
+\begin{itemize}
+  \item le nombre d’\textbf{années},
+  \item le nombre de \textbf{semaines},
+  \item et le nombre de \textbf{jours restants}.
+\end{itemize}
+
+\subsection*{Indications}
+
+Utiliser les divisions entières (\texttt{//}) et le reste de division (\texttt{\%}) pour effectuer la conversion.
+
+\textbf{Rappels :}
+
+\begin{itemize}
+  \item 1 année = 365 jours
+  \item 1 semaine = 7 jours
+\end{itemize}
+
+\subsection*{Exemples d’exécution attendus}
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Données d’entrée} & \textbf{Résultat attendu} \\
+\midrule
+409 & 1 an — 6 semaines — 2 jours \\
+4256 & 11 ans — 34 semaines — 3 jours \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lstlisting}
+  
+  # Écrire ici le programme complet
+  # Entrée : un nombre total de jours
+  # Sortie : affichage du nombre d'années, de semaines et de jours restants
+  
+  
+\end{lstlisting}
+
+Objectif : S’exercer à l’utilisation des opérateurs arithmétiques // et \% en Python.
+
+\section*{Ressources et activit\'es associ\'ees}
+\begin{itemize}
+  \item Quiz - Quiz: Introduction et notion de programme
+  \item Quiz - Quiz: Types de données
+  \item Quiz - Quiz: Variable : Définition et affectation
+  \item Quiz - Quiz: Les Entrées et Sorties
+  \item Quiz - Quiz: Format Méthode
+  \item Quiz - Quiz: Les Instructions et l’Indentation en Python
+  \item Quiz - Quiz: Commentaires
+  \item Quiz - Quiz: Opérations arithmétiques sur les nombres
+  \item Quiz - Quiz: Notions de Base
+  \item Devoir -  Devoir : Soumission du Notebook
+  \item Forum - Questions forum
+  \item Sondage -  Auto-évaluation du niveau de maîtrise – Python (Partie 1)
+  \item Devoir -  Devoir : Exemple d'application 1
+  \item Devoir -  Devoir Exemple d'application 2
+\end{itemize}

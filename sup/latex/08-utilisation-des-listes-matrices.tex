@@ -1,0 +1,366 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{textcomp}
+\definecolor{primary}{HTML}{026573}
+\definecolor{primdark}{HTML}{014A55}
+\definecolor{codebg}{HTML}{F1F5F6}
+\definecolor{rulegray}{HTML}{C9D4D6}
+\definecolor{calloutbg}{HTML}{F0F7F8}
+\hypersetup{colorlinks=true, linkcolor=primdark, urlcolor=primary}
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{primdark}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{primary},
+  language=Python,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single, framerule=0pt,
+  rulecolor=\color{codebg},
+  xleftmargin=8pt, xrightmargin=8pt,
+  aboveskip=10pt, belowskip=10pt,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1 {à}{{\`a}}1 {â}{{\^a}}1
+           {î}{{\^\i}}1 {ï}{{\"\i}}1 {ô}{{\^o}}1 {ö}{{\"o}}1 {ù}{{\`u}}1 {û}{{\^u}}1
+           {ü}{{\"u}}1 {ç}{{\c c}}1 {É}{{\'E}}1 {È}{{\`E}}1 {À}{{\`A}}1 {Ç}{{\c C}}1
+           {°}{{$^\circ$}}1 {’}{{'}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+           {–}{{--}}1 {—}{{---}}1 {×}{{$\times$}}1 {π}{{$\pi$}}1,
+}
+\newtcolorbox{remarquebox}{colback=calloutbg, colframe=primary,
+  boxrule=0pt, leftrule=3pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt}
+\newtcolorbox{videobox}{colback=white, colframe=primary, title=Vid\'eo,
+  boxrule=0.6pt, arc=3pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  coltitle=white, colbacktitle=primary, fonttitle=\bfseries}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{primdark} Informatique MPSI/PCSI --- Chapitre 8}
+\fancyhead[R]{\small\color{primdark} Utilisation des listes (matrices)}
+\fancyfoot[C]{\small\thepage}
+\fancyfoot[L]{\scriptsize Pr. Zouhair El Hadiq}
+\fancyfoot[R]{\scriptsize \'Edition 2025--2026}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}
+{\color{primary}\rule{\linewidth}{1.2pt}}\\[10pt]
+{\large\scshape Informatique MPSI / PCSI}\\[4pt]
+{\small Partie II --- Structures de données}\\[14pt]
+{\Huge\bfseries\color{primdark} Chapitre 8}\\[8pt]
+{\LARGE\bfseries Utilisation des listes (matrices)}\\[12pt]
+{\small Pr. Zouhair El Hadiq \quad---\quad Programme officiel AP1 \quad---\quad \'Edition 2025--2026}\\[6pt]
+{\color{primary}\rule{\linewidth}{1.2pt}}
+\end{center}
+\vspace{8pt}
+\tableofcontents
+\vspace{12pt}
+
+\section{Représentation des matrices : Listes de listes}
+
+\subsection*{Les tableaux (matrices) à deux dimensions en Python}
+
+\subsection*{Définition}
+
+Les listes peuvent être utilisées pour créer des \textbf{matrices} ou \textbf{tableaux à deux dimensions}. Pour cela, on construit une liste dont chaque élément est lui-même une liste.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Propriétés}
+
+Soit \texttt{T} un tableau à deux dimensions :
+
+\begin{itemize}
+  \item \texttt{len(T)} : nombre de lignes du tableau
+  \item \texttt{len(T[0])} : nombre de colonnes du tableau
+  \item \texttt{T[i][j]} : élément situé à la ligne \texttt{i} et à la colonne \texttt{j}
+\end{itemize}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemple}
+
+\begin{lstlisting}
+T = [[2, 0, 8],
+     [7, 6, 3],
+     [1, 4, 5]]
+
+len(T), len(T[0])
+# renvoie : 3, 3  (3 lignes, 3 colonnes)
+
+T[0][0]
+# vaut 2
+
+T[2][1]
+# vaut 4
+\end{lstlisting}
+
+\subsection*{Opérations sur les matrices en Python}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{1. Trace d’une matrice}
+
+La \textbf{trace} d’une matrice est la somme des éléments de sa diagonale.
+
+\begin{lstlisting}
+A = [[7, 14, 2],
+     [1,  2, 2],
+     [8, 32, 4]]
+
+n = len(A)
+s = 0
+
+for i in range(n):
+    s += A[i][i]
+
+print("Trace =", s)
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{2. Produit d’une matrice par un scalaire}
+
+Ici on multiplie chaque élément de A par le scalaire 2.
+
+\begin{lstlisting}
+A = [[7, 14, 2],
+     [1,  2, 2],
+     [8, 32, 4]]
+
+n = len(A)
+m = len(A[0])
+
+B = [[0 for j in range(m)] for i in range(n)]
+
+for i in range(n):
+    for j in range(m):
+        B[i][j] = 2 * A[i][j]
+
+print(B)
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{3. Transposée d’une matrice}
+
+La transposée inverse lignes et colonnes.
+
+\begin{lstlisting}
+A = [[7, 14, 2],
+     [1,  2, 2],
+     [8, 32, 4]]
+
+n = len(A)
+m = len(A[0])
+
+# T a la taille m × n
+T = [[0 for j in range(n)] for i in range(m)]
+
+for i in range(n):
+    for j in range(m):
+        T[j][i] = A[i][j]
+
+print(T)
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{4. Produit matriciel}
+
+Le produit matriciel est défini si le nombre de colonnes de A est égal au nombre de lignes de B.
+
+\begin{lstlisting}
+n = len(A)
+p = len(A[0])
+r = len(B)
+q = len(B[0])
+
+if p != r:
+    print("Erreur : les matrices ne sont pas compatibles")
+
+C = [[0 for j in range(q)] for i in range(n)]
+
+for i in range(n):
+    for j in range(q):
+        for k in range(p):
+            C[i][j] += A[i][k] * B[k][j]
+
+print(C)
+\end{lstlisting}
+
+\section{Construire une matrice : pièges et bonnes pratiques}
+
+\subsection*{La bonne méthode : compréhension de listes}
+
+Pour créer une matrice de $n$ lignes et $m$ colonnes remplie de zéros :
+
+\begin{lstlisting}
+n, m = 3, 4
+M = [[0 for j in range(m)] for i in range(n)]
+# ou, plus court :
+M = [[0] * m for i in range(n)]
+\end{lstlisting}
+
+\subsection*{Le piège classique de l'aliasing}
+
+La construction suivante est \textbf{incorrecte} :
+
+\begin{lstlisting}
+M = [[0] * m] * n     # PIÈGE !
+M[0][0] = 1
+print(M)
+# [[1, 0, 0, 0], [1, 0, 0, 0], [1, 0, 0, 0]]  : toutes les lignes ont changé !
+\end{lstlisting}
+
+En effet, \texttt{[ligne] * n} ne crée pas $n$ lignes distinctes mais $n$ références vers \textbf{la même liste}. Modifier une ligne les modifie donc toutes.
+
+\begin{remarquebox}
+Règle. Toujours créer une matrice avec une compréhension [[0] * m for i in range(n)] : la liste interne est recréée à chaque tour de boucle, les lignes sont indépendantes.
+\end{remarquebox}
+
+\subsection*{Construire une matrice définie par une formule}
+
+Pour la matrice $A = (a_{ij})$ avec $a_{ij} = i + j$ :
+
+\begin{lstlisting}
+A = [[i + j for j in range(m)] for i in range(n)]
+\end{lstlisting}
+
+\subsection*{Copier une matrice}
+
+Comme pour les listes, \texttt{B = A} ne copie rien, et \texttt{B = A[:]} ne copie que la liste des lignes (copie superficielle) : les lignes restent partagées. Pour une copie indépendante :
+
+\begin{lstlisting}
+B = [ligne[:] for ligne in A]     # copie profonde (à un niveau)
+\end{lstlisting}
+
+\section{Parcours classiques d'une matrice}
+
+\subsection*{Somme de tous les éléments}
+
+\begin{lstlisting}
+def somme(A):
+    s = 0
+    for i in range(len(A)):
+        for j in range(len(A[0])):
+            s += A[i][j]
+    return s
+\end{lstlisting}
+
+\subsection*{Maximum et sa position}
+
+\begin{lstlisting}
+def maximum(A):
+    imax, jmax = 0, 0
+    for i in range(len(A)):
+        for j in range(len(A[0])):
+            if A[i][j] > A[imax][jmax]:
+                imax, jmax = i, j
+    return A[imax][jmax], imax, jmax
+\end{lstlisting}
+
+\subsection*{Somme d'une ligne, somme d'une colonne}
+
+\begin{lstlisting}
+def somme_ligne(A, i):
+    return sum(A[i])
+
+def somme_colonne(A, j):
+    s = 0
+    for i in range(len(A)):
+        s += A[i][j]
+    return s
+\end{lstlisting}
+
+\subsection*{Test d'une propriété : matrice symétrique}
+
+Une matrice carrée $A$ est symétrique si $a_{ij} = a_{ji}$ pour tous $i, j$ :
+
+\begin{lstlisting}
+def est_symetrique(A):
+    n = len(A)
+    for i in range(n):
+        for j in range(i + 1, n):
+            if A[i][j] != A[j][i]:
+                return False
+    return True
+\end{lstlisting}
+
+\subsection*{Complexité}
+
+Un parcours complet d'une matrice $n \times m$ coûte $O(nm)$ opérations. Le produit de deux matrices $n \times n$ par l'algorithme naïf (trois boucles imbriquées) coûte $O(n^3)$.
+
+\section{Exercices}
+
+\subsection*{Exercice 1 — Lecture de matrice}
+
+Soit \texttt{T = [[2, 0, 8], [7, 6, 3], [1, 4, 5]]}. Donner sans machine la valeur de : \texttt{T[1][2]}, \texttt{T[2][0]}, \texttt{len(T[1])}, \texttt{T[-1][-1]}, \texttt{sum(T[0])}.
+
+\subsection*{Exercice 2 — Piège de l'aliasing}
+
+Prédire l'affichage du programme suivant et expliquer :
+
+\begin{lstlisting}
+A = [[0] * 3] * 2
+B = [[0] * 3 for i in range(2)]
+A[0][1] = 5
+B[0][1] = 5
+print(A)
+print(B)
+\end{lstlisting}
+
+\subsection*{Exercice 3 — Fonctions de base}
+
+Écrire les fonctions suivantes, pour \texttt{A} une matrice quelconque :
+
+\begin{enumerate}
+  \item \texttt{moyenne(A)} : moyenne de tous les éléments ;
+  \item \texttt{compte(A, x)} : nombre d'occurrences de \texttt{x} dans \texttt{A} ;
+  \item \texttt{diagonale(A)} : liste des éléments diagonaux d'une matrice carrée ;
+  \item \texttt{est\_triangulaire\_sup(A)} : renvoie \texttt{True} si tous les éléments sous la diagonale sont nuls.
+\end{enumerate}
+
+\subsection*{Exercice 4 — Addition de matrices}
+
+Écrire une fonction \texttt{addition(A, B)} qui renvoie la matrice somme $A + B$ de deux matrices de mêmes dimensions, sans modifier \texttt{A} ni \texttt{B}.
+
+\subsection*{Exercice 5 — Matrice identité}
+
+Écrire une fonction \texttt{identite(n)} qui renvoie la matrice identité $I_n$ sous forme de liste de listes. Puis vérifier, à l'aide de la fonction de produit matriciel du cours, que $A \times I_n = A$ pour une matrice \texttt{A} de votre choix.
+
+\subsection*{Exercice 6 — Carré magique}
+
+Une matrice carrée $n \times n$ est un \textbf{carré magique} si toutes ses lignes, toutes ses colonnes et ses deux diagonales ont la même somme. Écrire une fonction \texttt{est\_magique(A)} qui teste cette propriété. La tester sur \texttt{[[2, 7, 6], [9, 5, 1], [4, 3, 8]]}.
+
+\subsection*{Exercice 7 — Pivot de Gauss (TP)}
+
+On veut résoudre le système linéaire $Ax = b$ par la méthode du pivot de Gauss.
+
+\begin{enumerate}
+  \item Écrire une fonction \texttt{echange\_lignes(A, i, j)} qui échange les lignes \texttt{i} et \texttt{j} de \texttt{A}.
+  \item Écrire une fonction \texttt{transvection(A, i, j, c)} qui remplace la ligne \texttt{i} par $L_i \leftarrow L_i + c\,L_j$.
+  \item En déduire une fonction \texttt{gauss(A, b)} qui triangularise le système puis effectue la remontée pour renvoyer la solution \texttt{x}. On choisira comme pivot l'élément de plus grande valeur absolue de la colonne (pivot partiel).
+\end{enumerate}
+
+\section*{Ressources et activit\'es associ\'ees}
+\begin{itemize}
+  \item Quiz - TP: Résolution des System Linéaires Méthode de Pivot de Gausse
+\end{itemize}
+
+\end{document}

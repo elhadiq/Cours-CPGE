@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>Exercices 10. Piles Et Files - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="https://elhadiq.github.io/sup/exercices/10-piles-et-files.html" rel="canonical"/><meta content="Piles Et Files — Partie II - Structures de donnees · Chapitre 10 · Fiche d'exercices. 8 exercices corriges · difficulte croissante." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="Exercices 10. Piles Et Files - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Piles Et Files — Partie II - Structures de donnees · Chapitre 10 · Fiche d'exercices. 8 exercices corriges · difficulte croissante." property="og:description"/><meta content="https://elhadiq.github.io/sup/exercices/10-piles-et-files.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Fiche d'exercices</div><span class="course-code">Programme officiel</span></div></header>
+<section class="lesson-hero"><div class="container"><div class="lesson-label">Partie II - Structures de donnees · Chapitre 10 · Fiche d'exercices</div><h1>Piles Et Files</h1><div class="lesson-sub">8 exercices corriges · difficulte croissante</div></div></section>
+<main class="lesson-content">
+<p>On precisera pour chaque fonction la complexite en temps et en espace, ainsi que la structure
+choisie et sa justification.</p>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 1</span><strong>Derouler pile, file et file de priorite</strong><span class="diff d1">Application</span></div>
+<p>On effectue la suite d'operations suivante sur une pile puis sur une file, initialement
+vides :</p>
+<pre><code>inserer 1, inserer 2, retirer, inserer 3, inserer 4, retirer, retirer, inserer 5, retirer</code></pre>
+<ol>
+<li>Donner la suite des valeurs retirees dans chaque cas.</li>
+<li>Donner le contenu final de chaque structure.</li>
+<li>Meme question avec une file de priorite servant le minimum.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<table>
+<thead><tr><th>Operation</th><th>Pile (contenu)</th><th>sortie</th><th>File (contenu)</th>
+<th>sortie</th></tr></thead>
+<tbody>
+<tr><td>inserer 1</td><td>[1]</td><td></td><td>[1]</td><td></td></tr>
+<tr><td>inserer 2</td><td>[1,2]</td><td></td><td>[1,2]</td><td></td></tr>
+<tr><td>retirer</td><td>[1]</td><td><strong>2</strong></td><td>[2]</td><td><strong>1</strong></td></tr>
+<tr><td>inserer 3</td><td>[1,3]</td><td></td><td>[2,3]</td><td></td></tr>
+<tr><td>inserer 4</td><td>[1,3,4]</td><td></td><td>[2,3,4]</td><td></td></tr>
+<tr><td>retirer</td><td>[1,3]</td><td><strong>4</strong></td><td>[3,4]</td><td><strong>2</strong></td></tr>
+<tr><td>retirer</td><td>[1]</td><td><strong>3</strong></td><td>[4]</td><td><strong>3</strong></td></tr>
+<tr><td>inserer 5</td><td>[1,5]</td><td></td><td>[4,5]</td><td></td></tr>
+<tr><td>retirer</td><td>[1]</td><td><strong>5</strong></td><td>[5]</td><td><strong>4</strong></td></tr>
+</tbody></table>
+<p><strong>Pile</strong> : sorties 2, 4, 3, 5 ; contenu final <code>[1]</code>.<br/>
+<strong>File</strong> : sorties 1, 2, 3, 4 ; contenu final <code>[5]</code>.</p>
+<p><strong>File de priorite (minimum)</strong> : sorties 1, 2, 3, 4 ; contenu final
+<code>{5}</code>. Ici elle coincide avec la file parce que les valeurs arrivent dans l'ordre
+croissant ; avec la suite d'insertions 3, 1, 2 les resultats differeraient.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 2</span><strong>Implementer une pile et l'utiliser</strong><span class="diff d1">Application</span></div>
+<ol>
+<li>Implementer une pile sous forme de fonctions <code>pile_vide</code>,
+<code>empiler</code>, <code>depiler</code>, <code>sommet</code>, <code>est_vide</code>,
+<code>taille</code>, en levant une exception explicite sur une pile vide.</li>
+<li>Utiliser cette pile pour ecrire <code>renverse(t)</code>.</li>
+<li>Ecrire <code>est_palindrome(mot)</code> en utilisant une pile.</li>
+<li>Quelle est la complexite en espace de la question 3 ? Peut-on faire mieux ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">class PileVide(Exception):
+    """Levee lors d'une operation sur une pile vide."""
+
+def pile_vide():
+    return []
+
+def empiler(p, x):
+    p.append(x)
+
+def depiler(p):
+    if not p:
+        raise PileVide("depiler sur une pile vide")
+    return p.pop()
+
+def sommet(p):
+    if not p:
+        raise PileVide("sommet d'une pile vide")
+    return p[-1]
+
+def est_vide(p):
+    return len(p) == 0
+
+def taille(p):
+    return len(p)
+
+def renverse(t):
+    """Nouvelle liste renversee, via une pile. Theta(n) temps et espace."""
+    p = pile_vide()
+    for x in t:
+        empiler(p, x)
+    return [depiler(p) for _ in range(taille(p))]
+
+def est_palindrome(mot):
+    """Utilise une pile pour comparer la premiere moitie a la seconde."""
+    mot = [c for c in mot.lower() if c.isalpha()]
+    n = len(mot)
+    p = pile_vide()
+    for i in range(n // 2):
+        empiler(p, mot[i])
+    debut = n - n // 2                # on saute le caractere central si n est impair
+    for i in range(debut, n):
+        if depiler(p) != mot[i]:
+            return False
+    return True
+
+assert renverse([1, 2, 3]) == [3, 2, 1]
+assert est_palindrome("kayak") and est_palindrome("Esope reste ici et se repose")
+assert not est_palindrome("python")</code></pre>
+<p><strong>4.</strong> La pile contient \(n/2\) caracteres : \(\Theta(n)\) en espace. On peut
+faire mieux avec deux indices se rapprochant, en \(\Theta(1)\) :</p>
+<pre><code class="language-python">def palindrome_deux_indices(mot):
+    """Theta(n) temps, Theta(1) espace."""
+    t = [c for c in mot.lower() if c.isalpha()]
+    g, d = 0, len(t) - 1
+    while g &lt; d:
+        if t[g] != t[d]:
+            return False
+        g += 1; d -= 1
+    return True</code></pre>
+<p>La pile reste toutefois la bonne structure lorsque les donnees arrivent en <em>flux</em> et
+qu'on ne peut pas revenir en arriere.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 3</span><strong>Notation postfixee et wagon de triage</strong><span class="diff d3">Approfondissement</span></div>
+<p>Evaluation d'expressions.</p>
+<ol>
+<li>Ecrire <code>evalue_postfixe(expr)</code> gerant <code>+ - * /</code> et les erreurs
+(pile vide, expression mal formee, division par zero).</li>
+<li>Ecrire <code>infixe_vers_postfixe(expr)</code> par l'algorithme du <strong>wagon de
+triage</strong> (shunting-yard) de Dijkstra.</li>
+<li>Tester la chaine complete sur <code>"3 + 4 * 2 - ( 1 + 1 )"</code>.</li>
+<li>Quelle est la complexite de la conversion ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">PRIORITE = {"+": 1, "-": 1, "*": 2, "/": 2}
+
+def evalue_postfixe(expr):
+    """Evalue une expression postfixee. Theta(n)."""
+    pile = []
+    for jeton in expr.split():
+        if jeton in PRIORITE:
+            if len(pile) &lt; 2:
+                raise ValueError("expression mal formee : operandes manquants")
+            b, a = pile.pop(), pile.pop()
+            if jeton == "/" and b == 0:
+                raise ZeroDivisionError("division par zero")
+            pile.append({"+": a+b, "-": a-b, "*": a*b, "/": a/b if b else 0}[jeton])
+        else:
+            pile.append(float(jeton))
+    if len(pile) != 1:
+        raise ValueError("expression mal formee")
+    return pile[0]
+
+def infixe_vers_postfixe(expr):
+    """Algorithme du wagon de triage (Dijkstra). Theta(n)."""
+    sortie, operateurs = [], []
+    for jeton in expr.split():
+        if jeton in PRIORITE:
+            # on sort les operateurs de priorite superieure ou egale (associativite gauche)
+            while (operateurs and operateurs[-1] != "("
+                   and PRIORITE[operateurs[-1]] &gt;= PRIORITE[jeton]):
+                sortie.append(operateurs.pop())
+            operateurs.append(jeton)
+        elif jeton == "(":
+            operateurs.append(jeton)
+        elif jeton == ")":
+            while operateurs and operateurs[-1] != "(":
+                sortie.append(operateurs.pop())
+            if not operateurs:
+                raise ValueError("parenthese fermante orpheline")
+            operateurs.pop()                      # retire la "("
+        else:
+            sortie.append(jeton)
+    while operateurs:
+        op = operateurs.pop()
+        if op == "(":
+            raise ValueError("parenthese ouvrante non fermee")
+        sortie.append(op)
+    return " ".join(sortie)
+
+e = "3 + 4 * 2 - ( 1 + 1 )"
+p = infixe_vers_postfixe(e)
+print(p)                       # 3 4 2 * + 1 1 + -
+assert evalue_postfixe(p) == 9.0
+assert evalue_postfixe(infixe_vers_postfixe("( 1 + 2 ) * ( 3 + 4 )")) == 21.0</code></pre>
+<p><strong>4.</strong> Chaque jeton est empile au plus une fois et depile au plus une fois : le
+nombre total d'operations de pile est \(\le 2n\), donc la conversion est en \(\Theta(n)\), meme
+si la boucle <code>while</code> interne peut etre longue a un tour donne. C'est de nouveau un
+argument d'analyse amortie.</p>
+<div class="box tip"><span class="box-title">Portee</span>
+<p>Le wagon de triage est le coeur des analyseurs syntaxiques d'expressions : calculatrices,
+tableurs, compilateurs. Il transforme une notation dependant de priorites et de parentheses en
+une notation ou l'ordre d'evaluation est explicite — c'est-a-dire, en fait, en un parcours
+postfixe de l'arbre syntaxique.</p></div>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 4</span><strong>Simulation d'une file d'attente</strong><span class="diff d2">Entrainement</span></div>
+<p>Simulation d'une file d'attente a un guichet unique. Les clients arrivent aux instants
+donnes et chacun necessite une duree de service.</p>
+<pre><code class="language-python">clients = [(0, 5), (1, 3), (2, 4), (10, 2)]   # (arrivee, duree)</code></pre>
+<ol>
+<li>Simuler et calculer l'instant de fin de service de chaque client.</li>
+<li>Calculer le temps d'attente moyen.</li>
+<li>Que devient le resultat avec deux guichets ? Quelle structure utiliser ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">from collections import deque
+
+def simulation_un_guichet(clients):
+    """Renvoie la liste des (debut, fin, attente) pour chaque client."""
+    horloge, resultats = 0, []
+    for arrivee, duree in clients:        # clients supposes tries par arrivee
+        debut = max(horloge, arrivee)     # le guichet attend si personne n'est la
+        fin = debut + duree
+        resultats.append((debut, fin, debut - arrivee))
+        horloge = fin
+    return resultats
+
+clients = [(0, 5), (1, 3), (2, 4), (10, 2)]
+r = simulation_un_guichet(clients)
+for i, (d, f, a) in enumerate(r):
+    print(f"client {i} : service de {d} a {f}, attente {a}")
+attente_moyenne = sum(a for _, _, a in r) / len(r)
+print(f"attente moyenne : {attente_moyenne:.2f}")</code></pre>
+<pre><code>client 0 : service de 0 a 5, attente 0
+client 1 : service de 5 a 8, attente 4
+client 2 : service de 8 a 12, attente 6
+client 3 : service de 12 a 14, attente 2
+attente moyenne : 3.00</code></pre>
+<pre><code class="language-python">import heapq
+
+def simulation_k_guichets(clients, k):
+    """k guichets. Le client est servi par le guichet libre le plus tot."""
+    guichets = [0] * k                     # instant de liberation de chaque guichet
+    heapq.heapify(guichets)
+    resultats = []
+    for arrivee, duree in clients:
+        libre = heapq.heappop(guichets)    # guichet disponible le plus tot
+        debut = max(libre, arrivee)
+        fin = debut + duree
+        resultats.append((debut, fin, debut - arrivee))
+        heapq.heappush(guichets, fin)
+    return resultats
+
+r2 = simulation_k_guichets(clients, 2)
+print(sum(a for _, _, a in r2) / len(r2))     # 0.75</code></pre>
+<p><strong>3.</strong> Avec \(k\) guichets, il faut a chaque arrivee trouver le guichet qui se
+libere le plus tot : c'est une extraction de minimum, donc une <strong>file de priorite</strong>
+(<code>heapq</code>). Le cout devient \(\Theta(n\log k)\) au lieu de \(\Theta(nk)\) si l'on
+parcourait tous les guichets. L'attente moyenne chute ici de 3,00 a 0,75.</p>
+<p>Noter qu'une file simple ne suffit pas : les guichets ne se liberent pas dans l'ordre ou ils
+ont ete occupes, puisque les durees de service different.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 5</span><strong>Parcours en largeur et en profondeur</strong><span class="diff d3">Approfondissement</span></div>
+<p>Parcours de graphe.</p>
+<ol>
+<li>Implementer <code>bfs(G, depart)</code> renvoyant le dictionnaire des distances au
+depart.</li>
+<li>Implementer <code>chemin_le_plus_court(G, a, b)</code> en memorisant les predecesseurs.</li>
+<li>Implementer <code>dfs(G, depart)</code> avec une pile explicite.</li>
+<li>Sur un graphe donne, verifier que BFS trouve bien le chemin minimal en nombre d'aretes, et
+que DFS n'en donne pas necessairement un.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">from collections import deque
+
+def bfs(G, depart):
+    """Distances (en nombre d'aretes) de depart a tous les sommets atteignables. Theta(V + E)."""
+    dist = {depart: 0}
+    file = deque([depart])
+    while file:
+        s = file.popleft()
+        for v in G[s]:
+            if v not in dist:                # non encore decouvert
+                dist[v] = dist[s] + 1
+                file.append(v)
+    return dist
+
+def chemin_le_plus_court(G, a, b):
+    """Un chemin de a a b de longueur minimale, ou None."""
+    if a == b:
+        return [a]
+    pred = {a: None}
+    file = deque([a])
+    while file:
+        s = file.popleft()
+        for v in G[s]:
+            if v not in pred:
+                pred[v] = s
+                if v == b:                   # arret des que la cible est atteinte
+                    chemin = [b]
+                    while pred[chemin[-1]] is not None:
+                        chemin.append(pred[chemin[-1]])
+                    return chemin[::-1]
+                file.append(v)
+    return None
+
+def dfs(G, depart):
+    """Parcours en profondeur iteratif, avec pile explicite."""
+    vus, ordre, pile = set(), [], [depart]
+    while pile:
+        s = pile.pop()
+        if s in vus:
+            continue
+        vus.add(s)
+        ordre.append(s)
+        for v in reversed(G[s]):
+            if v not in vus:
+                pile.append(v)
+    return ordre
+
+G = {"A": ["B", "C"], "B": ["A", "D"], "C": ["A", "D"],
+     "D": ["B", "C", "E"], "E": ["D"]}
+
+assert bfs(G, "A") == {"A": 0, "B": 1, "C": 1, "D": 2, "E": 3}
+c = chemin_le_plus_court(G, "A", "E")
+assert len(c) == 4                            # A - B - D - E (ou A - C - D - E)
+print(dfs(G, "A"))                            # ['A', 'B', 'D', 'C', 'E']</code></pre>
+<p><strong>4. Pourquoi BFS donne le plus court chemin.</strong> Invariant : la file contient, a
+tout instant, des sommets dont les distances prennent au plus deux valeurs consecutives \(d\) et
+\(d+1\), dans cet ordre. Les sommets sont donc decouverts par distance croissante, et la premiere
+fois qu'un sommet est atteint, c'est par un chemin de longueur minimale.</p>
+<p>DFS, lui, plonge le plus loin possible avant de revenir : sur le graphe ci-dessus, il atteint
+\(E\) par \(A \to B \to D \to E\) (longueur 3, ici optimale), mais sur un graphe ou une longue
+branche mene a la cible avant un raccourci, il donnerait un chemin arbitrairement plus long. DFS
+repond a « existe-t-il un chemin ? », BFS a « quel est le plus court ? ».</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 6</span><strong>Pile avec minimum en temps constant</strong><span class="diff d3">Approfondissement</span></div>
+<p>Une <strong>pile min</strong> supporte, en plus des operations usuelles, l'operation
+<code>minimum()</code> renvoyant le plus petit element present, en \(\Theta(1)\).</p>
+<ol>
+<li>Pourquoi une simple variable « minimum courant » ne suffit-elle pas ?</li>
+<li>Proposer une implementation utilisant deux piles. Justifier le \(\Theta(1)\).</li>
+<li>Programmer et tester.</li>
+<li>Peut-on faire la meme chose pour une file ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1.</strong> Une variable unique est detruite par le depilement : si le minimum est
+depile, il faut retrouver le minimum des elements restants, ce qui coute \(\Theta(n)\). Il faut
+donc memoriser <em>l'historique</em> des minimums.</p>
+<p><strong>2.</strong> On maintient une seconde pile <code>mins</code> ou <code>mins[-1]</code> est
+toujours le minimum de la pile principale. A l'empilement de \(x\), on empile
+\(\min(x, \text{mins}[-1])\) ; au depilement, on depile les deux. Les deux piles ont exactement
+la meme hauteur, donc <code>mins[-1]</code> correspond toujours a l'etat courant.</p>
+<pre><code class="language-python">class PileMin:
+    """Pile avec acces au minimum en Theta(1). Espace Theta(n)."""
+
+    def __init__(self):
+        self.elements = []
+        self.mins = []
+
+    def empiler(self, x):
+        self.elements.append(x)
+        self.mins.append(x if not self.mins else min(x, self.mins[-1]))
+
+    def depiler(self):
+        if not self.elements:
+            raise IndexError("pile vide")
+        self.mins.pop()
+        return self.elements.pop()
+
+    def minimum(self):
+        if not self.mins:
+            raise IndexError("pile vide")
+        return self.mins[-1]
+
+    def __len__(self):
+        return len(self.elements)
+
+p = PileMin()
+for x in [5, 3, 8, 3, 9]:
+    p.empiler(x)
+assert p.minimum() == 3
+p.depiler(); p.depiler()          # retire 9 puis 3
+assert p.minimum() == 3           # il reste un 3
+p.depiler()                       # retire 8
+assert p.minimum() == 3
+p.depiler()                       # retire 3
+assert p.minimum() == 5
+print("pile min validee")</code></pre>
+<p>Les trois operations sont en \(\Theta(1)\) : elles ne font qu'un nombre constant de
+<code>append</code>/<code>pop</code> et une comparaison. Le cout est un doublement de l'espace,
+soit \(\Theta(n)\).</p>
+<p><strong>4.</strong> Oui, mais c'est plus delicat : la valeur minimale peut sortir par la tete,
+alors que les nouvelles arrivent par la queue. Deux solutions :</p>
+<ul>
+<li>simuler la file par <strong>deux piles min</strong> (technique de la section 1) : le minimum
+de la file est le minimum des minimums des deux piles, donc \(\Theta(1)\), et le cout amorti des
+operations reste \(\Theta(1)\) ;</li>
+<li>maintenir une <strong>deque monotone</strong> contenant les indices des candidats au minimum
+en ordre croissant de valeur : c'est la technique du « minimum glissant », en \(\Theta(1)\)
+amorti.</li>
+</ul>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 7</span><strong>Resolution d'un labyrinthe</strong><span class="diff d3">Approfondissement</span></div>
+<p>Un <strong>labyrinthe</strong> est une grille de caracteres : <code>'#'</code> pour un mur,
+<code>'.'</code> pour un passage, <code>'D'</code> pour le depart, <code>'A'</code> pour
+l'arrivee.</p>
+<pre><code class="language-python">laby = ["#########",
+        "#D..#...#",
+        "#.#.#.#.#",
+        "#.#...#.#",
+        "#.#####.#",
+        "#......A#",
+        "#########"]</code></pre>
+<ol>
+<li>Ecrire <code>trouve(laby, c)</code> renvoyant les coordonnees du caractere <code>c</code>.</li>
+<li>Ecrire <code>resout(laby)</code> renvoyant le chemin le plus court, ou <code>None</code>.</li>
+<li>Afficher le labyrinthe avec le chemin marque.</li>
+<li>Quelle est la complexite ? Que se passerait-il avec une pile a la place de la file ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">from collections import deque
+
+def trouve(laby, c):
+    """Coordonnees (i, j) du premier caractere c, ou None."""
+    for i, ligne in enumerate(laby):
+        j = ligne.find(c)
+        if j &gt;= 0:
+            return (i, j)
+    return None
+
+def resout(laby):
+    """Chemin le plus court de D a A, sous forme de liste de coordonnees."""
+    depart, arrivee = trouve(laby, "D"), trouve(laby, "A")
+    if depart is None or arrivee is None:
+        return None
+    n, p = len(laby), len(laby[0])
+    pred = {depart: None}
+    file = deque([depart])
+    while file:
+        i, j = file.popleft()
+        if (i, j) == arrivee:
+            chemin = [(i, j)]
+            while pred[chemin[-1]] is not None:
+                chemin.append(pred[chemin[-1]])
+            return chemin[::-1]
+        for di, dj in ((-1,0), (1,0), (0,-1), (0,1)):
+            i2, j2 = i + di, j + dj
+            if (0 &lt;= i2 &lt; n and 0 &lt;= j2 &lt; p
+                    and laby[i2][j2] != "#" and (i2, j2) not in pred):
+                pred[(i2, j2)] = (i, j)
+                file.append((i2, j2))
+    return None
+
+def affiche_solution(laby, chemin):
+    grille = [list(l) for l in laby]
+    for (i, j) in chemin:
+        if grille[i][j] == ".":
+            grille[i][j] = "*"
+    for l in grille:
+        print("".join(l))
+
+laby = ["#########",
+        "#D..#...#",
+        "#.#.#.#.#",
+        "#.#...#.#",
+        "#.#####.#",
+        "#......A#",
+        "#########"]
+chemin = resout(laby)
+print(f"longueur : {len(chemin) - 1} pas")
+affiche_solution(laby, chemin)</code></pre>
+<pre><code>longueur : 9 pas
+#########
+#D..#...#
+#*#.#.#.#
+#*#...#.#
+#*#####.#
+#******A#
+#########</code></pre>
+<p><strong>4.</strong> Chaque case est enfilee au plus une fois (le test
+<code>not in pred</code> le garantit) et l'on examine 4 voisins par case : la complexite est
+\(\Theta(np)\) en temps et en espace, ou \(np\) est le nombre de cases. C'est optimal.</p>
+<p>Avec une <strong>pile</strong> (donc un DFS), l'algorithme trouverait toujours <em>un</em>
+chemin s'il en existe, mais pas necessairement le plus court : il plongerait dans le premier
+couloir rencontre jusqu'a un cul-de-sac avant de revenir. En revanche, DFS consomme souvent moins
+de memoire sur les labyrinthes tres longs et etroits.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 8</span><strong>Minimum glissant et deque monotone</strong><span class="diff d4">Concours</span></div>
+<p><em>Type concours.</em> Le <strong>minimum glissant</strong> : etant donne une liste \(t\) de
+\(n\) nombres et un entier \(k\), calculer pour chaque fenetre de \(k\) elements consecutifs son
+minimum.</p>
+<ol>
+<li>Solution naive : complexite ?</li>
+<li>Solution par tas : complexite ?</li>
+<li>Solution en \(\Theta(n)\) utilisant une <strong>deque monotone</strong> : decrire l'invariant
+puis programmer.</li>
+<li>Prouver la correction et la complexite lineaire.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1.</strong> Recalculer le minimum de chaque fenetre : \(\Theta(nk)\).</p>
+<p><strong>2.</strong> Avec un tas contenant les couples \((valeur, indice)\), on extrait le
+minimum en ignorant les indices sortis de la fenetre : \(\Theta(n\log n)\).</p>
+<p><strong>3. Invariant.</strong> On maintient une <code>deque</code> \(D\) d'indices telle que,
+apres traitement de l'indice \(i\) :</p>
+<ul>
+<li>tous les indices de \(D\) sont dans la fenetre courante \([i-k+1,\; i]\) ;</li>
+<li>les valeurs \(t[j]\) pour \(j \in D\) sont <strong>strictement croissantes</strong> de la tete
+vers la queue.</li>
+</ul>
+<p>Sous cet invariant, la tete de \(D\) est l'indice du minimum de la fenetre.</p>
+<pre><code class="language-python">from collections import deque
+
+def minimum_glissant(t, k):
+    """Minimum de chaque fenetre de k elements consecutifs. Theta(n)."""
+    if k &lt;= 0 or k &gt; len(t):
+        return []
+    D, res = deque(), []
+    for i, x in enumerate(t):
+        # 1. retirer en tete les indices sortis de la fenetre
+        if D and D[0] &lt;= i - k:
+            D.popleft()
+        # 2. retirer en queue les candidats devenus inutiles
+        while D and t[D[-1]] &gt;= x:
+            D.pop()
+        D.append(i)
+        # 3. des que la fenetre est complete, lire le minimum en tete
+        if i &gt;= k - 1:
+            res.append(t[D[0]])
+    return res
+
+t = [1, 3, -1, -3, 5, 3, 6, 7]
+assert minimum_glissant(t, 3) == [-1, -3, -3, -3, 3, 3]
+
+import random
+for _ in range(400):
+    n = random.randint(1, 25)
+    u = [random.randint(-9, 9) for _ in range(n)]
+    k = random.randint(1, n)
+    naif = [min(u[i:i+k]) for i in range(n - k + 1)]
+    assert minimum_glissant(u, k) == naif
+print("minimum glissant valide")</code></pre>
+<p><strong>4. Correction.</strong> Montrons que l'invariant est preserve.</p>
+<ul>
+<li>L'etape 1 elimine exactement l'indice qui vient de quitter la fenetre (il ne peut y en avoir
+qu'un a chaque pas, et s'il est present il est en tete puisque \(D\) est croissante en
+indices).</li>
+<li>L'etape 2 elimine tout indice \(j\) tel que \(t[j] \ge x = t[i]\). Un tel \(j\) ne peut plus
+jamais etre minimum d'une fenetre future : toute fenetre contenant \(j\) (avec \(j &lt; i\))
+contient aussi \(i\), dont la valeur est inferieure ou egale et qui sortira plus tard. Sa
+suppression ne fait donc perdre aucune reponse.</li>
+<li>Apres l'ajout de \(i\) en queue, les valeurs restent strictement croissantes puisque tous les
+elements \(\ge x\) ont ete retires.</li>
+</ul>
+<p>La tete de \(D\) est donc l'indice de valeur minimale parmi les candidats encore valides,
+c'est-a-dire le minimum de la fenetre.</p>
+<p><strong>Complexite.</strong> Chaque indice est ajoute a \(D\) exactement une fois et en est
+retire au plus une fois. Le nombre total d'operations sur la deque est donc \(\le 2n\), et le
+cout global est \(\Theta(n)\), bien que la boucle <code>while</code> interne puisse effectuer
+\(\Theta(n)\) retraits a une iteration donnee. L'espace est \(\Theta(k)\).</p>
+<div class="box tip"><span class="box-title">Portee</span>
+<p>Cette technique de « pile/deque monotone » resout toute une famille de problemes : plus grand
+rectangle sous un histogramme (chapitre 6), prochain element plus grand, enveloppe convexe par
+balayage de Graham. Le point commun est toujours le meme : un candidat domine par un arrivant
+peut etre elimine definitivement.</p></div>
+</details></div>
+<div class="exo-banner"><div><strong>Retour au cours</strong><span>Chapitre 10 — Piles Et Files</span></div><a href="../lecons/10-piles-et-files.html">Relire le cours →</a></div>
+</main>
+<footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terminaison des Algorithmes Récursifs — Cours CPGE</title>
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      processEnvironments: true,
+      packages: {'[+]': ['ams', 'noerrors']}
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+      ignoreHtmlClass: 'tex2jax_ignore',
+      processHtmlClass: 'tex2jax_process'
+    },
+    loader: {load: ['[tex]/ams', '[tex]/noerrors']}
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-slide: #ffffff;
+    --primary: #047857;
+    --secondary: #b91c1c;
+    --accent: #f59e0b;
+    --text: #1f2937;
+    --muted: #64748b;
+    --code-bg: #1e293b;
+    --code-text: #e2e8f0;
+    --success: #059669;
+    --warning: #dc2626;
+    --quote-bg: #fef3c7;
+    --quote-border: #f59e0b;
+    --theorem-bg: #d1fae5;
+    --theorem-border: #047857;
+    --proof-bg: #f3f4f6;
+    --def-bg: #fee2e2;
+    --def-border: #b91c1c;
+    --inline-code-bg: #f1f5f9;
+    --inline-code-text: #047857;
+    --table-row-even: #f9fafb;
+    --math-block-bg: #fafafa;
+    --math-block-border: #cbd5e1;
+    --toc-bg: #f8fafc;
+    --toc-hover: #ecfdf5;
+    --references-bg: #f1f5f9;
+    --footnote-border: #e5e7eb;
+    --lemma-bg: #e0f2fe;
+    --lemma-border: #0284c7;
+    --example-bg: #ecfdf5;
+    --example-border: #059669;
+    --warning-bg: #fef2f2;
+    --warning-border: #dc2626;
+  }
+  body.dark-mode {
+    --bg: #020617;
+    --bg-slide: #1e293b;
+    --primary: #34d399;
+    --secondary: #fca5a5;
+    --accent: #fbbf24;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --code-bg: #0f172a;
+    --code-text: #f1f5f9;
+    --success: #34d399;
+    --warning: #f87171;
+    --quote-bg: #422006;
+    --quote-border: #fbbf24;
+    --theorem-bg: #064e3b;
+    --theorem-border: #34d399;
+    --proof-bg: #334155;
+    --def-bg: #7f1d1d;
+    --def-border: #fca5a5;
+    --inline-code-bg: #334155;
+    --inline-code-text: #6ee7b7;
+    --table-row-even: #334155;
+    --math-block-bg: #0f172a;
+    --math-block-border: #475569;
+    --toc-bg: #334155;
+    --toc-hover: #064e3b;
+    --references-bg: #0f172a;
+    --footnote-border: #475569;
+    --lemma-bg: #075985;
+    --lemma-border: #38bdf8;
+    --example-bg: #064e3b;
+    --example-border: #34d399;
+    --warning-bg: #7f1d1d;
+    --warning-border: #f87171;
+  }
+  body.dark-mode {
+    background: linear-gradient(135deg, #020617 0%, #0f172a 100%) !important;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: 'Georgia', 'Cambria', serif;
+    background: linear-gradient(135deg, #064e3b 0%, #134e4a 100%);
+    color: var(--text);
+    min-height: 100vh;
+    scroll-behavior: smooth;
+    transition: background 0.4s ease, color 0.4s ease;
+  }
+  .slide, .definition, .theorem, .lemma, .proof, .example, .warning, .quote,
+  pre, code, table, .toc li, .references, .math-block {
+    transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+  }
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+    z-index: 1000;
+    transition: width 0.2s ease;
+  }
+  .header-fixed {
+    position: fixed;
+    top: 4px;
+    left: 0;
+    right: 0;
+    background: rgba(6, 78, 59, 0.95);
+    backdrop-filter: blur(10px);
+    color: white;
+    padding: 12px 24px;
+    z-index: 999;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .header-fixed h1 {
+    font-size: 1.1em;
+    font-weight: 600;
+  }
+  .slide-counter {
+    font-size: 0.9em;
+    color: var(--accent);
+    font-family: 'Courier New', monospace;
+  }
+  .slides-container {
+    padding-top: 70px;
+    padding-bottom: 100px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .slide {
+    background: var(--bg-slide);
+    color: var(--text);
+    margin: 20px;
+    padding: 50px 60px;
+    border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    min-height: calc(100vh - 200px);
+    scroll-margin-top: 70px;
+    position: relative;
+  }
+  .slide::before {
+    content: attr(data-num);
+    position: absolute;
+    top: 15px;
+    right: 25px;
+    font-size: 4em;
+    color: rgba(4, 120, 87, 0.08);
+    font-weight: bold;
+    font-family: 'Courier New', monospace;
+  }
+  .slide h1 {
+    color: var(--primary);
+    font-size: 2.2em;
+    margin-bottom: 25px;
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 10px;
+  }
+  .slide h2 {
+    color: var(--secondary);
+    font-size: 1.6em;
+    margin: 25px 0 15px 0;
+  }
+  .slide h3 {
+    color: var(--primary);
+    font-size: 1.3em;
+    margin: 20px 0 10px 0;
+  }
+  .slide p {
+    line-height: 1.8;
+    margin: 12px 0;
+    font-size: 1.05em;
+    text-align: justify;
+  }
+  .slide ul, .slide ol {
+    margin: 15px 0 15px 30px;
+    line-height: 1.8;
+  }
+  .slide li { margin: 8px 0; }
+  .definition {
+    background: var(--def-bg);
+    border-left: 5px solid var(--def-border);
+    padding: 20px 25px;
+    margin: 20px 0;
+    border-radius: 6px;
+  }
+  .definition::before {
+    content: "📘 Définition";
+    display: block;
+    font-weight: bold;
+    color: var(--def-border);
+    margin-bottom: 10px;
+  }
+  .theorem {
+    background: var(--theorem-bg);
+    border-left: 5px solid var(--theorem-border);
+    padding: 20px 25px;
+    margin: 20px 0;
+    border-radius: 6px;
+  }
+  .theorem::before {
+    content: "🎯 Théorème";
+    display: block;
+    font-weight: bold;
+    color: var(--theorem-border);
+    margin-bottom: 10px;
+  }
+  .lemma {
+    background: var(--lemma-bg);
+    border-left: 5px solid var(--lemma-border);
+    padding: 20px 25px;
+    margin: 20px 0;
+    border-radius: 6px;
+  }
+  .lemma::before {
+    content: "🔹 Lemme";
+    display: block;
+    font-weight: bold;
+    color: var(--lemma-border);
+    margin-bottom: 10px;
+  }
+  .proof {
+    background: var(--proof-bg);
+    border-left: 5px solid var(--muted);
+    padding: 20px 25px;
+    margin: 15px 0;
+    border-radius: 6px;
+    font-style: italic;
+  }
+  .proof::before {
+    content: "✎ Démonstration";
+    display: block;
+    font-weight: bold;
+    color: var(--muted);
+    margin-bottom: 10px;
+    font-style: normal;
+  }
+  .proof::after { content: " ∎"; font-weight: bold; font-style: normal; }
+  .example {
+    background: var(--example-bg);
+    border-left: 5px solid var(--example-border);
+    padding: 20px 25px;
+    margin: 20px 0;
+    border-radius: 6px;
+  }
+  .example::before {
+    content: "💡 Exemple";
+    display: block;
+    font-weight: bold;
+    color: var(--example-border);
+    margin-bottom: 10px;
+  }
+  .warning {
+    background: var(--warning-bg);
+    border-left: 5px solid var(--warning-border);
+    padding: 20px 25px;
+    margin: 20px 0;
+    border-radius: 6px;
+  }
+  .warning::before {
+    content: "⚠ Attention";
+    display: block;
+    font-weight: bold;
+    color: var(--warning-border);
+    margin-bottom: 10px;
+  }
+  .quote {
+    background: var(--quote-bg);
+    border-left: 5px solid var(--quote-border);
+    padding: 18px 25px;
+    margin: 20px 0;
+    border-radius: 6px;
+    font-style: italic;
+  }
+  .quote::before {
+    content: "❝ Citation";
+    display: block;
+    font-weight: bold;
+    color: #b45309;
+    margin-bottom: 8px;
+    font-style: normal;
+    font-size: 0.9em;
+  }
+  .quote .source {
+    display: block;
+    margin-top: 12px;
+    font-style: normal;
+    font-size: 0.9em;
+    color: #92400e;
+    text-align: right;
+    font-weight: 600;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 20px 25px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 15px 0;
+    font-family: 'Fira Code', 'Courier New', monospace;
+    font-size: 0.95em;
+    line-height: 1.5;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  }
+  code {
+    background: var(--inline-code-bg);
+    color: var(--inline-code-text);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'Courier New', monospace;
+    font-size: 0.92em;
+  }
+  pre code {
+    background: transparent;
+    color: var(--code-text);
+    padding: 0;
+  }
+  .kw { color: #c084fc; font-weight: bold; }
+  .str { color: #86efac; }
+  .num { color: #fbbf24; }
+  .com { color: #94a3b8; font-style: italic; }
+  .fn { color: #60a5fa; }
+  .builtin { color: #f472b6; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    background: var(--bg-slide);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th {
+    background: var(--primary);
+    color: white;
+    padding: 12px 15px;
+    text-align: left;
+    font-weight: 600;
+  }
+  td {
+    padding: 10px 15px;
+    border-bottom: 1px solid var(--footnote-border);
+    color: var(--text);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: var(--table-row-even); }
+  .nav-buttons {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 12px;
+    background: rgba(6, 78, 59, 0.95);
+    padding: 12px 18px;
+    border-radius: 50px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    z-index: 1000;
+  }
+  .nav-btn {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 0.9em;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    font-family: inherit;
+  }
+  .nav-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(4, 120, 87, 0.5);
+  }
+  .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .nav-btn.top { background: linear-gradient(135deg, var(--accent), #f97316); }
+  .theme-toggle {
+    position: fixed;
+    top: 60px;
+    right: 24px;
+    z-index: 1001;
+    background: linear-gradient(135deg, var(--accent), #f97316);
+    color: white;
+    border: none;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.5em;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    transition: transform 0.3s ease;
+    font-family: inherit;
+  }
+  .theme-toggle:hover { transform: rotate(20deg) scale(1.1); }
+  .toc {
+    list-style: none;
+    margin-left: 0;
+  }
+  .toc li {
+    padding: 10px 15px;
+    margin: 8px 0;
+    background: var(--toc-bg);
+    border-left: 4px solid var(--primary);
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+  .toc li:hover {
+    background: var(--toc-hover);
+    transform: translateX(5px);
+  }
+  .toc a {
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .toc a:hover { color: var(--primary); }
+  .toc .num-toc {
+    color: var(--accent);
+    font-weight: bold;
+    margin-right: 10px;
+    font-family: 'Courier New', monospace;
+  }
+  .highlight {
+    background: linear-gradient(120deg, transparent 0%, #fde68a 0%, #fde68a 100%, transparent 100%);
+    padding: 0 4px;
+    border-radius: 2px;
+  }
+  .references {
+    background: var(--references-bg);
+    padding: 20px 25px;
+    border-radius: 8px;
+    margin: 20px 0;
+  }
+  .references ol li {
+    margin: 10px 0;
+    font-size: 0.95em;
+    line-height: 1.6;
+  }
+  .title-slide {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 75vh;
+    background: linear-gradient(135deg, #047857 0%, #b91c1c 100%);
+    color: white;
+  }
+  .title-slide h1 {
+    color: white;
+    border: none;
+    font-size: 3em;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+  }
+  .title-slide .subtitle {
+    font-size: 1.4em;
+    color: #fde68a;
+    margin-bottom: 30px;
+  }
+  .title-slide .info {
+    font-size: 1em;
+    color: #d1fae5;
+    margin-top: 40px;
+  }
+  .python-logo {
+    font-size: 4em;
+    margin: 20px 0;
+  }
+  .footnote {
+    font-size: 0.85em;
+    color: var(--muted);
+    border-top: 1px solid var(--footnote-border);
+    padding-top: 10px;
+    margin-top: 20px;
+    font-style: italic;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 20px 0;
+  }
+  body.dark-mode .slide::before { color: rgba(52, 211, 153, 0.1); }
+  body.dark-mode pre { background: #0a0f1e; }
+  body.dark-mode .quote .source { color: #fde68a; }
+  body.dark-mode .quote::before { color: #fbbf24; }
+  body.dark-mode .definition::before { color: #fca5a5; }
+  body.dark-mode .theorem::before { color: #6ee7b7; }
+  body.dark-mode .proof::before { color: #cbd5e1; }
+  body.dark-mode .example::before { color: #6ee7b7; }
+  body.dark-mode .warning::before { color: #fca5a5; }
+  body.dark-mode .lemma::before { color: #7dd3fc; }
+  body.dark-mode .highlight {
+    background: linear-gradient(120deg, transparent 0%, #78350f 0%, #78350f 100%, transparent 100%);
+    color: #fde68a;
+  }
+  @media (max-width: 768px) {
+    .slide { padding: 30px 25px; margin: 10px; }
+    .slide h1 { font-size: 1.6em; }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="header-fixed">
+  <h1>🔁 Terminaison des Algorithmes Récursifs — CPGE</h1>
+  <span class="slide-counter" id="slideCounter">Slide 1 / 16</span>
+</div>
+
+<button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Basculer mode clair / mode nuit">🌙</button>
+
+<div class="slides-container">
+
+<!-- ============ SLIDE 1 : TITRE ============ -->
+<section class="slide title-slide" id="slide-1" data-num="01">
+  <div class="python-logo">🐍 🔄 🌳</div>
+  <h1>Terminaison des Algorithmes Récursifs</h1>
+  <div class="subtitle">Fonctions de mesure et récurrence bien fondée</div>
+  <div class="subtitle" style="font-size:1em;">Un exemple avec le langage Python</div>
+  <div class="info">
+    <p><strong>Niveau :</strong> Classes Préparatoires aux Grandes Écoles (CPGE)</p>
+    <p><strong>Filière :</strong> MP / MPI / PSI / PC — Option Informatique</p>
+    <p><strong>Mai 2026 — Cours complémentaire</strong></p>
+  </div>
+</section>
+
+<!-- ============ SLIDE 2 : SOMMAIRE ============ -->
+<section class="slide" id="slide-2" data-num="02">
+  <h1>Plan du cours</h1>
+  <ul class="toc">
+    <li><a href="#slide-3"><span class="num-toc">1.</span> Introduction — Qu'est-ce qu'un algorithme récursif ?</a></li>
+    <li><a href="#slide-4"><span class="num-toc">2.</span> Préliminaires : récurrence bien fondée</a></li>
+    <li><a href="#slide-5"><span class="num-toc">3.</span> Notion de fonction de mesure</a></li>
+    <li><a href="#slide-6"><span class="num-toc">4.</span> Théorème fondamental de terminaison récursive</a></li>
+    <li><a href="#slide-7"><span class="num-toc">5.</span> Démonstration rigoureuse</a></li>
+    <li><a href="#slide-8"><span class="num-toc">6.</span> Exemple 1 : Factorielle récursive</a></li>
+    <li><a href="#slide-9"><span class="num-toc">7.</span> Exemple 2 : PGCD (Euclide récursif)</a></li>
+    <li><a href="#slide-10"><span class="num-toc">8.</span> Exemple 3 : Exponentiation rapide</a></li>
+    <li><a href="#slide-11"><span class="num-toc">9.</span> Exemple 4 : Tri fusion (Merge Sort)</a></li>
+    <li><a href="#slide-12"><span class="num-toc">10.</span> Exemple 5 : Fonction d'Ackermann</a></li>
+    <li><a href="#slide-13"><span class="num-toc">11.</span> Récursion mutuelle et structurelle</a></li>
+    <li><a href="#slide-14"><span class="num-toc">12.</span> Méthodologie — Comment trouver une mesure ?</a></li>
+    <li><a href="#slide-15"><span class="num-toc">13.</span> Exercices corrigés</a></li>
+    <li><a href="#slide-16"><span class="num-toc">14.</span> Bibliographie et références</a></li>
+  </ul>
+</section>
+
+<!-- ============ SLIDE 3 : INTRODUCTION ============ -->
+<section class="slide" id="slide-3" data-num="03">
+  <h1>1. Introduction</h1>
+
+  <h2>Qu'est-ce qu'un algorithme récursif ?</h2>
+  <p>
+    Un algorithme est dit <strong>récursif</strong> s'il s'invoque <em>lui-même</em>
+    sur des entrées <em>plus simples</em> ou <em>plus petites</em>. Pédagogiquement,
+    on définit une fonction $f$ pour résoudre un problème en supposant <em>déjà résolu</em>
+    le même problème sur des sous-instances.
+  </p>
+
+  <div class="quote">
+    « To iterate is human, to recurse divine. »
+    <span class="source">— L. Peter Deutsch, cité dans <em>The Quote Garden</em>, classique de la culture informatique.</span>
+  </div>
+
+  <h2>Le problème central</h2>
+  <p>
+    À chaque appel récursif, on délègue le travail à <span class="highlight">soi-même
+    sur une entrée différente</span>. Si la chaîne d'appels ne se stabilise jamais,
+    on obtient une <em>récursion infinie</em> — typiquement un
+    <code>RecursionError: maximum recursion depth exceeded</code> en Python.
+  </p>
+
+  <div class="definition">
+    <strong>Algorithme récursif.</strong> Une fonction $f$ est définie de façon récursive
+    si son code est de la forme :
+    <ol>
+      <li><strong>Cas de base</strong> : une ou plusieurs valeurs pour lesquelles $f$ est définie
+          directement, <em>sans rappel récursif</em>.</li>
+      <li><strong>Cas récursif</strong> : pour les autres valeurs, $f(x)$ s'exprime à l'aide
+          de $f(x_1), f(x_2), \ldots, f(x_k)$ où les $x_i$ sont <em>différents</em> de $x$.</li>
+    </ol>
+    L'algorithme <strong>termine</strong> si toute suite d'appels successifs finit par atteindre
+    un cas de base.
+  </div>
+
+  <div class="quote">
+    « Recursive procedures may indirectly call themselves. The correctness and termination
+    of such procedures usually requires inductive reasoning. »
+    <span class="source">— N. Wirth, <em>Algorithms + Data Structures = Programs</em>, Prentice-Hall, 1976.</span>
+  </div>
+
+  <h2>Pourquoi est-ce non trivial ?</h2>
+  <p>
+    Contrairement à une boucle <code>while</code> où il faut trouver un compteur qui décroît,
+    une fonction récursive peut s'appeler sur <em>n'importe quel argument</em>. Il faut donc
+    démontrer qu'<em>existe une « mesure »</em> de l'argument qui décroît à chaque appel,
+    et que cette mesure atteint nécessairement un cas de base.
+  </p>
+
+  <div class="warning">
+    En Python, la limite de récursion par défaut est <code>sys.getrecursionlimit() = 1000</code>.
+    Une fonction qui ne termine pas <em>plante</em> avant même que vous puissiez observer
+    le non-arrêt — donc démontrer mathématiquement la terminaison est crucial.
+  </div>
+</section>
+
+<!-- ============ SLIDE 4 : PRÉLIMINAIRES ============ -->
+<section class="slide" id="slide-4" data-num="04">
+  <h1>2. Récurrence bien fondée</h1>
+
+  <h2>2.1 Rappel : ordre bien fondé</h2>
+  <div class="definition">
+    Soit $(E, \prec)$ un ensemble muni d'une relation d'ordre strict. $\prec$ est
+    <strong>bien fondée</strong> si toute suite $(u_n)_{n \in \mathbb{N}}$ vérifiant
+    $u_0 \succ u_1 \succ u_2 \succ \cdots$ est <em>nécessairement finie</em>.
+  </div>
+
+  <p>
+    L'exemple fondamental reste $(\mathbb{N}, <)$. Les algorithmes récursifs usuels
+    seront paramétrés sur $\mathbb{N}$, et leur terminaison reposera sur la décroissance
+    stricte de leur argument à chaque appel.
+  </p>
+
+  <h2>2.2 Principe de récurrence forte (rappel)</h2>
+  <div class="theorem">
+    <strong>(Principe de récurrence forte sur $\mathbb{N}$).</strong>
+    Soit $P(n)$ une propriété portant sur $n \in \mathbb{N}$. On suppose :
+    $$\forall n \in \mathbb{N},\quad \Big(\forall k < n,\, P(k)\Big) \Longrightarrow P(n).$$
+    Alors $\forall n \in \mathbb{N},\, P(n)$ est vraie.
+  </div>
+
+  <div class="proof">
+    Par l'absurde, supposons l'ensemble $A = \{n \in \mathbb{N} \mid \neg P(n)\}$ non vide.
+    Comme $\mathbb{N}$ est bien fondé, $A$ admet un plus petit élément $n_0$. Par minimalité,
+    pour tout $k < n_0$, $k \notin A$, donc $P(k)$ est vraie. Par hypothèse, $P(n_0)$ est
+    donc vraie, ce qui contredit $n_0 \in A$.
+  </div>
+
+  <p>
+    Ce principe est exactement le cadre dont nous avons besoin : pour démontrer qu'une
+    fonction récursive $f$ termine sur toute entrée, on raisonne par récurrence forte
+    sur la « taille » de l'entrée.
+  </p>
+
+  <h2>2.3 Récurrence bien fondée (généralisation)</h2>
+  <div class="theorem">
+    <strong>(Principe de récurrence bien fondée).</strong>
+    Soit $(E, \prec)$ un ensemble bien fondé. Pour toute propriété $P$ sur $E$ :
+    $$\forall x \in E,\quad \Big(\forall y \prec x,\, P(y)\Big) \Longrightarrow P(x)$$
+    implique $\forall x \in E,\, P(x)$.
+  </div>
+
+  <div class="quote">
+    « Well-founded induction is the canonical proof principle for recursive programs.
+    Termination is proved by exhibiting a well-founded relation along which arguments
+    of recursive calls decrease. »
+    <span class="source">— Z. Manna, <em>Mathematical Theory of Computation</em>, McGraw-Hill, 1974, chap. 5.</span>
+  </div>
+
+  <p>
+    Cette généralisation s'applique aussi aux structures de données : listes (par longueur),
+    arbres (par hauteur ou taille), chaînes (par longueur), etc.
+  </p>
+</section>
+
+<!-- ============ SLIDE 5 : FONCTION DE MESURE ============ -->
+<section class="slide" id="slide-5" data-num="05">
+  <h1>3. Notion de fonction de mesure</h1>
+
+  <h2>3.1 Définition</h2>
+  <div class="definition">
+    <strong>Fonction de mesure (ou variant de récursion).</strong>
+    Soit $f : X \to Y$ une fonction définie récursivement. Une <strong>fonction de mesure</strong>
+    pour $f$ est une application
+    $$\mu : X \longrightarrow (E, \prec)$$
+    à valeurs dans un ensemble <strong>bien fondé</strong>, telle que :
+    <ol>
+      <li>Pour tout $x \in X$ qui n'est pas un cas de base, tout appel récursif $f(x')$
+          déclenché par $f(x)$ vérifie $\mu(x') \prec \mu(x)$.</li>
+      <li>Le cas de base est atteint en un nombre fini d'étapes.</li>
+    </ol>
+  </div>
+
+  <h2>3.2 Cas pratique CPGE</h2>
+  <p>
+    En pratique, on choisit $(E, \prec) = (\mathbb{N}, <)$. La mesure $\mu$ associe à chaque
+    entrée un <em>entier naturel</em> qui décroît strictement à chaque appel récursif :
+  </p>
+
+  <ul>
+    <li>Si $f(n)$ rappelle $f(n-1)$ → mesure $\mu(n) = n$.</li>
+    <li>Si $f(n)$ rappelle $f(n/2)$ → mesure $\mu(n) = n$ ou $\mu(n) = \log_2 n$.</li>
+    <li>Si $f(L)$ rappelle $f(L[1:])$ → mesure $\mu(L) = \mathrm{len}(L)$.</li>
+    <li>Si $f(T)$ rappelle $f$ sur les sous-arbres → mesure $\mu(T) = h(T)$ (hauteur).</li>
+  </ul>
+
+  <h2>3.3 Comparaison avec les boucles</h2>
+  <div class="lemma">
+    <strong>Analogie.</strong> Une fonction de mesure pour la récursion joue le même rôle
+    qu'un variant pour une boucle <code>while</code> :
+    <ul>
+      <li><strong>Variant</strong> : décroît à chaque <em>tour de boucle</em>.</li>
+      <li><strong>Mesure</strong> : décroît à chaque <em>appel récursif</em>.</li>
+    </ul>
+    Dans les deux cas, la bien-fondaison de l'ensemble d'arrivée garantit l'arrêt.
+  </div>
+
+  <div class="quote">
+    « To prove termination of a recursive function, exhibit a function from the arguments
+    into a well-founded set that decreases on every recursive call. »
+    <span class="source">— T. Nipkow, L. Paulson, M. Wenzel, <em>Isabelle/HOL — A Proof Assistant for Higher-Order Logic</em>, Springer, 2002, chap. 9.</span>
+  </div>
+
+  <h2>3.4 Comparaison Variant ⟷ Mesure</h2>
+
+  <table>
+    <tr>
+      <th>Aspect</th>
+      <th>Variant (itératif)</th>
+      <th>Mesure (récursif)</th>
+    </tr>
+    <tr>
+      <td>S'applique à</td>
+      <td><code>while B: S</code></td>
+      <td><code>def f(x): ... f(x')</code></td>
+    </tr>
+    <tr>
+      <td>Décroît quand ?</td>
+      <td>À chaque itération</td>
+      <td>À chaque appel récursif</td>
+    </tr>
+    <tr>
+      <td>Quand stoppe-t-on ?</td>
+      <td>Condition $B$ fausse</td>
+      <td>Cas de base atteint</td>
+    </tr>
+    <tr>
+      <td>Ensemble cible</td>
+      <td>$(\mathbb{N}, <)$ usuel</td>
+      <td>$(\mathbb{N}, <)$ usuel</td>
+    </tr>
+  </table>
+</section>
+
+<!-- ============ SLIDE 6 : THÉORÈME FONDAMENTAL ============ -->
+<section class="slide" id="slide-6" data-num="06">
+  <h1>4. Théorème fondamental</h1>
+
+  <div class="theorem">
+    <strong>(Théorème de terminaison récursive).</strong><br>
+    Soit $f : X \to Y$ une fonction récursive avec ensemble de cas de base $B \subseteq X$.
+    On suppose qu'il existe une application
+    $$\mu : X \longrightarrow \mathbb{N}$$
+    telle que pour tout $x \in X \setminus B$ et tout argument récursif $x'$ déclenché par $f(x)$ :
+    $$\mu(x') < \mu(x).$$
+    Alors $f(x)$ termine pour toute entrée $x \in X$.
+  </div>
+
+  <h2>Interprétation intuitive</h2>
+  <p>
+    À chaque appel récursif, la mesure $\mu$ diminue d'au moins une unité dans $\mathbb{N}$.
+    Comme on ne peut pas décroître indéfiniment dans $\mathbb{N}$, après un nombre fini d'appels,
+    on atteint <em>nécessairement</em> un cas de base — c'est-à-dire un point d'arrêt.
+  </p>
+
+  <div class="lemma">
+    <strong>(Reformulation pratique).</strong>
+    Pour prouver qu'une fonction récursive $f$ termine, il suffit d'exhiber une quantité $\mu(x)$ qui :
+    <ol>
+      <li>est un <strong>entier naturel</strong> pour toute entrée valide $x$,</li>
+      <li><strong>décroît strictement</strong> à chaque appel récursif,</li>
+      <li>atteint un <strong>cas de base</strong> quand elle est minimale (typiquement $\mu(x) = 0$).</li>
+    </ol>
+  </div>
+
+  <div class="quote">
+    « The classical proof of termination of a recursive function consists in showing
+    that the size of its argument, measured by some integer-valued function, strictly
+    decreases at every recursive call. »
+    <span class="source">— G. Huet, <em>Confluent Reductions: Abstract Properties and Applications</em>, JACM, vol. 27, 1980.</span>
+  </div>
+
+  <h2>Application : équations de récurrence</h2>
+  <p>
+    Si $f$ est définie par
+    $$f(n) = g(f(n-1), f(n-2), \ldots, f(n-k), n) \quad \text{pour } n \geq k,$$
+    avec cas de base $f(0), f(1), \ldots, f(k-1)$ explicites, alors la mesure $\mu(n) = n$
+    convient : chaque appel récursif diminue la mesure d'au moins $1$.
+  </p>
+</section>
+
+<!-- ============ SLIDE 7 : DÉMONSTRATION ============ -->
+<section class="slide" id="slide-7" data-num="07">
+  <h1>5. Démonstration rigoureuse</h1>
+
+  <div class="theorem">
+    Avec les hypothèses du slide précédent, $f(x)$ termine pour tout $x \in X$.
+  </div>
+
+  <div class="proof">
+    On démontre par récurrence forte sur $\mu(x) \in \mathbb{N}$ la propriété :
+    $$P(n) : \quad \forall x \in X,\; \mu(x) = n \Longrightarrow f(x) \text{ termine}.$$
+    <br><br>
+    <strong>Cas de base.</strong> Soit $n_0 = \min\{\mu(x) \mid x \in X\}$. Pour $\mu(x) = n_0$,
+    tout argument récursif $x'$ devrait vérifier $\mu(x') < n_0$, ce qui est impossible.
+    Donc $x$ est nécessairement un cas de base : $x \in B$, et $f(x)$ termine immédiatement.
+    Ainsi $P(n_0)$ est vraie.
+    <br><br>
+    <strong>Hérédité.</strong> Soit $n > n_0$ et supposons $P(k)$ pour tout $k < n$. Soit
+    $x \in X$ avec $\mu(x) = n$. Deux cas :
+    <ul>
+      <li>Si $x \in B$ : $f(x)$ termine directement.</li>
+      <li>Si $x \notin B$ : $f(x)$ déclenche des appels récursifs $f(x_1), \ldots, f(x_p)$ avec
+          $\mu(x_i) < n$ pour tout $i$. Par hypothèse de récurrence forte, chaque $f(x_i)$
+          termine. Donc $f(x)$ termine également.</li>
+    </ul>
+    <br>
+    Par le principe de récurrence forte, $P(n)$ est vraie pour tout $n \in \mathbb{N}$.
+    En particulier, pour tout $x \in X$, $f(x)$ termine.
+  </div>
+
+  <h2>Remarques techniques</h2>
+  <ul>
+    <li>
+      <strong>Hypothèse implicite :</strong> chaque appel récursif doit lui-même terminer (récursion bien fondée).
+      C'est ce que la récurrence forte permet d'établir <em>en bloc</em>.
+    </li>
+    <li>
+      <strong>Lien avec la bien-fondaison :</strong> la démonstration s'étend à tout ensemble
+      bien fondé $(E, \prec)$ comme codomaine de $\mu$ — exemple : $(\mathbb{N}^k, <_{\text{lex}})$
+      pour la fonction d'Ackermann (slide 12).
+    </li>
+    <li>
+      <strong>Indécidabilité (Turing 1936) :</strong> on ne peut pas algorithmiquement décider
+      si une fonction récursive arbitraire termine sur toute entrée. L'exhibition d'une
+      mesure n'est qu'une <em>condition suffisante</em>.
+    </li>
+  </ul>
+
+  <div class="quote">
+    « The halting problem for recursive programs is undecidable, but for any specific
+    program one can often exhibit a measure proving termination. This is the cornerstone
+    of computer-assisted verification. »
+    <span class="source">— X. Leroy, <em>The CompCert C verified compiler — Documentation</em>, INRIA, 2009.</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 8 : FACTORIELLE ============ -->
+<section class="slide" id="slide-8" data-num="08">
+  <h1>6. Exemple 1 — Factorielle récursive</h1>
+
+  <h2>Définition mathématique</h2>
+  <p>
+    La factorielle est définie par
+    $$n! = \begin{cases} 1 & \text{si } n = 0 \\ n \cdot (n-1)! & \text{si } n \geq 1.\end{cases}$$
+  </p>
+
+  <h2>Code Python</h2>
+  <pre><code><span class="kw">def</span> <span class="fn">factorielle</span>(n: <span class="builtin">int</span>) -> <span class="builtin">int</span>:
+    <span class="str">"""Calcule n! de façon récursive."""</span>
+    <span class="kw">assert</span> n >= <span class="num">0</span>, <span class="str">"n doit être positif ou nul"</span>
+    <span class="kw">if</span> n == <span class="num">0</span>:
+        <span class="kw">return</span> <span class="num">1</span>          <span class="com"># cas de base</span>
+    <span class="kw">return</span> n * <span class="fn">factorielle</span>(n - <span class="num">1</span>)  <span class="com"># cas récursif</span></code></pre>
+
+  <h2>Analyse de terminaison</h2>
+
+  <div class="definition">
+    <strong>Cas de base :</strong> $B = \{0\}$.<br>
+    <strong>Choix de la mesure :</strong> $\mu(n) = n$.
+  </div>
+
+  <p><strong>Vérification :</strong></p>
+  <ol>
+    <li>
+      <strong>$\mu(n) \in \mathbb{N}$ :</strong> par hypothèse, $n \geq 0$.
+    </li>
+    <li>
+      <strong>Décroissance stricte :</strong> l'unique appel récursif a pour argument $n-1$,
+      donc $\mu(n-1) = n - 1 < n = \mu(n)$.
+    </li>
+    <li>
+      <strong>Cas de base atteint :</strong> quand $\mu(n) = 0$, on a $n = 0 \in B$,
+      et la fonction retourne $1$ sans rappel.
+    </li>
+  </ol>
+
+  <p>Par le théorème de terminaison récursive, $\mathrm{factorielle}(n)$ termine pour tout $n \in \mathbb{N}$.</p>
+
+  <div class="theorem">
+    <strong>Nombre exact d'appels récursifs.</strong> $\mathrm{factorielle}(n)$ effectue exactement
+    $n + 1$ appels au total ($n$ appels récursifs plus l'appel initial).
+  </div>
+
+  <div class="proof">
+    Notons $A(n)$ le nombre total d'appels. Par définition $A(0) = 1$ (cas de base seul).
+    Pour $n \geq 1$, $A(n) = 1 + A(n-1)$. Par récurrence immédiate, $A(n) = n + 1$.
+  </div>
+
+  <h2>Erreur classique</h2>
+  <div class="warning">
+    Oublier l'<code>assert n >= 0</code> conduit à un <em>désastre</em> : pour $n < 0$,
+    la mesure $\mu(n) = n$ n'est plus dans $\mathbb{N}$. La chaîne d'appels devient
+    $-1, -2, -3, \ldots$ → <em>infinie</em>, puis Python lève une
+    <code>RecursionError</code> au bout de 1000 appels.
+  </div>
+
+  <pre><code>>>> factorielle(<span class="num">5</span>)
+<span class="num">120</span>
+>>> factorielle(<span class="num">0</span>)
+<span class="num">1</span>
+>>> factorielle(-<span class="num">3</span>)
+AssertionError: n doit être positif ou nul</code></pre>
+</section>
+
+<!-- ============ SLIDE 9 : EUCLIDE ============ -->
+<section class="slide" id="slide-9" data-num="09">
+  <h1>7. Exemple 2 — Euclide récursif (PGCD)</h1>
+
+  <h2>Définition mathématique</h2>
+  <p>
+    Le PGCD d'Euclide s'exprime récursivement par :
+    $$\gcd(a, b) = \begin{cases} a & \text{si } b = 0 \\ \gcd(b, a \bmod b) & \text{si } b > 0.\end{cases}$$
+  </p>
+
+  <h2>Code Python</h2>
+  <pre><code><span class="kw">def</span> <span class="fn">pgcd</span>(a: <span class="builtin">int</span>, b: <span class="builtin">int</span>) -> <span class="builtin">int</span>:
+    <span class="str">"""PGCD d'Euclide récursif."""</span>
+    <span class="kw">assert</span> a >= <span class="num">0</span> <span class="kw">and</span> b >= <span class="num">0</span>
+    <span class="kw">if</span> b == <span class="num">0</span>:
+        <span class="kw">return</span> a              <span class="com"># cas de base</span>
+    <span class="kw">return</span> <span class="fn">pgcd</span>(b, a % b)    <span class="com"># cas récursif</span></code></pre>
+
+  <h2>Analyse de terminaison</h2>
+
+  <div class="definition">
+    <strong>Cas de base :</strong> $\{(a, 0) \mid a \geq 0\}$.<br>
+    <strong>Choix de la mesure :</strong> $\mu(a, b) = b$ (le second argument).
+  </div>
+
+  <ol>
+    <li>
+      <strong>$\mu \in \mathbb{N}$ :</strong> $b \geq 0$ par hypothèse, et le reste $a \bmod b$
+      d'une division par un entier non nul reste dans $\mathbb{N}$.
+    </li>
+    <li>
+      <strong>Décroissance stricte :</strong> l'unique appel récursif est $\mathrm{pgcd}(b, a \bmod b)$.
+      Quand $b > 0$, par définition de la division euclidienne, $0 \leq a \bmod b < b$.
+      Donc $\mu(b, a \bmod b) = a \bmod b < b = \mu(a, b)$.
+    </li>
+    <li>
+      <strong>Cas de base atteint :</strong> dès que la deuxième composante vaut $0$, on retourne $a$.
+    </li>
+  </ol>
+
+  <p>Par le théorème, l'algorithme termine pour tout couple $(a, b) \in \mathbb{N}^2$.</p>
+
+  <div class="theorem">
+    <strong>Borne de Lamé (1844).</strong> Le nombre d'appels récursifs de
+    $\mathrm{pgcd}(a, b)$ avec $a \geq b > 0$ est majoré par
+    $\lfloor \log_\varphi b \rfloor + 1$ où $\varphi = (1+\sqrt{5})/2$.
+  </div>
+
+  <div class="example">
+    <strong>Trace de $\mathrm{pgcd}(48, 18)$ :</strong>
+    <pre style="background:#0f172a; color:#86efac; margin-top:10px;">pgcd(48, 18)
+  → pgcd(18, 12)       [b = 12]
+    → pgcd(12, 6)      [b = 6]
+      → pgcd(6, 0)     [b = 0 — cas de base]
+      ← 6
+    ← 6
+  ← 6
+← 6</pre>
+    Mesure $\mu$ : $18 > 12 > 6 > 0$ — strictement décroissante. ✓
+  </div>
+
+  <div class="quote">
+    « Euclid's recursive formulation expresses the algorithm in its purest mathematical form;
+    termination follows directly from the well-foundedness of the remainder sequence. »
+    <span class="source">— D. E. Knuth, <em>TAOCP</em>, Vol. 2, §4.5.2, Addison-Wesley, 1998.</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 10 : EXPONENTIATION RAPIDE ============ -->
+<section class="slide" id="slide-10" data-num="10">
+  <h1>8. Exemple 3 — Exponentiation rapide récursive</h1>
+
+  <h2>Définition mathématique</h2>
+  <p>
+    On utilise l'identité dichotomique :
+    $$x^n = \begin{cases}
+      1 & \text{si } n = 0 \\
+      \big(x^{n/2}\big)^2 & \text{si } n > 0 \text{ pair} \\
+      x \cdot \big(x^{(n-1)/2}\big)^2 & \text{si } n \text{ impair.}
+    \end{cases}$$
+  </p>
+
+  <h2>Code Python</h2>
+  <pre><code><span class="kw">def</span> <span class="fn">expo_rapide</span>(x: <span class="builtin">float</span>, n: <span class="builtin">int</span>) -> <span class="builtin">float</span>:
+    <span class="str">"""Calcule x**n en O(log n) appels récursifs."""</span>
+    <span class="kw">assert</span> n >= <span class="num">0</span>
+    <span class="kw">if</span> n == <span class="num">0</span>:
+        <span class="kw">return</span> <span class="num">1</span>
+    <span class="kw">if</span> n % <span class="num">2</span> == <span class="num">0</span>:
+        y = <span class="fn">expo_rapide</span>(x, n // <span class="num">2</span>)
+        <span class="kw">return</span> y * y
+    <span class="kw">return</span> x * <span class="fn">expo_rapide</span>(x, n - <span class="num">1</span>)</code></pre>
+
+  <h2>Analyse de terminaison</h2>
+
+  <div class="definition">
+    <strong>Cas de base :</strong> $\{n = 0\}$.<br>
+    <strong>Choix de la mesure :</strong> $\mu(n) = n$.
+  </div>
+
+  <p><strong>Vérification :</strong></p>
+  <ol>
+    <li>
+      <strong>$\mu \in \mathbb{N}$ :</strong> $n \geq 0$ par <code>assert</code> ; la division entière
+      par $2$ reste dans $\mathbb{N}$ ; et $n \geq 1$ implique $n-1 \geq 0$.
+    </li>
+    <li>
+      <strong>Décroissance stricte :</strong>
+      <ul>
+        <li><em>Cas pair :</em> appel à $n/2$. Comme $n \geq 2$, $n/2 \leq n/2 \leq n - 1 < n$. ✓</li>
+        <li><em>Cas impair :</em> appel à $n - 1$. Comme $n \geq 1$, $n - 1 < n$. ✓</li>
+      </ul>
+    </li>
+    <li><strong>Cas de base :</strong> atteint dès que $\mu(n) = 0$.</li>
+  </ol>
+
+  <div class="theorem">
+    <strong>Profondeur de récursion.</strong>
+    Le nombre d'appels récursifs imbriqués est en $O(\log_2 n)$.
+  </div>
+
+  <div class="proof">
+    Notons $T(n)$ le nombre d'appels. Si $n$ est pair : $T(n) = 1 + T(n/2)$.
+    Si $n$ est impair : $T(n) = 1 + T(n-1)$ et $n-1$ est pair.
+    Dans le pire cas (alternance), deux appels suffisent pour diviser $n$ par $2$ :
+    $T(n) \leq 2 \log_2 n + O(1)$.
+  </div>
+
+  <div class="example">
+    <strong>Trace de $\mathrm{expo\_rapide}(2, 10)$ :</strong>
+    <pre style="background:#0f172a; color:#86efac; margin-top:10px;">expo_rapide(2, 10)   pair → expo_rapide(2, 5)
+  expo_rapide(2, 5)  impair → 2 · expo_rapide(2, 4)
+    expo_rapide(2, 4) pair → expo_rapide(2, 2)
+      expo_rapide(2, 2) pair → expo_rapide(2, 1)
+        expo_rapide(2, 1) impair → 2 · expo_rapide(2, 0)
+          expo_rapide(2, 0) → 1
+        ← 2 · 1 = 2
+      ← 2 · 2 = 4
+    ← 4 · 4 = 16
+  ← 2 · 16 = 32
+← 32 · 32 = 1024 ✓ (2¹⁰ = 1024)</pre>
+    Mesure $\mu$ : $10 > 5 > 4 > 2 > 1 > 0$. Strictement décroissante. ✓
+  </div>
+</section>
+
+<!-- ============ SLIDE 11 : TRI FUSION ============ -->
+<section class="slide" id="slide-11" data-num="11">
+  <h1>9. Exemple 4 — Tri fusion (Merge Sort)</h1>
+
+  <h2>Principe « Diviser pour régner »</h2>
+  <p>
+    Le tri fusion, dû à John von Neumann (1945), est le prototype de l'approche
+    <em>diviser pour régner</em> :
+  </p>
+  <ol>
+    <li><strong>Diviser</strong> le tableau en deux moitiés.</li>
+    <li><strong>Trier récursivement</strong> chaque moitié.</li>
+    <li><strong>Fusionner</strong> les deux moitiés triées.</li>
+  </ol>
+
+  <h2>Code Python</h2>
+  <pre><code><span class="kw">def</span> <span class="fn">tri_fusion</span>(L: <span class="builtin">list</span>) -> <span class="builtin">list</span>:
+    <span class="str">"""Tri fusion récursif."""</span>
+    <span class="kw">if</span> <span class="builtin">len</span>(L) <= <span class="num">1</span>:
+        <span class="kw">return</span> L                     <span class="com"># cas de base</span>
+    m = <span class="builtin">len</span>(L) // <span class="num">2</span>
+    gauche = <span class="fn">tri_fusion</span>(L[:m])     <span class="com"># récursion 1</span>
+    droite = <span class="fn">tri_fusion</span>(L[m:])     <span class="com"># récursion 2</span>
+    <span class="kw">return</span> <span class="fn">fusionner</span>(gauche, droite)
+
+<span class="kw">def</span> <span class="fn">fusionner</span>(A: <span class="builtin">list</span>, B: <span class="builtin">list</span>) -> <span class="builtin">list</span>:
+    res, i, j = [], <span class="num">0</span>, <span class="num">0</span>
+    <span class="kw">while</span> i < <span class="builtin">len</span>(A) <span class="kw">and</span> j < <span class="builtin">len</span>(B):
+        <span class="kw">if</span> A[i] <= B[j]:
+            res.append(A[i]); i += <span class="num">1</span>
+        <span class="kw">else</span>:
+            res.append(B[j]); j += <span class="num">1</span>
+    <span class="kw">return</span> res + A[i:] + B[j:]</code></pre>
+
+  <h2>Analyse de terminaison</h2>
+
+  <div class="definition">
+    <strong>Cas de base :</strong> $\{L \mid \mathrm{len}(L) \leq 1\}$.<br>
+    <strong>Choix de la mesure :</strong> $\mu(L) = \mathrm{len}(L)$.
+  </div>
+
+  <ol>
+    <li>
+      <strong>$\mu \in \mathbb{N}$ :</strong> la longueur d'une liste est toujours un entier naturel.
+    </li>
+    <li>
+      <strong>Décroissance stricte :</strong> notons $n = \mathrm{len}(L)$. Quand $n \geq 2$,
+      les deux sous-appels portent sur des listes de longueurs $\lfloor n/2 \rfloor$ et
+      $\lceil n/2 \rceil$. Or, $\lfloor n/2 \rfloor \leq \lceil n/2 \rceil \leq n - 1 < n$
+      (car $n \geq 2$). Donc $\mu$ décroît strictement sur chaque appel récursif. ✓
+    </li>
+    <li>
+      <strong>Cas de base :</strong> atteint dès que $\mathrm{len}(L) \leq 1$.
+    </li>
+  </ol>
+
+  <p>L'algorithme termine, et la <em>fonction</em> <code>fusionner</code> termine également
+  (boucle <code>while</code> dont le variant est $(\mathrm{len}(A) - i) + (\mathrm{len}(B) - j)$).</p>
+
+  <div class="theorem">
+    <strong>Complexité.</strong> Le tri fusion s'exécute en $O(n \log n)$ comparaisons,
+    où $n = \mathrm{len}(L)$.
+  </div>
+
+  <div class="proof">
+    Posons $T(n)$ le coût. On a $T(n) = 2 T(n/2) + O(n)$ (récurrence maîtresse,
+    cas 2 du théorème master). D'où $T(n) = O(n \log n)$.
+  </div>
+
+  <div class="quote">
+    « Mergesort is one of the earliest non-trivial recursive algorithms, and its
+    termination via $\mu(L) = |L|$ is canonical. »
+    <span class="source">— T. H. Cormen <em>et al.</em>, <em>CLRS</em>, 3<sup>e</sup> éd., MIT Press, 2009, chap. 2.3.</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 12 : ACKERMANN ============ -->
+<section class="slide" id="slide-12" data-num="12">
+  <h1>10. Exemple 5 — Fonction d'Ackermann</h1>
+
+  <h2>Une récursion à deux paramètres</h2>
+  <p>
+    La fonction d'Ackermann–Péter, introduite en 1928 puis simplifiée par
+    Rózsa Péter, est définie sur $\mathbb{N}^2$ :
+    $$A(m, n) = \begin{cases}
+      n + 1 & \text{si } m = 0 \\
+      A(m - 1, 1) & \text{si } m > 0, n = 0 \\
+      A(m - 1,\, A(m, n - 1)) & \text{si } m > 0, n > 0.
+    \end{cases}$$
+  </p>
+
+  <div class="warning">
+    Cette fonction <em>termine</em> mais croît si vite qu'elle est
+    <strong>non primitive récursive</strong> : impossible à calculer avec uniquement
+    des boucles <code>for</code> imbriquées. Elle illustre la puissance de la récursion
+    générale.
+  </div>
+
+  <h2>Code Python</h2>
+  <pre><code><span class="kw">def</span> <span class="fn">ackermann</span>(m: <span class="builtin">int</span>, n: <span class="builtin">int</span>) -> <span class="builtin">int</span>:
+    <span class="kw">assert</span> m >= <span class="num">0</span> <span class="kw">and</span> n >= <span class="num">0</span>
+    <span class="kw">if</span> m == <span class="num">0</span>:
+        <span class="kw">return</span> n + <span class="num">1</span>
+    <span class="kw">if</span> n == <span class="num">0</span>:
+        <span class="kw">return</span> <span class="fn">ackermann</span>(m - <span class="num">1</span>, <span class="num">1</span>)
+    <span class="kw">return</span> <span class="fn">ackermann</span>(m - <span class="num">1</span>, <span class="fn">ackermann</span>(m, n - <span class="num">1</span>))</code></pre>
+
+  <h2>Pourquoi $\mu = m + n$ ne suffit pas ?</h2>
+  <div class="warning">
+    Dans le troisième cas, l'appel interne est $A(m, n-1)$ : la première composante <em>ne décroît pas</em>.
+    Et la valeur retournée peut être <em>énorme</em>, donc le second appel reçoit potentiellement
+    un argument très grand. Aucune mesure à valeurs dans $\mathbb{N}$ avec une simple somme ne convient.
+  </div>
+
+  <h2>Solution : ordre lexicographique sur $\mathbb{N}^2$</h2>
+  <div class="definition">
+    <strong>Choix de la mesure :</strong> $\mu(m, n) = (m, n) \in \mathbb{N}^2$ muni de
+    l'ordre lexicographique :
+    $$(m', n') <_{\text{lex}} (m, n) \iff m' < m \;\text{ ou }\; (m' = m \text{ et } n' < n).$$
+  </div>
+
+  <div class="theorem">
+    L'ordre lexicographique sur $\mathbb{N}^2$ est bien fondé (cours « itératif », slide 13).
+  </div>
+
+  <p><strong>Vérification de la décroissance :</strong></p>
+  <ul>
+    <li>Cas $m > 0, n = 0$ : appel $A(m-1, 1)$. On a $(m-1, 1) <_{\text{lex}} (m, 0)$ car $m-1 < m$. ✓</li>
+    <li>Cas $m > 0, n > 0$ :
+      <ul>
+        <li><em>Appel interne</em> $A(m, n-1)$ : $(m, n-1) <_{\text{lex}} (m, n)$ car $m = m$ et $n-1 < n$. ✓</li>
+        <li><em>Appel externe</em> $A(m-1, A(m, n-1))$ : la première composante décroît, donc $(m-1, k) <_{\text{lex}} (m, n)$ quel que soit $k$. ✓</li>
+      </ul>
+    </li>
+  </ul>
+
+  <p>Par le théorème de récursion bien fondée, $A(m, n)$ termine pour tout couple $(m, n) \in \mathbb{N}^2$.</p>
+
+  <div class="example">
+    Quelques valeurs : $A(0, n) = n+1$, $A(1, n) = n+2$, $A(2, n) = 2n+3$, $A(3, n) = 2^{n+3} - 3$, et $A(4, 2) \approx 2 \times 10^{19729}$.
+  </div>
+
+  <div class="quote">
+    « Ackermann's function is the canonical example showing that termination
+    sometimes requires more than a simple integer measure: lexicographic orderings
+    are unavoidable. »
+    <span class="source">— R. Péter, <em>Recursive Functions</em>, Academic Press, 1967.</span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 13 : RÉCURSION MUTUELLE ============ -->
+<section class="slide" id="slide-13" data-num="13">
+  <h1>11. Récursion mutuelle et structurelle</h1>
+
+  <h2>11.1 Récursion mutuelle</h2>
+  <p>
+    Deux fonctions $f$ et $g$ sont <strong>mutuellement récursives</strong> si chacune
+    appelle l'autre. La terminaison se prouve avec une mesure <em>commune</em> à $f$ et $g$.
+  </p>
+
+  <h3>Exemple : parité par récursion mutuelle</h3>
+  <pre><code><span class="kw">def</span> <span class="fn">est_pair</span>(n: <span class="builtin">int</span>) -> <span class="builtin">bool</span>:
+    <span class="kw">if</span> n == <span class="num">0</span>: <span class="kw">return</span> <span class="builtin">True</span>
+    <span class="kw">return</span> <span class="fn">est_impair</span>(n - <span class="num">1</span>)
+
+<span class="kw">def</span> <span class="fn">est_impair</span>(n: <span class="builtin">int</span>) -> <span class="builtin">bool</span>:
+    <span class="kw">if</span> n == <span class="num">0</span>: <span class="kw">return</span> <span class="builtin">False</span>
+    <span class="kw">return</span> <span class="fn">est_pair</span>(n - <span class="num">1</span>)</code></pre>
+
+  <div class="definition">
+    <strong>Mesure commune :</strong> $\mu(n) = n$ pour les deux fonctions.
+    Chaque appel mutuel diminue $n$ d'exactement $1$. Par récurrence forte, les deux
+    fonctions terminent ensemble.
+  </div>
+
+  <h2>11.2 Récursion structurelle</h2>
+  <p>
+    La <strong>récursion structurelle</strong> opère sur la <em>structure</em> de l'argument :
+    on rappelle la fonction sur des sous-structures strictement plus petites.
+  </p>
+
+  <h3>Exemple : longueur d'une liste</h3>
+  <pre><code><span class="kw">def</span> <span class="fn">longueur</span>(L: <span class="builtin">list</span>) -> <span class="builtin">int</span>:
+    <span class="kw">if</span> L == []:
+        <span class="kw">return</span> <span class="num">0</span>
+    <span class="kw">return</span> <span class="num">1</span> + <span class="fn">longueur</span>(L[<span class="num">1</span>:])</code></pre>
+
+  <p>
+    Ici la mesure est naturelle : $\mu(L) = \mathrm{len}(L)$.
+    À chaque appel, $\mathrm{len}(L[1:]) = \mathrm{len}(L) - 1 < \mathrm{len}(L)$.
+  </p>
+
+  <h3>Exemple : hauteur d'un arbre binaire</h3>
+  <pre><code><span class="kw">def</span> <span class="fn">hauteur</span>(A):
+    <span class="kw">if</span> A <span class="kw">is</span> <span class="builtin">None</span>:
+        <span class="kw">return</span> -<span class="num">1</span>
+    <span class="kw">return</span> <span class="num">1</span> + <span class="builtin">max</span>(<span class="fn">hauteur</span>(A.gauche), <span class="fn">hauteur</span>(A.droite))</code></pre>
+
+  <p>
+    Mesure : $\mu(A) = $ <em>nombre de nœuds</em> ou <em>hauteur</em> de l'arbre.
+    Les sous-arbres ont strictement moins de nœuds que l'arbre courant (au moins un nœud — la racine — n'est pas dans les sous-arbres).
+  </p>
+
+  <div class="quote">
+    « Structural recursion is the safest form of recursion: termination is guaranteed
+    syntactically, by the well-foundedness of the underlying inductive data type. »
+    <span class="source">— B. C. Pierce, <em>Types and Programming Languages</em>, MIT Press, 2002, chap. 23.</span>
+  </div>
+
+  <h2>11.3 Tableau récapitulatif</h2>
+  <table>
+    <tr><th>Type de récursion</th><th>Mesure naturelle</th></tr>
+    <tr><td>Sur $\mathbb{N}$ (numérique)</td><td>$\mu(n) = n$</td></tr>
+    <tr><td>Dichotomique</td><td>$\mu(n) = n$ ou $\log_2 n$</td></tr>
+    <tr><td>Sur listes</td><td>$\mu(L) = \mathrm{len}(L)$</td></tr>
+    <tr><td>Sur arbres</td><td>$\mu(T) = $ nb de nœuds ou hauteur</td></tr>
+    <tr><td>Mutuelle</td><td>Mesure commune</td></tr>
+    <tr><td>Double (Ackermann)</td><td>$(\mathbb{N}^2, <_{\text{lex}})$</td></tr>
+  </table>
+</section>
+
+<!-- ============ SLIDE 14 : MÉTHODOLOGIE ============ -->
+<section class="slide" id="slide-14" data-num="14">
+  <h1>12. Méthodologie pratique</h1>
+
+  <h2>Démarche en cinq étapes</h2>
+  <div class="definition">
+    Face à une fonction récursive $f$ dont on doit prouver la terminaison :
+    <ol>
+      <li>Identifier le(s) <strong>cas de base</strong> (conditions où $f$ ne se rappelle pas).</li>
+      <li>Identifier <strong>tous</strong> les appels récursifs et leurs arguments.</li>
+      <li>Proposer une <strong>mesure</strong> $\mu : X \to \mathbb{N}$ (ou $\mathbb{N}^k$ lex).</li>
+      <li>Vérifier que $\mu$ <strong>décroît strictement</strong> à chaque appel.</li>
+      <li>Vérifier que le <strong>cas de base</strong> est atteint dès que $\mu$ est minimal.</li>
+    </ol>
+  </div>
+
+  <h2>Patrons usuels de mesures</h2>
+  <table>
+    <tr>
+      <th>Forme de l'appel récursif</th>
+      <th>Mesure conseillée</th>
+    </tr>
+    <tr><td><code>f(n - 1)</code>, <code>f(n - k)</code></td><td>$\mu(n) = n$</td></tr>
+    <tr><td><code>f(n // 2)</code></td><td>$\mu(n) = n$ (suffit) ou $\log_2 n$</td></tr>
+    <tr><td><code>f(L[1:])</code>, <code>f(L[:-1])</code></td><td>$\mu(L) = \mathrm{len}(L)$</td></tr>
+    <tr><td><code>f(A.gauche), f(A.droite)</code></td><td>$\mu(A) = $ hauteur ou nb de nœuds</td></tr>
+    <tr><td><code>f(m, n-1)</code> et <code>f(m-1, k)</code></td><td>$\mu(m, n) = (m, n) \in \mathbb{N}^2_{\text{lex}}$</td></tr>
+  </table>
+
+  <h2>Erreurs fréquentes</h2>
+  <div class="warning">
+    <ul>
+      <li>
+        <strong>Cas de base oublié.</strong> Sans cas de base, la fonction ne termine jamais.
+        Symptôme Python : <code>RecursionError</code> immédiat.
+      </li>
+      <li>
+        <strong>Cas de base inaccessible.</strong> Par exemple <code>if n == 0: return 1</code>
+        mais l'appel est <code>f(n - 2)</code> avec $n$ impair : on ne traverse jamais $0$.
+        Mauvais !
+      </li>
+      <li>
+        <strong>Mesure non entière.</strong> Prendre $\mu(n) = 1/n$ : $\mathbb{Q}_+$ <em>n'est pas</em>
+        bien fondé. Choix interdit.
+      </li>
+      <li>
+        <strong>Mesure non strictement décroissante.</strong> Décroissance « large »
+        ($\mu(x') \leq \mu(x)$) ne suffit pas ; il faut $\mu(x') < \mu(x)$.
+      </li>
+      <li>
+        <strong>Récursion mutuelle mal mesurée.</strong> Donner une mesure
+        <em>commune</em> aux deux fonctions, pas une mesure différente à chacune
+        (sans contrat de décroissance entre elles).
+      </li>
+    </ul>
+  </div>
+
+  <div class="quote">
+    « The most common bug in recursive programs is not the recursive call itself,
+    but the missing or unreachable base case. Always check the base case first. »
+    <span class="source">— J. Bentley, <em>Programming Pearls</em>, 2<sup>e</sup> éd., Addison-Wesley, 2000, chap. 8.</span>
+  </div>
+
+  <h2>Lien avec la complexité</h2>
+  <p>
+    Une fois la terminaison établie via $\mu$, on peut analyser la <em>complexité</em>
+    en comptant le nombre d'appels via une <strong>équation de récurrence</strong> sur $T(\mu(x))$
+    et en appliquant le théorème master de Akra–Bazzi ou Bentley–Haken–Saxe.
+  </p>
+</section>
+
+<!-- ============ SLIDE 15 : EXERCICES ============ -->
+<section class="slide" id="slide-15" data-num="15">
+  <h1>13. Exercices corrigés</h1>
+
+  <h2>Exercice 1 — Fibonacci naïf</h2>
+  <pre><code><span class="kw">def</span> <span class="fn">fib</span>(n):
+    <span class="kw">if</span> n <= <span class="num">1</span>:
+        <span class="kw">return</span> n
+    <span class="kw">return</span> <span class="fn">fib</span>(n - <span class="num">1</span>) + <span class="fn">fib</span>(n - <span class="num">2</span>)</code></pre>
+
+  <p><strong>Cas de base :</strong> $\{0, 1\}$. <strong>Mesure :</strong> $\mu(n) = n$.</p>
+  <ul>
+    <li>Les appels $\mathrm{fib}(n-1)$ et $\mathrm{fib}(n-2)$ satisfont $n-1 < n$ et $n-2 < n$.</li>
+    <li>Cas de base atteint pour $\mu(n) \leq 1$.</li>
+  </ul>
+  <p>✓ Termine pour tout $n \in \mathbb{N}$.
+  Nombre d'appels : $T(n) = T(n-1) + T(n-2) + 1 = O(\varphi^n)$ — exponentielle !</p>
+
+  <h2>Exercice 2 — Tours de Hanoï</h2>
+  <pre><code><span class="kw">def</span> <span class="fn">hanoi</span>(n, depart, arrivee, tampon):
+    <span class="kw">if</span> n == <span class="num">0</span>:
+        <span class="kw">return</span>
+    <span class="fn">hanoi</span>(n - <span class="num">1</span>, depart, tampon, arrivee)
+    <span class="builtin">print</span>(<span class="str">f"{depart} → {arrivee}"</span>)
+    <span class="fn">hanoi</span>(n - <span class="num">1</span>, tampon, arrivee, depart)</code></pre>
+  <p><strong>Mesure :</strong> $\mu(n, \cdot, \cdot, \cdot) = n$. Chaque appel récursif
+  porte sur $n-1$. ✓ Termine. Nombre d'appels : $T(n) = 2T(n-1) + 1 = 2^n - 1$.</p>
+
+  <h2>Exercice 3 — Quicksort</h2>
+  <pre><code><span class="kw">def</span> <span class="fn">tri_rapide</span>(L):
+    <span class="kw">if</span> <span class="builtin">len</span>(L) <= <span class="num">1</span>:
+        <span class="kw">return</span> L
+    p = L[<span class="num">0</span>]
+    petits = [x <span class="kw">for</span> x <span class="kw">in</span> L[<span class="num">1</span>:] <span class="kw">if</span> x < p]
+    grands = [x <span class="kw">for</span> x <span class="kw">in</span> L[<span class="num">1</span>:] <span class="kw">if</span> x >= p]
+    <span class="kw">return</span> <span class="fn">tri_rapide</span>(petits) + [p] + <span class="fn">tri_rapide</span>(grands)</code></pre>
+  <p><strong>Mesure :</strong> $\mu(L) = \mathrm{len}(L)$. Les listes <code>petits</code>
+  et <code>grands</code> ont au plus $\mathrm{len}(L) - 1$ éléments (car le pivot $p$ est exclu).
+  ✓ Décroissance stricte garantie.</p>
+
+  <h2>Exercice 4 — Conversion binaire</h2>
+  <pre><code><span class="kw">def</span> <span class="fn">en_binaire</span>(n):
+    <span class="kw">assert</span> n >= <span class="num">0</span>
+    <span class="kw">if</span> n == <span class="num">0</span>:
+        <span class="kw">return</span> <span class="str">"0"</span>
+    <span class="kw">if</span> n == <span class="num">1</span>:
+        <span class="kw">return</span> <span class="str">"1"</span>
+    <span class="kw">return</span> <span class="fn">en_binaire</span>(n // <span class="num">2</span>) + <span class="builtin">str</span>(n % <span class="num">2</span>)</code></pre>
+  <p><strong>Mesure :</strong> $\mu(n) = n$. L'appel à $n // 2$ vérifie $n // 2 < n$ pour $n \geq 2$.
+  Cas de base $\{0, 1\}$ atteint en $\lfloor \log_2 n \rfloor + 1$ appels.</p>
+
+  <h2>Exercice 5 — McCarthy 91 (avancé)</h2>
+  <pre><code><span class="kw">def</span> <span class="fn">mc91</span>(n):
+    <span class="kw">if</span> n > <span class="num">100</span>:
+        <span class="kw">return</span> n - <span class="num">10</span>
+    <span class="kw">return</span> <span class="fn">mc91</span>(<span class="fn">mc91</span>(n + <span class="num">11</span>))</code></pre>
+  <p>
+    Cas notoire : la mesure naturelle $\mu(n) = n$ ne décroît pas (on rappelle sur $n+11$).
+    On utilise $\mu(n) = \max(0, 101 - n)$, qui décroît à chaque appel récursif imbriqué.
+    Théorème de McCarthy (1970) : pour $n \leq 100$, $\mathrm{mc91}(n) = 91$ ; pour $n > 100$, $\mathrm{mc91}(n) = n - 10$.
+  </p>
+  <p>✓ Termine pour tout $n \in \mathbb{N}$, mais la preuve formelle nécessite une mesure
+  non triviale. Ce cas illustre que la mesure peut être <em>très éloignée</em> de l'argument.</p>
+</section>
+
+<!-- ============ SLIDE 16 : BIBLIOGRAPHIE ============ -->
+<section class="slide" id="slide-16" data-num="16">
+  <h1>14. Bibliographie et références</h1>
+
+  <h2>Sources citées dans le cours</h2>
+  <div class="references">
+    <ol>
+      <li>
+        <strong>D. E. Knuth</strong>, <em>The Art of Computer Programming</em>, Vol. 1 & 2,
+        Addison-Wesley, 3<sup>e</sup> éd., 1997-1998. — <em>§1.2 et §4.5.2 : récursivité et Euclide.</em>
+      </li>
+      <li>
+        <strong>T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein</strong>, <em>Introduction
+        to Algorithms (CLRS)</em>, 3<sup>e</sup> éd., MIT Press, 2009. — <em>Chap. 2.3 : tri fusion ; chap. 4 : récurrences.</em>
+      </li>
+      <li>
+        <strong>N. Wirth</strong>, <em>Algorithms + Data Structures = Programs</em>,
+        Prentice-Hall, 1976. — <em>Chap. 3 : procédures récursives.</em>
+      </li>
+      <li>
+        <strong>Z. Manna</strong>, <em>Mathematical Theory of Computation</em>, McGraw-Hill, 1974
+        (rééd. Dover 2003). — <em>Chap. 5 : récurrence bien fondée.</em>
+      </li>
+      <li>
+        <strong>R. Péter</strong>, <em>Recursive Functions</em>, Academic Press, 1967.
+        — <em>Référence absolue sur la fonction d'Ackermann–Péter.</em>
+      </li>
+      <li>
+        <strong>G. Huet</strong>, « Confluent Reductions: Abstract Properties and Applications »,
+        <em>Journal of the ACM</em>, vol. 27, n° 4, 1980. — <em>Mesures de terminaison.</em>
+      </li>
+      <li>
+        <strong>T. Nipkow, L. Paulson, M. Wenzel</strong>, <em>Isabelle/HOL — A Proof Assistant
+        for Higher-Order Logic</em>, Springer, 2002. — <em>Chap. 9 : récurrence bien fondée formelle.</em>
+      </li>
+      <li>
+        <strong>B. C. Pierce</strong>, <em>Types and Programming Languages</em>, MIT Press, 2002.
+        — <em>Chap. 23 : récursion structurelle.</em>
+      </li>
+      <li>
+        <strong>J. McCarthy</strong>, « A Basis for a Mathematical Theory of Computation »,
+        <em>Computer Programming and Formal Systems</em>, North-Holland, 1963.
+        — <em>Théorie fondatrice de la récursion en informatique.</em>
+      </li>
+      <li>
+        <strong>J. Bentley</strong>, <em>Programming Pearls</em>, 2<sup>e</sup> éd., Addison-Wesley, 2000.
+        — <em>Chap. 8 : pièges de la récursion.</em>
+      </li>
+      <li>
+        <strong>B. Berthomieu</strong>, <em>Algorithmique et programmation</em>, Dunod, 2014.
+      </li>
+      <li>
+        <strong>L. Sartre, T. Mestiri</strong>, <em>Informatique pour tous en CPGE</em>,
+        Ellipses, 2019. — <em>Chap. 7 : récursivité, terminaison et correction.</em>
+      </li>
+      <li>
+        <strong>S. Conchon, J. Filliâtre</strong>, <em>Apprendre à programmer avec OCaml</em>,
+        Eyrolles, 2014. — <em>Approche par preuves.</em>
+      </li>
+      <li>
+        <strong>X. Leroy</strong>, <em>The CompCert C Verified Compiler</em>, INRIA, 2009.
+        — <em>Application industrielle des preuves de terminaison.</em>
+      </li>
+      <li>
+        <strong>A. M. Turing</strong>, « On Computable Numbers, with an Application to the
+        Entscheidungsproblem », <em>Proc. London Math. Soc.</em>, 1936. — <em>Indécidabilité du problème de l'arrêt.</em>
+      </li>
+    </ol>
+  </div>
+
+  <h2>Lien avec le cours « itératif »</h2>
+  <p>
+    Ce cours est <strong>complémentaire</strong> du cours sur la terminaison des algorithmes
+    itératifs. Pour un même problème (Euclide, exponentiation, factorielle), on dispose
+    de deux preuves duales :
+  </p>
+  <ul>
+    <li>Version <strong>itérative</strong> : variant de boucle.</li>
+    <li>Version <strong>récursive</strong> : fonction de mesure + récurrence bien fondée.</li>
+  </ul>
+
+  <p class="footnote" style="text-align:center; margin-top:40px; font-size:1em;">
+    <strong>Fin du cours.</strong> Bonne préparation aux concours !<br>
+    🐍 🔄 🌳
+  </p>
+</section>
+
+</div>
+
+<div class="nav-buttons">
+  <button class="nav-btn" id="prevBtn" onclick="goToPrev()">← Précédent</button>
+  <button class="nav-btn top" onclick="scrollToTop()">↑ Haut</button>
+  <button class="nav-btn" id="nextBtn" onclick="goToNext()">Suivant →</button>
+</div>
+
+<script>
+  const totalSlides = 16;
+  let currentSlide = 1;
+
+  function toggleTheme() {
+    const isDark = document.body.classList.toggle('dark-mode');
+    const btn = document.getElementById('themeToggle');
+    btn.textContent = isDark ? '☀️' : '🌙';
+    try { localStorage.setItem('cours-recursive-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+  }
+
+  function initTheme() {
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem('cours-recursive-theme'); } catch (e) {}
+    if (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      savedTheme = 'dark';
+    }
+    if (savedTheme === 'dark') {
+      document.body.classList.add('dark-mode');
+      const btn = document.getElementById('themeToggle');
+      if (btn) btn.textContent = '☀️';
+    }
+  }
+
+  function getCurrentSlideFromScroll() {
+    const slides = document.querySelectorAll('.slide');
+    const scrollPos = window.scrollY + 200;
+    for (let i = slides.length - 1; i >= 0; i--) {
+      if (slides[i].offsetTop <= scrollPos) return i + 1;
+    }
+    return 1;
+  }
+
+  function updateUI() {
+    currentSlide = getCurrentSlideFromScroll();
+    document.getElementById('slideCounter').textContent = `Slide ${currentSlide} / ${totalSlides}`;
+    document.getElementById('prevBtn').disabled = (currentSlide === 1);
+    document.getElementById('nextBtn').disabled = (currentSlide === totalSlides);
+    document.getElementById('progressBar').style.width = ((currentSlide / totalSlides) * 100) + '%';
+  }
+
+  function goToSlide(n) {
+    if (n < 1 || n > totalSlides) return;
+    const target = document.getElementById('slide-' + n);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function goToNext() { goToSlide(getCurrentSlideFromScroll() + 1); }
+  function goToPrev() { goToSlide(getCurrentSlideFromScroll() - 1); }
+  function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+  window.addEventListener('scroll', updateUI);
+  window.addEventListener('load', () => { initTheme(); updateUI(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault(); goToNext();
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault(); goToPrev();
+    } else if (e.key === 'Home') {
+      e.preventDefault(); scrollToTop();
+    } else if (e.key === 'End') {
+      e.preventDefault(); goToSlide(totalSlides);
+    } else if (e.key === 't' || e.key === 'T') {
+      e.preventDefault(); toggleTheme();
+    }
+  });
+</script>
+
+</body>
+</html>

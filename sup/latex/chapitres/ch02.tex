@@ -1,0 +1,612 @@
+\chapter{Structures alternatives}
+
+\section{Opérateurs relationnels et logiques}
+
+\subsection*{Opérateurs Python — Appartenance, Logiques \& Relationnels}
+
+Notions de base avec exemples \textbf{exécutables} et leurs \textbf{résultats}.
+ I. Appartenance 
+\subsection*{Opérateurs d’appartenance : \texttt{in} \& \texttt{not in}}
+
+Permettent de tester si une \textbf{valeur} appartient (ou non) à une \textbf{séquence} (liste, tuple, chaîne, \emph{set}) ou à un \textbf{dictionnaire} (test sur les \emph{clés}).
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Opérateur} & \textbf{Signification} & \textbf{Exemple} \\
+\midrule
+\texttt{in} & Vrai si l’élément est présent & \texttt{5 in [2,5,3,6]}  \emph{True} \\
+\texttt{not in} & Vrai si l’élément est absent & \texttt{5 not in (1,2,3)}  True \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Exemple Python :
+
+\begin{lstlisting}
+x = [2, 5, 3, 6]
+print(5 in x)             # True
+print(7 in x)             # False
+print(5 not in x)         # False
+
+print('py' in 'python')   # True (sous-chaîne)
+
+d = {'a': 1, 'b': 2}
+print('a' in d)           # True (teste les clés)
+print(1 in d.values())    # True (teste les valeurs)
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+True
+False
+False
+True
+True
+True
+\end{lstlisting}
+ II. Logiques 
+\subsection*{Opérateurs logiques : \texttt{and}, \texttt{or}, \texttt{not}}
+
+Ils servent à \textbf{combiner des conditions} et renvoient des booléens.
+
+\subsubsection*{Table de vérité — \texttt{or}}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{x} & \textbf{y} & \textbf{x or y} \\
+\midrule
+True & True & True \\
+True & False & True \\
+False & True & True \\
+False & False & False \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection*{Table de vérité — \texttt{and}}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{x} & \textbf{y} & \textbf{x and y} \\
+\midrule
+True & True & True \\
+True & False & False \\
+False & True & False \\
+False & False & False \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection*{Table de vérité — \texttt{not}}
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+\textbf{x} & \textbf{not x} \\
+\midrule
+True & False \\
+False & True \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Exemple Python :
+
+\begin{lstlisting}
+a, b = 2, 5
+print( (a < b) and (a % 2 == 0) )   # True and True -> True
+print( (a > b) or (b % 2 == 0) )    # False or False -> False
+print( not (a == 2) ) # False
+    
+    
+\end{lstlisting}
+ III. Relationnels 
+\subsection*{Opérateurs relationnels (comparaisons)}
+
+Comparent deux valeurs et renvoient un booléen.
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Opérateur} & \textbf{Description} & \textbf{Exemple} \\
+\midrule
+\texttt{>} & Strictement supérieur & \texttt{2 > 5}  False \\
+\texttt{<} & Strictement inférieur & \texttt{2 < 5}  True \\
+\texttt{>=} & Supérieur ou égal & \texttt{5 >= 5}  True \\
+\texttt{<=} & Inférieur ou égal & \texttt{2 <= 5}  True \\
+\texttt{==} & Égalité & \texttt{2 == 5}  False \\
+\texttt{!=} & Différent & \texttt{2 != 5}  True \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Exemple Python :
+
+\begin{lstlisting}
+a, b = 2, 5
+tests = {
+    "a > b": a > b,
+    "a < b": a < b,
+    "a >= b": a >= b,
+    "a <= b": a <= b,
+    "a == b": a == b,
+    "a != b": a != b
+}
+for k, v in tests.items():
+    print(f"{k} -> {v}")
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+a > b -> False
+a < b -> True
+a >= b -> False
+a <= b -> True
+a == b -> False
+a != b -> True
+\end{lstlisting}
+ Mini-exercices 
+\subsection*{Mini-exercices}
+
+\begin{enumerate}
+  \item Soit \texttt{L = [1, 3, 5, 7, 9]}. Tester \texttt{4 in L} puis \texttt{9 not in L}.
+  \item Écrire une condition vraie si un entier \texttt{n} est \emph{pair} et \emph{strictement} entre 10 et 20.
+  \item Comparer des chaînes : \texttt{"CPGE" == "cpge"}, puis \texttt{"python" < "zebra"}. Expliquer l’ordre lexicographique.
+\end{enumerate}
+ (Optionnel si Bootstrap n'est pas déjà inclus par le thème Moodle) 
+\section{Ordre de priorité des opérations logiques en Python}
+
+\subsection*{Ordre de priorité des opérations logiques en Python}
+
+Comprendre la hiérarchie entre \textbf{not}, \textbf{and}, et \textbf{or} pour écrire des conditions précises et fiables.
+ I. Présentation 
+\subsection*{Introduction}
+
+Lorsque plusieurs opérateurs logiques sont combinés dans une expression, Python les évalue selon un \textbf{ordre de priorité} bien défini. Cela détermine le résultat final si les parenthèses ne sont pas utilisées.
+
+Les opérateurs concernés sont :
+
+\begin{itemize}
+  \item \texttt{not} — Négation logique
+  \item \texttt{and} — Conjonction logique
+  \item \texttt{or} — Disjonction logique
+\end{itemize}
+ II. Ordre de priorité 
+\subsection*{Ordre de priorité (du plus fort au plus faible)}
+
+\begin{center}\small
+\begin{tabular}{lllll}
+\toprule
+\textbf{Rang} & \textbf{Opérateur} & \textbf{Description} & \textbf{Exemple} & \textbf{Résultat} \\
+\midrule
+1 & \texttt{not} & Inverse la valeur logique & \texttt{not True} & \emph{False} \\
+2 & \texttt{and} & Vrai si les deux opérandes sont vrais & \texttt{True and False} & \emph{False} \\
+3 & \texttt{or} & Vrai si au moins un opérande est vrai & \texttt{True or False} & \emph{True} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Conclusion :} Python évalue d’abord \texttt{not}, puis \texttt{and}, et enfin \texttt{or}.
+ III. Exemples d’évaluation 
+\subsection*{Exemples d’évaluation}
+
+Voici quelques exemples illustrant l’ordre de priorité :
+
+\begin{lstlisting}
+# Exemple 1
+expr = True or False and False
+print(expr)
+# Interprétation : True or (False and False) -> True
+
+# Exemple 2
+expr = not True or False
+print(expr)
+# Interprétation : (not True) or False -> False or False -> False
+
+# Exemple 3
+expr = not (True or False) and True
+print(expr)
+# Interprétation : not(True or False) -> not True -> False
+# Puis False and True -> False
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+True
+False
+False
+\end{lstlisting}
+
+Conseil : utilisez toujours des \textbf{parenthèses} pour clarifier les intentions de votre code.
+ IV. Cas pratiques 
+\subsection*{Cas pratiques}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Expression} & \textbf{Évaluation pas à pas} & \textbf{Résultat final} \\
+\midrule
+\texttt{True or False and False} & \texttt{True or (False and False)} & True \\
+\texttt{not True and False} & \texttt{(not True) and False → False and False} & False \\
+\texttt{not (True or False) and True} & \texttt{not True and True → False and True} & False \\
+\bottomrule
+\end{tabular}
+\end{center}
+ V. Exercices 
+\subsection*{Mini-exercices}
+
+\begin{enumerate}
+  \item Évaluer : \texttt{not (False or True) and True}
+  \item Évaluer : \texttt{True and not False or False}
+  \item Évaluer : \texttt{(False and True) or not False}
+\end{enumerate}
+Afficher les solutions 
+\begin{itemize}
+  \item 1 False
+  \item 2 True
+  \item 3 True
+\end{itemize}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+CPGEAcademy — Logique et Structures Conditionnelles
+ Optionnel si Bootstrap non inclus 
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+\section{if else simple}
+
+\subsection*{Structure alternative \texttt{if} et \texttt{if-else} en Python}
+
+Apprendre à exécuter différentes instructions selon qu’une condition est vraie ou fausse.
+ Section 1 : IF simple 
+\subsection*{Structure alternative \texttt{if} simple}
+
+L’instruction \texttt{if} est la plus simple des structures de décision. Elle permet d’exécuter un bloc d’instructions \textbf{si une condition est vraie}.
+
+\subsubsection*{Syntaxe}
+
+\begin{lstlisting}
+if condition:
+    # bloc 1
+    # exécuté si la condition est vraie
+
+# suite du programme
+\end{lstlisting}
+
+\subsubsection*{Exemple}
+
+Programme qui vérifie si une valeur est positive :
+
+\begin{lstlisting}
+x = int(input("Saisir un nombre : "))
+if x > 0:
+    print("Le nombre est positif")
+print("Fin du programme")
+\end{lstlisting}
+
+Résultat :
+
+\begin{lstlisting}
+Saisir un nombre : 5
+Le nombre est positif
+Fin du programme
+\end{lstlisting}
+
+Si la condition est fausse :
+
+\begin{lstlisting}
+Saisir un nombre : -3
+Fin du programme
+\end{lstlisting}
+ Section 2 : IF-ELSE simple 
+\subsection*{Structure alternative \texttt{if-else} simple}
+
+Elle permet de choisir entre \textbf{deux blocs d’instructions} : un exécuté si la condition est \texttt{True}, et l’autre si elle est \texttt{False}.
+
+\subsubsection*{Syntaxe}
+
+\begin{lstlisting}
+if condition:
+    # bloc 1 exécuté si condition vraie
+else:
+    # bloc 2 exécuté sinon
+\end{lstlisting}
+
+\subsubsection*{Exemple pratique}
+
+Programme qui calcule la division de deux nombres saisis par l’utilisateur :
+
+\begin{lstlisting}
+a = int(input("Saisir a : "))
+b = int(input("Saisir b : "))
+
+if b != 0:
+    d = a / b
+    print(f"{a} / {b} = {d}")
+else:
+    print("La valeur de b = 0 (division impossible)")
+
+print("Fin du programme")
+\end{lstlisting}
+
+Résultats possibles :
+
+\begin{lstlisting}
+Saisir a : 6
+Saisir b : 2
+6 / 2 = 3.0
+Fin du programme
+\end{lstlisting}
+
+\begin{lstlisting}
+Saisir a : 6
+Saisir b : 0
+La valeur de b = 0 (division impossible)
+Fin du programme
+\end{lstlisting}
+ Section 3 : IF-ELSE Shorthand 
+\subsection*{Structure \texttt{if-else} simple – forme abrégée (shorthand)}
+
+Lorsqu’il y a une seule instruction dans chaque bloc, on peut écrire l’instruction sur une seule ligne :
+
+\subsubsection*{Syntaxe}
+
+\begin{lstlisting}
+instruction_si_vraie if condition else instruction_si_fausse
+\end{lstlisting}
+
+\subsubsection*{Exemple}
+
+\begin{lstlisting}
+a = int(input("Saisir a : "))
+b = int(input("Saisir b : "))
+
+print(f"{a} / {b} = {a/b}") if b != 0 else print("La valeur de b = 0")
+print("Fin du programme")
+\end{lstlisting}
+
+Résultat 1 :
+
+\begin{lstlisting}
+Saisir a : 4
+Saisir b : 2
+4 / 2 = 2.0
+Fin du programme
+\end{lstlisting}
+
+Résultat 2 :
+
+\begin{lstlisting}
+Saisir a : 4
+Saisir b : 0
+La valeur de b = 0
+Fin du programme
+\end{lstlisting}
+ Section 4 : Schémas logiques 
+\subsection*{Représentation schématique}
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Structure} & \textbf{Schéma logique} \\
+\midrule
+\textbf{IF simple} &  \\
+\textbf{IF-ELSE simple} &  \\
+\bottomrule
+\end{tabular}
+\end{center}
+ Section 5 : Exercices 
+\subsection*{Exercices d’application}
+
+\begin{enumerate}
+  \item Écrire un programme qui vérifie si un nombre est pair ou impair.
+  \item Écrire un programme qui demande un âge et affiche :
+
+\begin{itemize}
+  \item “Majeur” si l’âge $\ge$ 18
+  \item “Mineur” sinon
+\end{itemize}
+  \item Réécrire le programme de division à l’aide de la \textbf{forme abrégée}.
+\end{enumerate}
+ (Optionnel si ton thème Moodle n’inclut pas Bootstrap 5) 
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+\section{Structure alternative IF-ELSE complète}
+
+\subsection*{Structure alternative IF-ELSE complète}
+
+Comprendre comment Python permet de traiter plusieurs conditions successives à l’aide de l’instruction \texttt{if-elif-else}.
+
+\subsection*{Définition}
+
+La structure \texttt{if-elif-else} permet de gérer \textbf{plusieurs conditions de manière séquentielle}. Si la première condition est vraie, \textbf{le bloc correspondant} est exécuté. Sinon, le programme passe à la condition suivante.
+
+La clause \texttt{else} est exécutée \textbf{si aucune des conditions précédentes n’est vraie}. Vous pouvez avoir autant de clauses \texttt{elif} que nécessaire pour gérer différentes situations.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Syntaxe générale}
+
+Voici la forme générale d’une structure alternative complète :
+
+\begin{lstlisting}
+if condition1:
+    # bloc 1
+elif condition2:
+    # bloc 2
+elif condition3:
+    # bloc 3
+else:
+    # bloc m
+\end{lstlisting}
+~
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Schéma logique}
+
+Le schéma ci-dessous montre le déroulement des tests logiques dans une structure complète \texttt{if-elif-else} :
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemple d’application}
+
+Programme Python qui affiche le signe d’un nombre (positif, négatif ou nul) :
+
+\begin{lstlisting}
+a = float(input("Saisir une valeur : "))
+
+if a < 0:
+    print("Négatif")
+elif a > 0:
+    print("Positif")
+else:
+    print("Nul")
+\end{lstlisting}
+~
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Comparaison : IF simple vs IF-ELIF-ELSE}
+
+La structure \texttt{if-else} simple est utilisée lorsqu’il n’y a que \textbf{deux cas possibles}. En revanche, la structure \texttt{if-elif-else} permet de traiter \textbf{plusieurs cas} de manière claire et ordonnée.
+
+\begin{lstlisting}
+if condition:
+    # bloc si vrai
+else:
+    # bloc si faux
+\end{lstlisting}
+~~
+\section{Structure alternative IF-ELSE imbriquée}
+
+\subsection*{Structure alternative IF-ELSE imbriquée en Python}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Introduction}
+
+Une structure conditionnelle imbriquée est une \textbf{instruction conditionnelle à l’intérieur d’une autre}. Cela permet d’évaluer plusieurs conditions qui dépendent les unes des autres. 
+\par 
+\par Par exemple, on peut d’abord tester si une valeur est positive, puis à l’intérieur de ce cas, tester une autre condition. Ce type de structure est très utilisé lorsqu’on doit \textbf{classer ou regrouper des situations selon plusieurs critères}.
+
+\subsection*{Principe général}
+
+Dans Python, on peut placer un \texttt{if} à l’intérieur d’un autre \texttt{if}. On parle alors de \textbf{structure imbriquée} (ou « nested if » en anglais). Chaque niveau d’imbrication est défini par l’\textbf{indentation} du code.
+
+\subsection*{Syntaxe}
+
+\begin{lstlisting}
+if condition1:
+    if condition2:
+        # bloc 1 : exécuté si les deux conditions sont vraies
+    else:
+        # bloc 2 : exécuté si condition1 vraie mais condition2 fausse
+else:
+    # bloc 3 : exécuté si condition1 est fausse
+\end{lstlisting}
+
+Ici, le \textbf{deuxième if} est imbriqué dans le premier bloc. Il n’est exécuté que si \texttt{condition1} est vraie.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemple : déterminer le quadrant d’un point}
+
+On veut écrire un programme qui détermine dans quel \textbf{quadrant cartésien} se trouve un point donné, selon ses coordonnées \texttt{x} (abscisse) et \texttt{y} (ordonnée).
+
+Les quatre quadrants du plan cartésien :
+
+\begin{itemize}
+  \item Quadrant \textbf{A} : x $\ge$ 0 et y $\ge$ 0
+  \item Quadrant \textbf{B} : x < 0 et y $\ge$ 0
+  \item Quadrant \textbf{C} : x < 0 et y < 0
+  \item Quadrant \textbf{D} : x $\ge$ 0 et y < 0
+\end{itemize}
+
+\subsection*{Programme Python}
+
+\begin{lstlisting}
+x = float(input("Saisir l'abscisse du point : "))
+y = float(input("Saisir l'ordonnée du point : "))
+
+if x >= 0:
+    if y >= 0:
+        print("Quadrant A")
+    else:
+        print("Quadrant D")
+else:
+    if y >= 0:
+        print("Quadrant B")
+    else:
+        print("Quadrant C")
+
+print("Fin du programme")
+\end{lstlisting}
+
+\subsection*{Explication du fonctionnement}
+
+\begin{itemize}
+  \item Le programme demande deux valeurs numériques : \texttt{x} et \texttt{y}.
+  \item Il vérifie d’abord si \texttt{x} est positif (ou nul). Si oui, il entre dans le premier bloc.
+  \item À l’intérieur de ce bloc, il teste \texttt{y} :
+
+\begin{itemize}
+  \item si \texttt{y ≥ 0} $\rightarrow$ Quadrant A
+  \item sinon $\rightarrow$ Quadrant D
+\end{itemize}
+  \item Si \texttt{x} est négatif, on passe au bloc \texttt{else} :
+
+\begin{itemize}
+  \item si \texttt{y ≥ 0} $\rightarrow$ Quadrant B
+  \item sinon $\rightarrow$ Quadrant C
+\end{itemize}
+\end{itemize}
+
+\subsection*{Organigramme de la structure imbriquée}
+~
+Chaque flèche verte correspond à un enchaînement conditionnel dépendant du résultat True ou False.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemples d’exécution}
+~ ~
+Selon les valeurs saisies :
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{x} & \textbf{y} & \textbf{Résultat} \\
+\midrule
+3 & 2 & Quadrant A \\
+-2 & 1 & Quadrant B \\
+-3 & -4 & Quadrant C \\
+4 & -2 & Quadrant D \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{À retenir}
+
+\begin{itemize}
+  \item Une structure \texttt{if} peut contenir une autre structure \texttt{if} : c’est une \textbf{imbrication}.
+  \item Chaque niveau doit être clairement \textbf{indenté} pour éviter les erreurs de syntaxe.
+  \item Cette méthode permet de gérer des \textbf{conditions dépendantes} de manière hiérarchique.
+  \item On peut l’utiliser pour classifier des données, traiter des cas logiques multiples, etc.
+\end{itemize}
+~
+\section*{Ressources et activit\'es associ\'ees}
+\begin{itemize}
+  \item Quiz - Quiz Opérateurs relationnels et logique
+  \item Quiz - Quizz Structure alternative if else  simple
+  \item Quiz - Structure alternative IF-ELSE complète
+  \item Quiz - Quiz Structure alternative IF-ELSE imbriquée
+  \item Quiz - Quiz Structures alternatives
+\end{itemize}

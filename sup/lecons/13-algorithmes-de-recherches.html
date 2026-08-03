@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>13. Algorithmes de recherches - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="https://elhadiq.github.io/sup/lecons/13-algorithmes-de-recherches.html" rel="canonical"/><meta content="Algorithmes de recherches — Partie III - Algorithmique · Chapitre 13. 3 sections de cours · fiche d'exercices corrigee." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="13. Algorithmes de recherches - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Algorithmes de recherches — Partie III - Algorithmique · Chapitre 13. 3 sections de cours · fiche d'exercices corrigee." property="og:description"/><meta content="https://elhadiq.github.io/sup/lecons/13-algorithmes-de-recherches.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Manuel</div><span class="course-code">Programme officiel</span></div></header><section class="lesson-hero"><div class="container"><div class="lesson-label">Partie III - Algorithmique · Chapitre 13</div><h1>Algorithmes de recherches</h1><div class="lesson-sub">3 sections de cours · fiche d'exercices corrigee</div></div></section><main class="lesson-content"><section class="lesson-page"><h2 class="lesson-page-title"><span class="num">1</span><span>Recherche sequentielle et recherche dichotomique</span></h2>
+<p>Rechercher un element dans une collection est l'operation la plus courante en informatique.
+Selon que les donnees sont ou non ordonnees, le cout passe de \(\Theta(n)\) a
+\(\Theta(\log n)\) — un ecart qui, sur un million d'elements, separe un million d'operations
+de vingt.</p>
+<div class="box def"><span class="box-title">Le probleme</span>
+<p>Etant donne une liste \(t\) de \(n\) elements et une valeur \(v\), determiner si \(v\)
+appartient a \(t\), et le cas echeant renvoyer un indice \(i\) tel que \(t_i = v\).</p></div>
+<h3>Recherche sequentielle</h3>
+<pre><code class="language-python">def recherche_sequentielle(t, v):
+    """Indice de la premiere occurrence de v dans t, ou -1. Theta(n)."""
+    for i in range(len(t)):
+        if t[i] == v:
+            return i
+    return -1
+
+def appartient(t, v):
+    """Version booleenne."""
+    for x in t:
+        if x == v:
+            return True
+    return False</code></pre>
+<div class="box prop"><span class="box-title">Complexite</span>
+<table>
+<thead><tr><th>Cas</th><th>Situation</th><th>Comparaisons</th></tr></thead>
+<tbody>
+<tr><td>meilleur</td><td>\(v = t_0\)</td><td>1</td></tr>
+<tr><td>pire</td><td>\(v\) absent, ou en derniere position</td><td>\(n\)</td></tr>
+<tr><td>moyen (presence equiprobable)</td><td>\(v\) present</td>
+<td>\(\frac{1}{n}\sum_{i=1}^{n} i = \frac{n+1}{2}\)</td></tr>
+</tbody></table>
+<p>Dans tous les cas \(\Theta(n)\) : diviser le temps moyen par deux ne change pas l'ordre de
+grandeur.</p></div>
+<div class="box tip"><span class="box-title">Variante — la sentinelle</span>
+<p>La boucle teste deux conditions a chaque tour : « suis-je dans les bornes ? » et « ai-je
+trouve ? ». En ajoutant \(v\) a la fin de la liste, on garantit de le trouver et l'on supprime le
+test de bornes.</p>
+<pre><code class="language-python">def recherche_sentinelle(t, v):
+    """Un seul test par tour. Modifie temporairement t."""
+    t.append(v)                     # sentinelle
+    i = 0
+    while t[i] != v:
+        i += 1
+    t.pop()
+    return i if i &lt; len(t) else -1</code></pre>
+<p>Le gain est d'environ 30 a 40 % en pratique, mais la complexite reste \(\Theta(n)\). C'est une
+optimisation de <em>constante</em>, pas d'ordre de grandeur : elle ne remplace jamais un meilleur
+algorithme.</p></div>
+<h3>Recherche dichotomique</h3>
+<div class="box def"><span class="box-title">Principe</span>
+<p>Sur une liste <strong>triee</strong>, comparer \(v\) a l'element median : si \(v\) est plus
+petit, il ne peut se trouver que dans la moitie gauche ; s'il est plus grand, dans la moitie
+droite. Chaque comparaison <strong>divise l'espace de recherche par deux</strong>.</p></div>
+<pre><code class="language-python">def dichotomie(t, v):
+    """Indice de v dans la liste TRIEE t, ou -1. Theta(log n).
+
+    Precondition : t est triee par ordre croissant.
+    """
+    g, d = 0, len(t) - 1
+    while g &lt;= d:
+        m = (g + d) // 2             # indice median
+        if t[m] == v:
+            return m
+        if t[m] &lt; v:
+            g = m + 1                # v est dans la moitie droite
+        else:
+            d = m - 1                # v est dans la moitie gauche
+    return -1</code></pre>
+<div class="box warn"><span class="box-title">Les quatre erreurs classiques</span>
+<ol>
+<li><code>while g &lt; d</code> au lieu de <code>&lt;=</code> : l'intervalle a un seul element
+n'est jamais teste, la fonction echoue quand \(v\) s'y trouve.</li>
+<li><code>g = m</code> au lieu de <code>g = m + 1</code> : si \(d = g+1\), alors \(m = g\) et
+l'intervalle ne diminue plus : <strong>boucle infinie</strong>.</li>
+<li>Oublier que la liste doit etre <strong>triee</strong> : le resultat est alors arbitraire, sans
+message d'erreur.</li>
+<li>En C ou Java, <code>(g + d) / 2</code> peut deborder pour de grands indices ; on ecrit
+<code>g + (d - g) // 2</code>. En Python les entiers sont non bornes, le probleme ne se pose
+pas.</li>
+</ol></div>
+<div class="box prop"><span class="box-title">Complexite</span>
+<p>Notons \(n_k\) la taille de l'intervalle apres \(k\) tours. On a \(n_0 = n\) et
+\(n_{k+1} \le \lfloor n_k/2 \rfloor\), d'ou \(n_k \le n/2^k\). La boucle s'arrete des que
+\(n_k &lt; 1\), soit \(2^k &gt; n\), c'est-a-dire \(k &gt; \log_2 n\). Le nombre de tours est donc
+au plus \(\lfloor\log_2 n\rfloor + 1 = \Theta(\log n)\).</p>
+<table>
+<thead><tr><th>\(n\)</th><th>Sequentielle (pire cas)</th><th>Dichotomie (pire cas)</th></tr></thead>
+<tbody>
+<tr><td>\(10^3\)</td><td>1 000</td><td>10</td></tr>
+<tr><td>\(10^6\)</td><td>1 000 000</td><td>20</td></tr>
+<tr><td>\(10^9\)</td><td>1 000 000 000</td><td>30</td></tr>
+</tbody></table>
+<p>Doubler la taille des donnees n'ajoute <strong>qu'une seule</strong> comparaison.</p></div>
+<div class="box method"><span class="box-title">Quand trier d'abord ?</span>
+<p>Trier coute \(\Theta(n\log n)\). Pour \(q\) recherches :</p>
+<ul>
+<li>sans tri : \(\Theta(qn)\) ;</li>
+<li>avec tri prealable : \(\Theta(n\log n + q\log n)\).</li>
+</ul>
+<p>Le tri devient rentable des que \(q \gtrsim \log n\), soit une vingtaine de recherches pour
+\(n = 10^6\). Si la liste change constamment, on prefere une table de hachage
+(\(\Theta(1)\) par operation, mais sans ordre).</p></div>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">2</span><span>Dichotomie interactive, preuve et variantes</span></h2>
+<div class="viz" id="viz-dicho">
+<div class="viz-title">Recherche dichotomique : chaque etape divise l'intervalle par deux</div>
+<div class="viz-controls" style="border-top:none;padding-top:0;margin-top:0">
+<label style="font-size:.9rem">chercher v =
+    <input id="dc-v" style="width:80px" type="number" value="23"/></label>
+<button class="primary" id="dc-init">Initialiser</button>
+<button id="dc-step">Etape suivante</button>
+<button id="dc-new">Nouvelle liste</button>
+<span class="viz-step-counter" id="dc-count"></span>
+</div>
+<div class="viz-stage" id="dc-stage" style="min-height:110px;align-items:center"></div>
+<div class="viz-status" id="dc-msg">Choisir une valeur puis « Initialiser ».</div>
+</div>
+<script>
+(function () {
+  var t = [], g = 0, d = -1, v = 0, etapes = 0, fini = true;
+  var stage = document.getElementById("dc-stage");
+  var msg = document.getElementById("dc-msg");
+  var cnt = document.getElementById("dc-count");
+
+  function nouvelle() {
+    t = [];
+    var x = Math.floor(Math.random() * 5);
+    for (var i = 0; i < 16; i++) { t.push(x); x += 1 + Math.floor(Math.random() * 5); }
+  }
+
+  function render(m, trouve) {
+    var h = '<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center">';
+    t.forEach(function (val, i) {
+      var c = "cell";
+      if (fini && trouve === i) c += " found";
+      else if (i === m) c += " active";
+      else if (i < g || i > d) c += " excluded";
+      else c += " bound";
+      h += '<div style="text-align:center"><div class="' + c + '">' + val +
+           '</div><div class="cell-idx">' + i + "</div></div>";
+    });
+    stage.innerHTML = h + "</div>";
+    cnt.textContent = etapes + " comparaison(s) — intervalle de " +
+                      Math.max(0, d - g + 1) + " element(s)";
+  }
+
+  function init() {
+    v = parseInt(document.getElementById("dc-v").value, 10);
+    g = 0; d = t.length - 1; etapes = 0; fini = false;
+    render(-1, -1);
+    msg.textContent = "Intervalle de recherche initial : t[0..15], soit 16 elements. " +
+                      "On cherche v = " + v + ".";
+  }
+
+  function step() {
+    if (fini) { msg.textContent = "Recherche terminee. Relancer avec « Initialiser »."; return; }
+    if (g > d) {
+      fini = true; render(-1, -1);
+      msg.textContent = "L'intervalle est vide : " + v + " est ABSENT. " +
+                        etapes + " comparaisons ont suffi pour l'affirmer.";
+      return;
+    }
+    var m = Math.floor((g + d) / 2);
+    etapes++;
+    if (t[m] === v) {
+      fini = true; render(m, m);
+      msg.textContent = "t[" + m + "] = " + v + " : TROUVE en " + etapes +
+                        " comparaison(s). Une recherche sequentielle en aurait demande " +
+                        (m + 1) + ".";
+      return;
+    }
+    var avant = d - g + 1;
+    if (t[m] < v) {
+      msg.textContent = "t[" + m + "] = " + t[m] + " < " + v +
+        " : v ne peut etre qu'a DROITE. On pose g = " + (m + 1) +
+        ". L'intervalle passe de " + avant + " a " + (d - m) + " elements.";
+      g = m + 1;
+    } else {
+      msg.textContent = "t[" + m + "] = " + t[m] + " > " + v +
+        " : v ne peut etre qu'a GAUCHE. On pose d = " + (m - 1) +
+        ". L'intervalle passe de " + avant + " a " + (m - g) + " elements.";
+      d = m - 1;
+    }
+    render(m, -1);
+  }
+
+  document.getElementById("dc-init").onclick = init;
+  document.getElementById("dc-step").onclick = step;
+  document.getElementById("dc-new").onclick = function () {
+    nouvelle();
+    document.getElementById("dc-v").value = t[Math.floor(Math.random() * t.length)];
+    init();
+  };
+  nouvelle();
+  document.getElementById("dc-v").value = t[10];
+  init();
+})();
+</script>
+<h3>Preuve de la dichotomie</h3>
+<div class="box prop"><span class="box-title">Terminaison</span>
+<p>Variant : \(v_k = d - g + 1\), la taille de l'intervalle. C'est un entier, positif tant que la
+condition \(g \le d\) est vraie. Montrons qu'il decroit strictement. Avec
+\(m = \lfloor (g+d)/2 \rfloor\), on a \(g \le m \le d\). Deux cas :</p>
+<ul>
+<li>si \(g\) devient \(m+1\), le nouveau variant vaut \(d - m \le d - g &lt; d-g+1\) ;</li>
+<li>si \(d\) devient \(m-1\), il vaut \(m - g \le d - g &lt; d-g+1\).</li>
+</ul>
+<p>Dans les deux cas la decroissance est stricte. Une suite d'entiers naturels strictement
+decroissante etant finie, la boucle termine.</p></div>
+<div class="box prop"><span class="box-title">Correction</span>
+<p>Invariant : <em>si \(v\) figure dans \(t\), alors il figure dans \(t[g..d]\)</em>.</p>
+<ul>
+<li><em>Initialisation</em> : \(t[0..n-1]\) est toute la liste. Vrai.</li>
+<li><em>Conservation</em> : supposons \(t[m] &lt; v\). Comme \(t\) est <strong>triee</strong>, on
+a \(t[i] \le t[m] &lt; v\) pour tout \(i \le m\) : aucun indice de \(g\) a \(m\) ne peut convenir.
+Si \(v\) est present dans \(t[g..d]\), il l'est donc dans \(t[m+1..d]\) : l'invariant est preserve
+par <code>g = m + 1</code>. Le cas \(t[m] &gt; v\) est symetrique.</li>
+<li><em>Conclusion</em> : deux sorties possibles. Soit \(t[m] = v\) et l'on renvoie \(m\), ce qui
+est correct. Soit \(g &gt; d\) : l'intervalle est vide, et l'invariant garantit alors que \(v\)
+n'est pas dans \(t\) ; renvoyer \(-1\) est correct.</li>
+</ul>
+<p><strong>C'est la propriete « \(t\) est triee » qui fait fonctionner la conservation.</strong>
+Sans elle, l'invariant est faux et l'algorithme donne n'importe quoi.</p></div>
+<h3>Version recursive</h3>
+<pre><code class="language-python">def dichotomie_rec(t, v, g=0, d=None):
+    """Version recursive. Recursivite TERMINALE : la profondeur est Theta(log n)."""
+    if d is None:
+        d = len(t) - 1
+    if g &gt; d:
+        return -1
+    m = (g + d) // 2
+    if t[m] == v:
+        return m
+    if t[m] &lt; v:
+        return dichotomie_rec(t, v, m + 1, d)
+    return dichotomie_rec(t, v, g, m - 1)</code></pre>
+<p>Attention : passer des tranches <code>t[:m]</code> plutot que des indices couterait
+\(\Theta(n)\) par appel (copie), detruisant l'interet de la methode. On passe donc
+<strong>toujours</strong> des indices.</p>
+<h3>Recherche de bornes</h3>
+<p>Deux variantes essentielles quand la liste comporte des doublons ou que l'on veut inserer :</p>
+<pre><code class="language-python">def borne_inf(t, v):
+    """Plus petit indice i tel que t[i] &gt;= v (len(t) si aucun). Theta(log n)."""
+    g, d = 0, len(t)
+    while g &lt; d:
+        m = (g + d) // 2
+        if t[m] &lt; v:
+            g = m + 1
+        else:
+            d = m
+    return g
+
+def borne_sup(t, v):
+    """Plus petit indice i tel que t[i] &gt; v."""
+    g, d = 0, len(t)
+    while g &lt; d:
+        m = (g + d) // 2
+        if t[m] &lt;= v:
+            g = m + 1
+        else:
+            d = m
+    return g
+
+t = [1, 3, 3, 3, 7, 9]
+assert borne_inf(t, 3) == 1
+assert borne_sup(t, 3) == 4
+assert borne_sup(t, 3) - borne_inf(t, 3) == 3      # nombre d'occurrences
+assert borne_inf(t, 5) == 4                        # position d'insertion</code></pre>
+<p>Le module standard fournit ces deux fonctions sous les noms
+<code>bisect.bisect_left</code> et <code>bisect.bisect_right</code>.</p>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">3</span><span>Dichotomier une propriete monotone</span></h2>
+<h3>Dichotomie sur une fonction : recherche de seuil</h3>
+<p>La dichotomie ne s'applique pas qu'aux listes. Des qu'une propriete est
+<strong>monotone</strong> (fausse puis vraie), on peut chercher le seuil par dichotomie.</p>
+<div class="box method"><span class="box-title">Schema general</span>
+<pre><code class="language-python">def premier_vrai(predicat, g, d):
+    """Plus petit entier k de [g, d] tel que predicat(k) soit vrai.
+
+    Precondition : predicat est croissant (faux ... faux vrai ... vrai).
+    Theta(log(d - g)) appels au predicat.
+    """
+    while g &lt; d:
+        m = (g + d) // 2
+        if predicat(m):
+            d = m
+        else:
+            g = m + 1
+    return g</code></pre></div>
+<pre><code class="language-python"># racine carree entiere sans utiliser sqrt
+def racine_entiere(n):
+    """Plus grand k tel que k*k &lt;= n. Theta(log n)."""
+    return premier_vrai(lambda k: k*k &gt; n, 0, n + 1) - 1
+
+assert racine_entiere(0) == 0
+assert racine_entiere(15) == 3 and racine_entiere(16) == 4
+for n in range(10000):
+    r = racine_entiere(n)
+    assert r*r &lt;= n &lt; (r+1)*(r+1)</code></pre>
+<pre><code class="language-python"># zero d'une fonction continue : dichotomie sur les reels
+def zero(f, a, b, eps=1e-12):
+    """Un zero de f dans [a, b], avec f(a) et f(b) de signes opposes.
+
+    Theta(log((b-a)/eps)) evaluations de f.
+    """
+    fa = f(a)
+    if fa == 0:
+        return a
+    while b - a &gt; eps:
+        m = (a + b) / 2
+        fm = f(m)
+        if fm == 0:
+            return m
+        if fa * fm &lt; 0:          # le zero est dans [a, m]
+            b = m
+        else:
+            a, fa = m, fm
+    return (a + b) / 2
+
+from math import cos
+r = zero(lambda x: cos(x) - x, 0, 1)
+print(r)                      # 0.7390851332151607
+assert abs(cos(r) - r) &lt; 1e-10</code></pre>
+<p>Le nombre d'iterations pour atteindre une precision \(\varepsilon\) sur un intervalle de
+longueur \(L\) est \(\lceil \log_2(L/\varepsilon)\rceil\) : environ 40 iterations pour
+\(L = 1\) et \(\varepsilon = 10^{-12}\). Cette methode est reprise et comparee a celle de Newton
+au chapitre 21.</p>
+<h3>Recherche dans un espace de solutions</h3>
+<div class="box example"><span class="box-title">Application — repartir une charge</span>
+<p>On doit repartir \(n\) taches de durees \(d_i\) sur \(k\) machines, en respectant l'ordre, de
+facon a minimiser la duree du travail le plus long. La reponse n'est pas directement calculable,
+mais on sait <em>verifier</em> une reponse candidate.</p>
+<pre><code class="language-python">def realisable(durees, k, capacite):
+    """Peut-on repartir les taches en k groupes consecutifs de somme &lt;= capacite ?"""
+    if capacite &lt; max(durees):
+        return False
+    groupes, courant = 1, 0
+    for d in durees:
+        if courant + d &gt; capacite:
+            groupes += 1                  # on ouvre un nouveau groupe
+            courant = d
+        else:
+            courant += d
+    return groupes &lt;= k
+
+def charge_minimale(durees, k):
+    """Plus petite capacite realisable. Theta(n log(somme)) ."""
+    g, d = max(durees), sum(durees)
+    while g &lt; d:
+        m = (g + d) // 2
+        if realisable(durees, k, m):
+            d = m
+        else:
+            g = m + 1
+    return g
+
+assert charge_minimale([10, 20, 30, 40], 2) == 60      # [10,20,30] et [40]
+assert charge_minimale([1, 1, 1, 1], 4) == 1
+assert charge_minimale([7], 3) == 7</code></pre>
+<p>La cle : <code>realisable</code> est <strong>monotone</strong> en la capacite (si une capacite
+convient, toute capacite superieure convient aussi). On peut donc dichotomiser sur la
+<em>reponse</em> elle-meme. C'est une technique standard en concours, souvent appelee
+« dichotomie sur le resultat ».</p></div>
+<h3>Comparaison des methodes de recherche</h3>
+<table>
+<thead><tr><th>Methode</th><th>Prerequis</th><th>Recherche</th><th>Insertion</th>
+<th>Parcours ordonne</th></tr></thead>
+<tbody>
+<tr><td>Liste non triee</td><td>aucun</td><td>\(\Theta(n)\)</td><td>\(\Theta(1)\)</td>
+<td>non</td></tr>
+<tr><td>Liste triee + dichotomie</td><td>tri</td><td>\(\Theta(\log n)\)</td>
+<td>\(\Theta(n)\)</td><td>oui</td></tr>
+<tr><td>Table de hachage</td><td>cles hachables</td><td>\(\Theta(1)\) moyen</td>
+<td>\(\Theta(1)\) moyen</td><td>non</td></tr>
+<tr><td>Arbre binaire de recherche equilibre</td><td>ordre total</td>
+<td>\(\Theta(\log n)\)</td><td>\(\Theta(\log n)\)</td><td>oui</td></tr>
+</tbody></table>
+<p>Le choix depend du profil d'utilisation : beaucoup de recherches et peu de modifications
+(liste triee), beaucoup des deux sans besoin d'ordre (hachage), les deux avec besoin d'ordre
+(arbre equilibre, hors programme de premiere annee).</p>
+<div class="keypoints">
+<h3>L'essentiel du chapitre</h3>
+<ul>
+<li>Recherche sequentielle : \(\Theta(n)\), aucun prerequis. Dichotomie : \(\Theta(\log n)\),
+mais la liste doit etre <strong>triee</strong>.</li>
+<li>La dichotomie se prouve par le variant \(d-g+1\) et l'invariant « si \(v\) est present, il est
+dans \(t[g..d]\) ».</li>
+<li>Pieges : <code>while g &lt;= d</code>, <code>g = m+1</code> (jamais <code>g = m</code>),
+passer des indices et non des tranches.</li>
+<li><code>borne_inf</code> / <code>borne_sup</code> donnent la position d'insertion et le nombre
+d'occurrences.</li>
+<li>Toute propriete <strong>monotone</strong> se dichotomise : racine entiere, zero d'une
+fonction, dichotomie sur le resultat.</li>
+<li>Trier pour dichotomiser devient rentable des \(q \gtrsim \log n\) recherches.</li>
+</ul>
+</div>
+</section><div class="exo-banner"><div><strong>Fiche d'exercices — chapitre 13</strong><span>Enonces gradues, du calcul d'application au niveau concours, avec corriges detailles.</span></div><a href="../exercices/13-algorithmes-de-recherches.html">Ouvrir la fiche →</a></div></main><nav class="lesson-nav"><a class="" href="12-les-algorithmes-de-tri.html"><span class="dir">&lt;- Chapitre 12</span><span class="ttl">Les algorithmes de tri</span></a><a class="next" href="14-la-recursivite.html"><span class="dir">Chapitre 14 -&gt;</span><span class="ttl">La Récursivité</span></a></nav><footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

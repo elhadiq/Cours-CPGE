@@ -1,0 +1,159 @@
+\chapter{Introduction au traitement d'images}
+
+\section{Comment charger une image}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://www.youtube.com/embed/IZ0l4kbozAc}
+\end{videobox}
+
+\section{Cours — Une image est un tableau de nombres}
+
+\subsection*{Pixels et niveaux de gris}
+
+Une image numérique est une grille de \textbf{pixels}. Une image en \textbf{niveaux de gris} de hauteur $h$ et de largeur $w$ se représente par un tableau NumPy de forme \texttt{(h, w)} : \texttt{img[i, j]} est l'intensité du pixel de la ligne \texttt{i} et de la colonne \texttt{j}, codée par un entier entre \textbf{0 (noir)} et \textbf{255 (blanc)} (type \texttt{uint8}).
+
+\subsection*{Images en couleurs : le codage RGB}
+
+Une image couleur est un tableau de forme \texttt{(h, w, 3)} : chaque pixel contient trois intensités \texttt{[R, G, B]} (rouge, vert, bleu) entre 0 et 255. Exemples : \texttt{[255, 0, 0]} = rouge, \texttt{[255, 255, 255]} = blanc, \texttt{[0, 0, 0]} = noir.
+
+\subsection*{Charger et afficher une image}
+
+\begin{lstlisting}
+import matplotlib.pyplot as plt
+import numpy as np
+
+img = plt.imread("photo.png")     # tableau NumPy
+print(img.shape)                  # (h, w, 3) couleur ou (h, w) gris
+
+plt.imshow(img)                   # affichage
+plt.axis("off")
+plt.show()
+
+# Pour une image en niveaux de gris :
+plt.imshow(img, cmap="gray", vmin=0, vmax=255)
+\end{lstlisting}
+
+\begin{remarquebox}
+Remarque. Avec les fichiers PNG, plt.imread renvoie souvent des flottants entre 0 et 1 plutôt que des entiers entre 0 et 255. On peut convertir : img = (img * 255).astype(np.uint8).
+\end{remarquebox}
+
+\subsection*{Conversion couleur $\rightarrow$ niveaux de gris}
+
+On remplace chaque pixel $[R, G, B]$ par sa \textbf{luminance} :
+
+\[G = 0{,}299\,R + 0{,}587\,V + 0{,}114\,B\]
+
+\begin{lstlisting}
+def en_gris(img):
+    return (0.299 * img[:, :, 0]
+          + 0.587 * img[:, :, 1]
+          + 0.114 * img[:, :, 2]).astype(np.uint8)
+\end{lstlisting}
+
+\section{Cours — Transformations d'images}
+
+Dans la suite, \texttt{img} est une image en niveaux de gris (tableau \texttt{(h, w)} d'entiers 0–255).
+
+\subsection*{Négatif}
+
+\begin{lstlisting}
+def negatif(img):
+    return 255 - img            # vectorisé : aucun pixel à boucler !
+\end{lstlisting}
+
+\subsection*{Éclaircir / assombrir}
+
+\begin{lstlisting}
+def eclaircir(img, k):
+    """Augmente la luminosité de k, en restant dans [0, 255]."""
+    return np.clip(img.astype(int) + k, 0, 255).astype(np.uint8)
+\end{lstlisting}
+
+\subsection*{Seuillage (binarisation)}
+
+Chaque pixel devient blanc s'il dépasse un seuil $s$, noir sinon :
+
+\begin{lstlisting}
+def seuillage(img, s):
+    return np.where(img > s, 255, 0).astype(np.uint8)
+\end{lstlisting}
+
+\subsection*{Symétries et rotations}
+
+\begin{lstlisting}
+img[::-1, :]       # symétrie verticale (haut-bas)
+img[:, ::-1]       # symétrie horizontale (miroir gauche-droite)
+img.T              # symétrie par rapport à la diagonale
+np.rot90(img)      # rotation de 90°
+\end{lstlisting}
+
+\subsection*{Version avec boucles (à savoir écrire)}
+
+Les sujets de concours demandent souvent la version explicite à deux boucles :
+
+\begin{lstlisting}
+def negatif_boucles(img):
+    h, w = img.shape
+    res = np.zeros((h, w), dtype=np.uint8)
+    for i in range(h):
+        for j in range(w):
+            res[i, j] = 255 - img[i, j]
+    return res
+\end{lstlisting}
+
+\subsection*{Flou par moyennage (filtre de convolution)}
+
+On remplace chaque pixel par la moyenne de ses 9 voisins (lui compris) :
+
+\begin{lstlisting}
+def flou(img):
+    h, w = img.shape
+    res = img.copy()
+    for i in range(1, h - 1):
+        for j in range(1, w - 1):
+            res[i, j] = np.mean(img[i-1:i+2, j-1:j+2])
+    return res
+\end{lstlisting}
+
+En remplaçant la moyenne par d'autres combinaisons des voisins (noyaux), on obtient des filtres de détection de contours, d'accentuation, etc.
+
+\section{Exercices}
+
+\subsection*{Exercice 1 — Lecture de tableau}
+
+Soit \texttt{img = np.array([[0, 128, 255], [64, 192, 32]])} une image en niveaux de gris.
+
+\begin{enumerate}
+  \item Quelles sont la hauteur et la largeur de l'image ?
+  \item Quel pixel est le plus clair ? Donner ses indices.
+  \item Donner le tableau obtenu par \texttt{negatif(img)} puis par \texttt{seuillage(img, 100)}.
+\end{enumerate}
+
+\subsection*{Exercice 2 — Histogramme d'une image}
+
+Écrire une fonction \texttt{histogramme(img)} qui renvoie une liste \texttt{h} de longueur 256 où \texttt{h[v]} est le nombre de pixels d'intensité \texttt{v}. Tracer cet histogramme avec \texttt{plt.bar}. Que signifie un histogramme concentré à gauche ? à droite ?
+
+\subsection*{Exercice 3 — Contraste}
+
+Écrire une fonction \texttt{etire(img)} qui étire l'histogramme : si $m$ et $M$ sont les intensités minimale et maximale de l'image, chaque pixel $v$ devient $\left\lfloor 255 \cdot \frac{v - m}{M - m} \right\rfloor$. Quel est l'effet sur une image trop sombre ?
+
+\subsection*{Exercice 4 — Rotation sans np.rot90}
+
+Écrire avec deux boucles une fonction \texttt{rotation90(img)} qui renvoie l'image tournée de 90° dans le sens trigonométrique. Préciser la forme du tableau résultat et la formule donnant les indices du pixel d'arrivée.
+
+\subsection*{Exercice 5 — Détection de contours}
+
+On définit le gradient horizontal $g(i,j) = |img(i, j+1) - img(i, j-1)|$. Écrire une fonction \texttt{contours(img, s)} qui renvoie l'image binaire où un pixel est blanc si son gradient dépasse le seuil \texttt{s}. Tester sur une image simple (un rectangle blanc sur fond noir).
+
+\subsection*{Exercice 6 — Incrustation}
+
+Écrire une fonction \texttt{incruste(grande, petite, i0, j0)} qui copie l'image \texttt{petite} dans l'image \texttt{grande} à partir de la position \texttt{(i0, j0)}, en vérifiant qu'elle ne déborde pas. Version avec boucles, puis version avec une seule affectation de tranches NumPy.
+
+\section*{Ressources et activit\'es associ\'ees}
+\begin{itemize}
+  \item Livre - Cours Traitement d'images
+  \item Devoir - Notebook à envoyer (traitement d'images)
+  \item Ressource - Traitement d'images code
+  \item Quiz - TD/TP Traitement d'images
+\end{itemize}

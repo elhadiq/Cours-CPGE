@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>10. Piles Et Files - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="https://elhadiq.github.io/sup/lecons/10-piles-et-files.html" rel="canonical"/><meta content="Piles Et Files — Partie II - Structures de donnees · Chapitre 10. 3 sections de cours · fiche d'exercices corrigee." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="10. Piles Et Files - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Piles Et Files — Partie II - Structures de donnees · Chapitre 10. 3 sections de cours · fiche d'exercices corrigee." property="og:description"/><meta content="https://elhadiq.github.io/sup/lecons/10-piles-et-files.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Manuel</div><span class="course-code">Programme officiel</span></div></header><section class="lesson-hero"><div class="container"><div class="lesson-label">Partie II - Structures de donnees · Chapitre 10</div><h1>Piles Et Files</h1><div class="lesson-sub">3 sections de cours · fiche d'exercices corrigee</div></div></section><main class="lesson-content"><section class="lesson-page"><h2 class="lesson-page-title"><span class="num">1</span><span>Types abstraits pile et file, et leurs implementations</span></h2>
+<p>Piles et files sont deux types abstraits qui ne different que par <strong>l'ordre de
+sortie</strong> des elements. Ce detail apparemment mineur change radicalement le comportement
+des algorithmes qui les utilisent : le meme parcours de graphe devient un parcours en profondeur
+avec une pile, en largeur avec une file.</p>
+<div class="box def"><span class="box-title">Definition — Pile (stack), LIFO</span>
+<p>Une <strong>pile</strong> est une structure ou le dernier element insere est le premier
+retire : <em>Last In, First Out</em>. Operations :</p>
+<ul>
+<li><code>empiler(p, x)</code> (<em>push</em>) : ajoute \(x\) au sommet ;</li>
+<li><code>depiler(p)</code> (<em>pop</em>) : retire et renvoie le sommet ;</li>
+<li><code>sommet(p)</code> (<em>peek</em>) : consulte sans retirer ;</li>
+<li><code>est_vide(p)</code>, <code>taille(p)</code>.</li>
+</ul>
+<p>Image mentale : une pile d'assiettes. On ne peut prendre que celle du dessus.</p></div>
+<div class="box def"><span class="box-title">Definition — File (queue), FIFO</span>
+<p>Une <strong>file</strong> est une structure ou le premier element insere est le premier
+retire : <em>First In, First Out</em>. Operations :</p>
+<ul>
+<li><code>enfiler(f, x)</code> : ajoute \(x\) en queue ;</li>
+<li><code>defiler(f)</code> : retire et renvoie l'element de tete ;</li>
+<li><code>tete(f)</code>, <code>est_vide(f)</code>, <code>taille(f)</code>.</li>
+</ul>
+<p>Image mentale : une file d'attente a un guichet.</p></div>
+<h3>Implementation d'une pile par une liste</h3>
+<p>La liste Python offre exactement les operations d'une pile en \(\Theta(1)\), a condition de
+travailler <strong>par la fin</strong>.</p>
+<pre><code class="language-python">def pile_vide():
+    """Cree une pile vide."""
+    return []
+
+def empiler(p, x):
+    """Ajoute x au sommet. Theta(1) amorti."""
+    p.append(x)
+
+def depiler(p):
+    """Retire et renvoie le sommet. Theta(1). Precondition : pile non vide."""
+    return p.pop()
+
+def sommet(p):
+    """Consulte le sommet sans le retirer."""
+    return p[-1]
+
+def est_vide(p):
+    return len(p) == 0
+
+p = pile_vide()
+for x in [1, 2, 3]:
+    empiler(p, x)
+assert depiler(p) == 3        # dernier entre, premier sorti
+assert sommet(p) == 2</code></pre>
+<div class="box warn"><span class="box-title">Ne jamais travailler par le debut</span>
+<p><code>p.insert(0, x)</code> et <code>p.pop(0)</code> coutent \(\Theta(n)\) car ils decalent
+toute la liste. Une pile implementee ainsi ferait passer un algorithme lineaire en quadratique.
+Le sommet de la pile doit etre la <strong>fin</strong> de la liste.</p></div>
+<h3>Implementation d'une file</h3>
+<p>Ici la liste ne convient pas : <code>pop(0)</code> est en \(\Theta(n)\). Deux solutions.</p>
+<div class="box method"><span class="box-title">Solution 1 — <code>collections.deque</code></span>
+<pre><code class="language-python">from collections import deque
+
+f = deque()
+f.append(1)          # enfiler en queue     Theta(1)
+f.append(2)
+x = f.popleft()      # defiler en tete      Theta(1)
+assert x == 1</code></pre>
+<p>Une <code>deque</code> (<em>double-ended queue</em>) est une liste doublement chainee par
+blocs : les deux extremites sont accessibles en \(\Theta(1)\). C'est l'implementation a utiliser
+en pratique.</p></div>
+<div class="box method"><span class="box-title">Solution 2 — deux piles</span>
+<p>Si l'on ne dispose que de piles, on simule une file par deux piles : une pile
+<em>entree</em> et une pile <em>sortie</em>.</p>
+<pre><code class="language-python">def file_vide():
+    return ([], [])          # (entree, sortie)
+
+def enfiler(f, x):
+    """Theta(1)."""
+    f[0].append(x)
+
+def defiler(f):
+    """Theta(1) amorti."""
+    entree, sortie = f
+    if not sortie:                    # la pile de sortie est vide : on transvase
+        while entree:
+            sortie.append(entree.pop())
+    return sortie.pop()
+
+f = file_vide()
+for x in [1, 2, 3]:
+    enfiler(f, x)
+assert defiler(f) == 1 and defiler(f) == 2</code></pre>
+<p><strong>Analyse amortie</strong> : chaque element est empile dans <em>entree</em>, transvase
+une fois, puis depile de <em>sortie</em>. Il subit donc au plus 4 operations elementaires au
+total, quel que soit le nombre de <code>defiler</code> : le cout amorti par operation est
+\(\Theta(1)\), meme si un <code>defiler</code> isole peut couter \(\Theta(n)\).</p></div>
+<h3>Recapitulatif des couts</h3>
+<table>
+<thead><tr><th>Structure</th><th>Implementation</th><th>Insertion</th><th>Suppression</th></tr></thead>
+<tbody>
+<tr><td>Pile</td><td><code>list</code> + <code>append</code>/<code>pop</code></td>
+<td>\(\Theta(1)\) amorti</td><td>\(\Theta(1)\)</td></tr>
+<tr><td>File</td><td><code>deque</code></td><td>\(\Theta(1)\)</td><td>\(\Theta(1)\)</td></tr>
+<tr><td>File</td><td><code>list</code> + <code>pop(0)</code></td><td>\(\Theta(1)\)</td>
+<td><strong>\(\Theta(n)\)</strong> — a proscrire</td></tr>
+<tr><td>File</td><td>deux piles</td><td>\(\Theta(1)\)</td><td>\(\Theta(1)\) amorti</td></tr>
+</tbody></table>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">2</span><span>Comparaison interactive et applications</span></h2>
+<div class="viz" id="viz-pf">
+<div class="viz-title">Pile et file : meme suite d'operations, ordres de sortie differents</div>
+<div class="viz-controls" style="border-top:none;padding-top:0;margin-top:0">
+<input id="pf-v" style="width:70px" type="number" value="1"/>
+<button class="primary" id="pf-in">Inserer</button>
+<button id="pf-out">Retirer</button>
+<button id="pf-demo">Demonstration 1,2,3 puis 3 retraits</button>
+<button id="pf-reset">Vider</button>
+</div>
+<div class="viz-stage" id="pf-stage" style="min-height:170px;align-items:flex-start;gap:40px"></div>
+<div class="viz-status" id="pf-msg">Inserer quelques valeurs, puis les retirer et comparer.</div>
+</div>
+<script>
+(function () {
+  var pile = [], file = [], sortiP = [], sortiF = [], n = 1;
+  var stage = document.getElementById("pf-stage");
+  var msg = document.getElementById("pf-msg");
+
+  function colonne(titre, contenu, sortis, sens) {
+    var h = '<div style="text-align:center;min-width:190px">' +
+            '<div style="font-size:.75rem;color:var(--color-muted);letter-spacing:.08em;' +
+            'margin-bottom:8px">' + titre + "</div>";
+    h += '<div style="display:flex;flex-direction:column-reverse;gap:4px;align-items:center;' +
+         'min-height:100px;justify-content:flex-start;padding:8px;border:1px dashed ' +
+         'var(--color-rule);border-radius:8px">';
+    if (!contenu.length) {
+      h += '<span style="color:var(--color-muted);font-size:.8rem">(vide)</span>';
+    }
+    contenu.forEach(function (v, i) {
+      var actif = (sens === "lifo") ? (i === contenu.length - 1) : (i === 0);
+      h += '<div class="cell' + (actif ? " active" : "") + '">' + v + "</div>";
+    });
+    h += "</div>";
+    h += '<div style="font-size:.72rem;color:var(--color-muted);margin-top:6px">' +
+         (sens === "lifo" ? "&uarr; sommet (sortie)" : "&darr; tete (sortie) en bas") + "</div>";
+    h += '<div style="margin-top:10px;font-size:.8rem">sorties : <code>' +
+         (sortis.length ? sortis.join(", ") : "&mdash;") + "</code></div>";
+    return h + "</div>";
+  }
+
+  function render() {
+    stage.innerHTML =
+      colonne("PILE (LIFO)", pile, sortiP, "lifo") +
+      colonne("FILE (FIFO)", file, sortiF, "fifo");
+  }
+
+  function inserer(v) {
+    pile.push(v); file.push(v);
+    msg.textContent = "Insertion de " + v + " : au sommet de la pile, en queue de la file.";
+    render();
+  }
+  function retirer() {
+    if (!pile.length) { msg.textContent = "Les deux structures sont vides."; return; }
+    var a = pile.pop();            // dernier entre
+    var b = file.shift();          // premier entre
+    sortiP.push(a); sortiF.push(b);
+    msg.textContent = "Retrait : la pile rend " + a + " (le dernier entre), la file rend " +
+                      b + " (le premier entre)." +
+                      (a !== b ? "  Les deux different !" : "");
+    render();
+  }
+
+  document.getElementById("pf-in").onclick = function () {
+    var v = parseInt(document.getElementById("pf-v").value, 10);
+    if (isNaN(v)) return;
+    inserer(v);
+    document.getElementById("pf-v").value = v + 1;
+  };
+  document.getElementById("pf-out").onclick = retirer;
+  document.getElementById("pf-reset").onclick = function () {
+    pile = []; file = []; sortiP = []; sortiF = []; n = 1;
+    document.getElementById("pf-v").value = 1;
+    msg.textContent = "Structures videes.";
+    render();
+  };
+  document.getElementById("pf-demo").onclick = function () {
+    pile = []; file = []; sortiP = []; sortiF = [];
+    [1, 2, 3].forEach(inserer);
+    retirer(); retirer(); retirer();
+    msg.textContent = "Apres 1,2,3 : la pile a rendu 3,2,1 (ordre inverse), " +
+                      "la file a rendu 1,2,3 (ordre d'arrivee).";
+  };
+  render();
+})();
+</script>
+<h3>Application 1 — expressions bien parenthesees</h3>
+<pre><code class="language-python">def bien_parenthesee(s):
+    """L'expression est-elle correctement parenthesee ? Theta(n)."""
+    correspond = {")": "(", "]": "[", "}": "{"}
+    pile = []
+    for c in s:
+        if c in "([{":
+            pile.append(c)
+        elif c in correspond:
+            if not pile or pile.pop() != correspond[c]:
+                return False
+    return not pile
+
+assert bien_parenthesee("{[()]}")
+assert not bien_parenthesee("([)]")</code></pre>
+<p>La pile memorise les delimiteurs ouverts non encore fermes ; sa discipline LIFO correspond
+exactement a la regle d'imbrication.</p>
+<h3>Application 2 — notation polonaise inverse</h3>
+<div class="box def"><span class="box-title">Definition</span>
+<p>En <strong>notation postfixee</strong> (ou polonaise inverse), l'operateur suit ses operandes :
+<code>3 4 +</code> vaut 7, et <code>3 4 + 2 *</code> vaut 14. Cette notation ne necessite
+<em>aucune parenthese</em> et aucune regle de priorite.</p></div>
+<pre><code class="language-python">def evalue_postfixe(expression):
+    """Evalue une expression postfixee donnee sous forme de chaine. Theta(n)."""
+    pile = []
+    for jeton in expression.split():
+        if jeton in "+-*/":
+            b = pile.pop()          # ATTENTION a l'ordre : b est depile en premier
+            a = pile.pop()
+            if jeton == "+": pile.append(a + b)
+            elif jeton == "-": pile.append(a - b)
+            elif jeton == "*": pile.append(a * b)
+            else: pile.append(a / b)
+        else:
+            pile.append(float(jeton))
+    if len(pile) != 1:
+        raise ValueError("expression mal formee")
+    return pile.pop()
+
+assert evalue_postfixe("3 4 +") == 7
+assert evalue_postfixe("3 4 + 2 *") == 14
+assert evalue_postfixe("5 1 2 + 4 * + 3 -") == 14</code></pre>
+<div class="box warn"><span class="box-title">L'ordre de depilement</span>
+<p>Pour <code>a - b</code>, c'est <code>b</code> qui sort en premier de la pile. Inverser les deux
+lignes donnerait \(b - a\) : erreur invisible sur l'addition, fatale sur la soustraction et la
+division.</p></div>
+<h3>Application 3 — parcours de graphe</h3>
+<p>Le meme algorithme, au conteneur pres, donne deux parcours de natures tres differentes.</p>
+<pre><code class="language-python">from collections import deque
+
+def parcours_profondeur(G, depart):
+    """Parcours en profondeur (DFS) avec une PILE."""
+    vus, ordre, a_traiter = {depart}, [], [depart]
+    while a_traiter:
+        s = a_traiter.pop()               # LIFO : on repart du dernier decouvert
+        ordre.append(s)
+        for v in sorted(G[s], reverse=True):
+            if v not in vus:
+                vus.add(v)
+                a_traiter.append(v)
+    return ordre
+
+def parcours_largeur(G, depart):
+    """Parcours en largeur (BFS) avec une FILE."""
+    vus, ordre, a_traiter = {depart}, [], deque([depart])
+    while a_traiter:
+        s = a_traiter.popleft()           # FIFO : on explore par couches
+        ordre.append(s)
+        for v in sorted(G[s]):
+            if v not in vus:
+                vus.add(v)
+                a_traiter.append(v)
+    return ordre
+
+G = {"A": ["B", "C"], "B": ["D", "E"], "C": ["F"],
+     "D": [], "E": ["F"], "F": []}
+print(parcours_profondeur(G, "A"))    # ['A', 'B', 'D', 'E', 'F', 'C']
+print(parcours_largeur(G, "A"))       # ['A', 'B', 'C', 'D', 'E', 'F']</code></pre>
+<div class="box prop"><span class="box-title">Propriete fondamentale du BFS</span>
+<p>Le parcours en largeur visite les sommets par distance croissante au depart : il calcule donc
+le <strong>plus court chemin en nombre d'aretes</strong>. Le parcours en profondeur, lui, ne le
+garantit pas, mais il detecte naturellement les cycles et sert au tri topologique.</p></div>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">3</span><span>Pile d'execution, derecursivation et files de priorite</span></h2>
+<h3>Pile d'execution et recursivite</h3>
+<p>La pile n'est pas seulement une structure de donnees : c'est le mecanisme meme de l'appel de
+fonction. A chaque appel, un <em>bloc d'activation</em> (parametres, variables locales, adresse
+de retour) est empile ; au <code>return</code>, il est depile.</p>
+<pre><code class="language-python">import sys
+print(sys.getrecursionlimit())     # 1000 par defaut
+
+def profondeur(n):
+    if n == 0:
+        return 0
+    return 1 + profondeur(n - 1)
+
+profondeur(10000)      # RecursionError: maximum recursion depth exceeded</code></pre>
+<p>La limite protege contre le debordement de la pile systeme. On peut la relever
+(<code>sys.setrecursionlimit</code>), mais c'est generalement le signe qu'il faut
+<strong>derecursiver</strong>.</p>
+<div class="box method"><span class="box-title">Methode — derecursiver avec une pile explicite</span>
+<p>Tout algorithme recursif se transforme en algorithme iteratif en gerant soi-meme la pile des
+appels en attente.</p>
+<pre><code class="language-python">def somme_recursive(t, i=0):
+    if i == len(t):
+        return 0
+    return t[i] + somme_recursive(t, i + 1)
+
+def parcours_arbre_recursif(a):
+    """a = None ou (valeur, gauche, droite)."""
+    if a is None:
+        return []
+    v, g, d = a
+    return parcours_arbre_recursif(g) + [v] + parcours_arbre_recursif(d)
+
+def parcours_arbre_iteratif(a):
+    """Meme parcours infixe, avec une pile explicite. Pas de RecursionError."""
+    resultat, pile, courant = [], [], a
+    while pile or courant is not None:
+        while courant is not None:        # descendre a gauche en empilant
+            pile.append(courant)
+            courant = courant[1]
+        courant = pile.pop()              # remonter
+        resultat.append(courant[0])
+        courant = courant[2]              # partir a droite
+    return resultat
+
+arbre = (2, (1, None, None), (3, None, None))
+assert parcours_arbre_recursif(arbre) == [1, 2, 3]
+assert parcours_arbre_iteratif(arbre) == [1, 2, 3]</code></pre></div>
+<h3>File de priorite (tas)</h3>
+<div class="box def"><span class="box-title">Definition</span>
+<p>Une <strong>file de priorite</strong> sert l'element de plus petite (ou plus grande) priorite,
+et non le plus ancien. Implementee par un <strong>tas binaire</strong>, elle offre
+l'insertion et l'extraction du minimum en \(\Theta(\log n)\).</p></div>
+<pre><code class="language-python">import heapq
+
+tas = []
+heapq.heappush(tas, (3, "reparer"))
+heapq.heappush(tas, (1, "urgent"))
+heapq.heappush(tas, (2, "important"))
+assert heapq.heappop(tas) == (1, "urgent")     # priorite minimale d'abord
+
+# transformer une liste en tas sur place, en Theta(n)
+t = [5, 3, 8, 1]
+heapq.heapify(t)
+assert heapq.heappop(t) == 1</code></pre>
+<table>
+<thead><tr><th>Structure</th><th>Insertion</th><th>Extraction</th><th>Element servi</th></tr></thead>
+<tbody>
+<tr><td>Pile</td><td>\(\Theta(1)\)</td><td>\(\Theta(1)\)</td><td>le plus recent</td></tr>
+<tr><td>File</td><td>\(\Theta(1)\)</td><td>\(\Theta(1)\)</td><td>le plus ancien</td></tr>
+<tr><td>File de priorite</td><td>\(\Theta(\log n)\)</td><td>\(\Theta(\log n)\)</td>
+<td>le plus prioritaire</td></tr>
+</tbody></table>
+<p>Cette structure est au coeur de l'algorithme de Dijkstra (plus court chemin pondere) et du
+tri par tas.</p>
+<div class="keypoints">
+<h3>L'essentiel du chapitre</h3>
+<ul>
+<li>Pile = LIFO, file = FIFO ; elles ne different que par l'ordre de sortie.</li>
+<li>Une pile s'implemente par <code>append</code>/<code>pop</code> sur une liste :
+\(\Theta(1)\).</li>
+<li>Une file s'implemente par <code>collections.deque</code> ; jamais par <code>pop(0)</code>
+sur une liste.</li>
+<li>Deux piles simulent une file avec un cout amorti \(\Theta(1)\).</li>
+<li>Parenthesage, notation postfixee, DFS : applications directes de la pile.</li>
+<li>BFS (file) donne le plus court chemin en nombre d'aretes ; DFS (pile) ne le garantit
+pas.</li>
+<li>La recursivite utilise la pile d'execution ; la derecursivation consiste a la gerer
+explicitement.</li>
+</ul>
+</div>
+</section><div class="exo-banner"><div><strong>Fiche d'exercices — chapitre 10</strong><span>Enonces gradues, du calcul d'application au niveau concours, avec corriges detailles.</span></div><a href="../exercices/10-piles-et-files.html">Ouvrir la fiche →</a></div></main><nav class="lesson-nav"><a class="" href="09-tuples-dictionnaires-et-ensembles.html"><span class="dir">&lt;- Chapitre 9</span><span class="ttl">Tuples, Dictionnaires Et Ensembles</span></a><a class="next" href="11-les-fichiers.html"><span class="dir">Chapitre 11 -&gt;</span><span class="ttl">Les fichiers</span></a></nav><footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

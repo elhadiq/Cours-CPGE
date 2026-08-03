@@ -1,0 +1,225 @@
+\chapter{Bibliothèque NumPy}
+
+\section{Résumé Numpy}
+
+\subsection*{~}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://www.youtube.com/embed/o3xCiw6RiLE}
+\end{videobox}
+
+\section{Révision}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://www.youtube.com/embed/ARcmaqGe49w}
+\end{videobox}
+
+\section{Correction TD Numpy}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://www.youtube.com/embed/kBpzC2haHzo}
+\end{videobox}
+
+\section{Cours — Le tableau NumPy}
+
+NumPy (\emph{Numerical Python}) fournit le type \texttt{ndarray} : un tableau homogène (tous les éléments du même type) sur lequel les opérations mathématiques s'appliquent \textbf{élément par élément} et très rapidement. Convention d'import :
+
+\begin{lstlisting}
+import numpy as np
+\end{lstlisting}
+
+\subsection*{Créer un tableau}
+
+\begin{lstlisting}
+a = np.array([1, 2, 3, 4])        # depuis une liste
+M = np.array([[1, 2], [3, 4]])    # matrice 2x2 depuis liste de listes
+
+np.zeros(5)            # [0. 0. 0. 0. 0.]
+np.ones((2, 3))        # matrice 2x3 de 1
+np.eye(3)              # matrice identité 3x3
+np.arange(0, 10, 2)    # [0 2 4 6 8]  (comme range, pas fini inclus)
+np.linspace(0, 1, 5)   # [0.   0.25 0.5  0.75 1.  ] (5 points, 1 INCLUS)
+\end{lstlisting}
+
+\subsection*{Attributs essentiels}
+
+\begin{lstlisting}
+M.shape     # (2, 2) : dimensions (lignes, colonnes)
+M.ndim      # 2 : nombre de dimensions
+M.size      # 4 : nombre total d'éléments
+M.dtype     # dtype('int64') : type des éléments
+\end{lstlisting}
+
+\subsection*{Indexation et tranches}
+
+\begin{lstlisting}
+M[0, 1]       # élément ligne 0, colonne 1 (équivaut à M[0][1])
+M[0, :]       # ligne 0 entière
+M[:, 1]       # colonne 1 entière
+a[1:3]        # tranche, comme pour les listes
+\end{lstlisting}
+
+\begin{remarquebox}
+Attention. Une tranche NumPy est une vue sur le tableau d'origine, pas une copie : modifier b = a[1:3] modifie a. Pour copier : b = a[1:3].copy().
+\end{remarquebox}
+
+\section{Cours — Calcul vectorisé}
+
+\subsection*{Opérations élément par élément}
+
+C'est la grande force de NumPy : plus besoin de boucles.
+
+\begin{lstlisting}
+a = np.array([1, 2, 3, 4])
+b = np.array([10, 20, 30, 40])
+
+a + b        # [11 22 33 44]
+a * b        # [10 40 90 160]   (produit terme à terme !)
+a ** 2       # [1 4 9 16]
+3 * a + 1    # [4 7 10 13]
+np.sqrt(a)   # racines carrées de chaque élément
+np.cos(a)    # cosinus de chaque élément
+\end{lstlisting}
+
+Pour tracer une courbe, on applique ainsi une fonction à tout un tableau d'abscisses :
+
+\begin{lstlisting}
+x = np.linspace(0, 2 * np.pi, 100)
+y = np.sin(x)          # 100 ordonnées d'un coup
+\end{lstlisting}
+
+\subsection*{Fonctions d'agrégation}
+
+\begin{lstlisting}
+a.sum(), a.mean(), a.min(), a.max()    # somme, moyenne, min, max
+a.argmin(), a.argmax()                 # indices du min et du max
+M.sum(axis=0)    # sommes par colonnes
+M.sum(axis=1)    # sommes par lignes
+\end{lstlisting}
+
+\subsection*{Tests vectorisés}
+
+\begin{lstlisting}
+a > 2            # [False False  True  True] : tableau de booléens
+np.sum(a > 2)    # 2 : nombre d'éléments vérifiant la condition
+a[a > 2]         # [3 4] : sélection par masque booléen
+\end{lstlisting}
+
+\subsection*{Algèbre linéaire}
+
+\begin{lstlisting}
+A = np.array([[1, 2], [3, 4]])
+B = np.array([[5, 6], [7, 8]])
+
+A @ B                    # PRODUIT MATRICIEL (différent de A * B !)
+A.T                      # transposée
+np.linalg.det(A)         # déterminant
+np.linalg.inv(A)         # inverse
+np.linalg.solve(A, b)    # résolution du système Ax = b (préférable à inv)
+\end{lstlisting}
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Écriture} & \textbf{Signification} \\
+\midrule
+\texttt{A * B} & produit \emph{terme à terme} \\
+\texttt{A @ B} & produit \emph{matriciel} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Cours — Listes ou tableaux NumPy ?}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+ & \textbf{Liste Python} & \textbf{Tableau NumPy} \\
+\midrule
+Contenu & hétérogène autorisé & homogène (un seul \texttt{dtype}) \\
+Taille & variable (\texttt{append}...) & fixe à la création \\
+\texttt{+} & concaténation & addition terme à terme \\
+\texttt{*} & répétition & multiplication terme à terme \\
+Boucles & nécessaires & évitées (vectorisation) \\
+Performance & lente sur le calcul massif & très rapide \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+En pratique : la \textbf{liste} sert à collecter des données de taille inconnue à l'avance ; le \textbf{tableau NumPy} sert au calcul numérique (courbes, matrices, simulations, images).
+
+\begin{lstlisting}
+# Comparaison de performance (ordre de grandeur)
+L = list(range(10**6))
+A = np.arange(10**6)
+
+# Somme des carrés :
+s = sum(x**2 for x in L)   # ~ 100 ms  (boucle Python)
+s = np.sum(A**2)           # ~ 2 ms    (boucle interne en C)
+\end{lstlisting}
+
+\section{Exercices}
+
+\subsection*{Exercice 1 — Prédire les résultats}
+
+Sans machine, donner le résultat de chaque expression :
+
+\begin{lstlisting}
+np.arange(1, 10, 3)
+np.linspace(0, 10, 5)
+np.array([1, 2, 3]) + np.array([10, 20, 30])
+np.array([1, 2, 3]) * 2
+[1, 2, 3] * 2                     # comparer avec la ligne précédente !
+np.ones((2, 2)) @ np.ones((2, 2))
+\end{lstlisting}
+
+\subsection*{Exercice 2 — Statistiques sur un tableau}
+
+On donne \texttt{notes = np.array([12, 8, 15, 17, 9, 11, 14, 6, 18, 10])}. Calculer en une expression NumPy chacune des quantités : moyenne, note maximale et son indice, nombre de notes supérieures ou égales à 10, tableau des notes augmentées d'un point, moyenne des notes supérieures à 10.
+
+\subsection*{Exercice 3 — Construction de tableaux}
+
+Construire, sans boucle explicite :
+
+\begin{enumerate}
+  \item le tableau des carrés des entiers de 0 à 20 ;
+  \item le tableau des valeurs de $\sin(k\pi/6)$ pour $k = 0, \dots, 12$ ;
+  \item une matrice $5 \times 5$ nulle dont la diagonale vaut $[1, 2, 3, 4, 5]$ (voir \texttt{np.diag}).
+\end{enumerate}
+
+\subsection*{Exercice 4 — Vue ou copie ?}
+
+Prédire l'affichage :
+
+\begin{lstlisting}
+a = np.array([1, 2, 3, 4, 5])
+b = a[1:4]
+b[0] = 99
+print(a)
+
+c = a[1:4].copy()
+c[0] = -1
+print(a)
+\end{lstlisting}
+
+\subsection*{Exercice 5 — Système linéaire}
+
+Résoudre avec \texttt{np.linalg.solve} le système :
+
+\[\begin{cases} 2x + y - z = 8 \\ -3x - y + 2z = -11 \\ -2x + y + 2z = -3 \end{cases}\]
+
+Vérifier le résultat en calculant $A x - b$.
+
+\subsection*{Exercice 6 — Marche aléatoire vectorisée}
+
+À l'aide de \texttt{np.random.choice([-1, 1], N)} et de \texttt{np.cumsum}, simuler une marche aléatoire de $N = 1000$ pas sur $\mathbb{Z}$ sans écrire de boucle. Calculer la position finale et la distance maximale à l'origine atteinte.
+
+\section*{Ressources et activit\'es associ\'ees}
+\begin{itemize}
+  \item Livre - Cours Numpy complet
+  \item Quiz - Exercices D'application Numpy
+  \item Quiz - TD Numpy
+\end{itemize}

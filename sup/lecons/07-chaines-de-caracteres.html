@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>7. Chaînes de caractères - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="https://elhadiq.github.io/sup/lecons/07-chaines-de-caracteres.html" rel="canonical"/><meta content="Chaînes de caractères — Partie II - Structures de donnees · Chapitre 7. 3 sections de cours · fiche d'exercices corrigee." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="7. Chaînes de caractères - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Chaînes de caractères — Partie II - Structures de donnees · Chapitre 7. 3 sections de cours · fiche d'exercices corrigee." property="og:description"/><meta content="https://elhadiq.github.io/sup/lecons/07-chaines-de-caracteres.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Manuel</div><span class="course-code">Programme officiel</span></div></header><section class="lesson-hero"><div class="container"><div class="lesson-label">Partie II - Structures de donnees · Chapitre 7</div><h1>Chaînes de caractères</h1><div class="lesson-sub">3 sections de cours · fiche d'exercices corrigee</div></div></section><main class="lesson-content"><section class="lesson-page"><h2 class="lesson-page-title"><span class="num">1</span><span>Chaines : structure, Unicode et methodes</span></h2>
+<div class="box def"><span class="box-title">Definition</span>
+<p>Une <strong>chaine de caracteres</strong> (<code>str</code>) est une sequence
+<strong>ordonnee</strong> et <strong>immuable</strong> de caracteres Unicode. Immuable signifie
+qu'aucune operation ne peut modifier une chaine existante : toute « modification » construit en
+realite une <em>nouvelle</em> chaine.</p></div>
+<pre><code class="language-python">s = "MPSI"
+s[0]              # 'M'
+s[0] = "X"        # TypeError: 'str' object does not support item assignment
+s = "X" + s[1:]   # correct : on construit une nouvelle chaine, "XPSI"</code></pre>
+<h3>Ecriture des litteraux</h3>
+<pre><code class="language-python">'simple'                  "double"          # equivalents
+"l'apostrophe"            'le "guillemet"'  # choisir le delimiteur qui evite l'echappement
+"""chaine
+sur plusieurs lignes"""
+"tabulation\tretour\nligne"                 # sequences d'echappement
+r"C:\nouveau\dossier"                       # chaine BRUTE : \n n'est pas interprete</code></pre>
+<table>
+<thead><tr><th>Sequence</th><th>Signification</th></tr></thead>
+<tbody>
+<tr><td><code>\n</code></td><td>retour a la ligne</td></tr>
+<tr><td><code>\t</code></td><td>tabulation</td></tr>
+<tr><td><code>\\</code></td><td>anti-slash litteral</td></tr>
+<tr><td><code>\'</code>, <code>\"</code></td><td>apostrophe, guillemet</td></tr>
+<tr><td><code>\u00e9</code></td><td>caractere Unicode par son code (ici é)</td></tr>
+</tbody></table>
+<h3>Unicode, <code>ord</code> et <code>chr</code></h3>
+<p>Chaque caractere possede un <strong>point de code</strong> entier. Les fonctions
+<code>ord</code> et <code>chr</code> font la conversion dans les deux sens.</p>
+<pre><code class="language-python">ord("A")      # 65        ord("a")  # 97
+ord("0")      # 48        ord("é")  # 233
+chr(66)       # 'B'
+chr(ord("a") + 3)         # 'd'</code></pre>
+<div class="box prop"><span class="box-title">Proprietes utiles (table ASCII)</span>
+<ul>
+<li>les majuscules <code>A</code>..<code>Z</code> occupent les codes 65 a 90 ;</li>
+<li>les minuscules <code>a</code>..<code>z</code> les codes 97 a 122 ;</li>
+<li>l'ecart minuscule − majuscule vaut donc <strong>32</strong> pour toute lettre ;</li>
+<li>les chiffres <code>0</code>..<code>9</code> occupent 48 a 57, d'ou
+<code>int(c) == ord(c) - 48</code>.</li>
+</ul>
+<pre><code class="language-python">def majuscule(c):
+    """Version majuscule de c si c est une minuscule non accentuee."""
+    if "a" &lt;= c &lt;= "z":
+        return chr(ord(c) - 32)
+    return c</code></pre></div>
+<h3>Operations de base</h3>
+<pre><code class="language-python">s = "informatique"
+len(s)              # 12
+s[3]                # 'o'
+s[-1]               # 'e'
+s[0:5]              # 'infor'
+s[::-1]             # 'euqitamrofni'
+"a" in s            # True
+s.count("i")        # 3
+s.index("m")        # 4       (ValueError si absent)
+s.find("z")         # -1      (pas d'exception)
+"info" + "rmatique" # concatenation
+"ab" * 3            # 'ababab'</code></pre>
+<h3>Les methodes indispensables</h3>
+<table>
+<thead><tr><th>Methode</th><th>Effet</th><th>Exemple</th></tr></thead>
+<tbody>
+<tr><td><code>lower()</code>, <code>upper()</code></td><td>casse</td>
+<td><code>"MPSI".lower()</code> → <code>'mpsi'</code></td></tr>
+<tr><td><code>strip()</code></td><td>retire les blancs aux extremites</td>
+<td><code>"  a  ".strip()</code> → <code>'a'</code></td></tr>
+<tr><td><code>split(sep)</code></td><td>decoupe en liste</td>
+<td><code>"a,b".split(",")</code> → <code>['a','b']</code></td></tr>
+<tr><td><code>sep.join(t)</code></td><td>recolle une liste</td>
+<td><code>"-".join(["a","b"])</code> → <code>'a-b'</code></td></tr>
+<tr><td><code>replace(a, b)</code></td><td>remplace toutes les occurrences</td>
+<td><code>"aaa".replace("a","b")</code> → <code>'bbb'</code></td></tr>
+<tr><td><code>startswith</code>, <code>endswith</code></td><td>prefixe, suffixe</td>
+<td><code>"fichier.py".endswith(".py")</code></td></tr>
+<tr><td><code>isdigit</code>, <code>isalpha</code>, <code>isupper</code></td>
+<td>tests de nature</td><td><code>"42".isdigit()</code> → <code>True</code></td></tr>
+</tbody></table>
+<div class="box warn"><span class="box-title">Toutes ces methodes RENVOIENT une chaine</span>
+<pre><code class="language-python">s = "  MPSI  "
+s.strip()          # renvoie 'MPSI' mais s est INCHANGEE
+s = s.strip()      # il faut reaffecter</code></pre></div>
+<div class="box tip"><span class="box-title">Le piege de la concatenation en boucle</span>
+<pre><code class="language-python">s = ""
+for c in t:
+    s += c          # MAUVAIS : Theta(n^2) au total</code></pre>
+<p>Chaque <code>+=</code> recopie toute la chaine (elle est immuable !). Sur \(n\) caracteres, le
+cout total est \(1 + 2 + \cdots + n = \Theta(n^2)\). La bonne facon :</p>
+<pre><code class="language-python">s = "".join(t)      # Theta(n)</code></pre>
+<p>Sur \(10^5\) caracteres, la difference est de plusieurs secondes contre quelques
+millisecondes.</p></div>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">2</span><span>Algorithmes sur les chaines et chiffrement</span></h2>
+<h3>Parcours d'une chaine</h3>
+<pre><code class="language-python">s = "MPSI"
+
+for c in s:                      # par caractere
+    print(c)
+
+for i in range(len(s)):          # par indice
+    print(i, s[i])
+
+for i, c in enumerate(s):        # les deux
+    print(i, c)</code></pre>
+<h3>Algorithmes classiques</h3>
+<pre><code class="language-python">def compte_voyelles(s):
+    """Nombre de voyelles (non accentuees) dans s."""
+    c = 0
+    for x in s.lower():
+        if x in "aeiouy":
+            c += 1
+    return c
+
+def est_palindrome(s):
+    """s est-elle un palindrome, en ignorant casse et espaces ?"""
+    t = [c.lower() for c in s if c.isalpha()]
+    g, d = 0, len(t) - 1
+    while g &lt; d:
+        if t[g] != t[d]:
+            return False
+        g += 1
+        d -= 1
+    return True
+
+def frequences(s):
+    """Dictionnaire lettre -&gt; nombre d'occurrences."""
+    f = {}
+    for c in s.lower():
+        if c.isalpha():
+            f[c] = f.get(c, 0) + 1
+    return f
+
+def inverse_mots(phrase):
+    """'le chat dort' -&gt; 'dort chat le'."""
+    return " ".join(phrase.split()[::-1])
+
+assert compte_voyelles("Informatique") == 6
+assert est_palindrome("Esope reste ici et se repose")
+assert inverse_mots("le chat dort") == "dort chat le"</code></pre>
+<h3>Recherche d'un motif</h3>
+<div class="box def"><span class="box-title">Probleme</span>
+<p>Etant donne un <em>texte</em> \(T\) de longueur \(n\) et un <em>motif</em> \(M\) de longueur
+\(m\), determiner les positions \(i\) telles que \(T[i..i+m-1] = M\).</p></div>
+<pre><code class="language-python">def recherche_naive(texte, motif):
+    """Liste des positions d'apparition de motif dans texte. O(n*m)."""
+    n, m = len(texte), len(motif)
+    positions = []
+    for i in range(n - m + 1):
+        j = 0
+        while j &lt; m and texte[i+j] == motif[j]:
+            j += 1
+        if j == m:
+            positions.append(i)
+    return positions
+
+assert recherche_naive("abababa", "aba") == [0, 2, 4]</code></pre>
+<p>Dans le pire des cas (texte <code>"aaaa...a"</code>, motif <code>"aaa...ab"</code>), chaque
+position echoue au dernier caractere : \(\Theta((n-m+1)m)\) comparaisons. Les algorithmes de
+Knuth-Morris-Pratt ou de Boyer-Moore ramenent ce cout a \(\Theta(n+m)\) en exploitant
+l'information des comparaisons deja faites.</p>
+<h3>Chiffrement par decalage (chiffre de Cesar)</h3>
+<div class="box def"><span class="box-title">Principe</span>
+<p>Chaque lettre est remplacee par celle situee \(k\) rangs plus loin dans l'alphabet, modulo 26.
+Si \(x\) est le rang de la lettre (\(0\) pour <code>a</code>), la lettre chiffree a pour rang
+\((x+k) \bmod 26\). Le dechiffrement se fait avec \(-k\).</p></div>
+<pre><code class="language-python">def cesar(s, k):
+    """Chiffre s par decalage de k. Les caracteres non alphabetiques sont conserves."""
+    res = []
+    for c in s:
+        if "a" &lt;= c &lt;= "z":
+            res.append(chr((ord(c) - ord("a") + k) % 26 + ord("a")))
+        elif "A" &lt;= c &lt;= "Z":
+            res.append(chr((ord(c) - ord("A") + k) % 26 + ord("A")))
+        else:
+            res.append(c)
+    return "".join(res)
+
+assert cesar("abc xyz", 3) == "def abc"
+assert cesar(cesar("Bonjour MPSI !", 7), -7) == "Bonjour MPSI !"</code></pre>
+<p>Le <code>% 26</code> gere a la fois le retour au debut de l'alphabet et les decalages
+negatifs, grace au signe du modulo Python.</p>
+<div class="box example"><span class="box-title">Cryptanalyse par force brute</span>
+<p>Il n'y a que 26 cles possibles : le chiffre de Cesar se casse instantanement.</p>
+<pre><code class="language-python">def casse_cesar(chiffre):
+    """Affiche les 26 dechiffrements possibles."""
+    for k in range(26):
+        print(f"{k:2} : {cesar(chiffre, -k)}")</code></pre>
+<p>Une methode plus fine utilise l'<strong>analyse frequentielle</strong> : en francais, le
+<code>e</code> represente environ 15 % des lettres. Le decalage cherche est celui qui envoie la
+lettre la plus frequente du chiffre sur <code>e</code>.</p>
+<pre><code class="language-python">def casse_par_frequence(chiffre):
+    """Retrouve la cle en supposant que la lettre la plus frequente code un 'e'."""
+    f = frequences(chiffre)
+    if not f:
+        return 0
+    plus_frequente = max(f, key=f.get)
+    return (ord(plus_frequente) - ord("e")) % 26</code></pre></div>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">3</span><span>Cesar interactif, formatage et conversions</span></h2>
+<div class="viz" id="viz-cesar">
+<div class="viz-title">Chiffre de Cesar : chiffrement pas a pas</div>
+<div class="viz-controls" style="border-top:none;padding-top:0;margin-top:0">
+<input id="cz-txt" size="20" type="text" value="mpsi"/>
+<label style="font-size:0.9rem">decalage k =
+    <span id="cz-kv" style="font-family:var(--font-mono)">3</span>
+<input id="cz-k" max="25" min="0" style="width:170px" type="range" value="3"/></label>
+<button class="primary" id="cz-init">Initialiser</button>
+<button id="cz-step">Lettre suivante</button>
+<button id="cz-all">Tout chiffrer</button>
+</div>
+<div class="viz-stage" id="cz-stage" style="flex-direction:column;gap:14px;align-items:center"></div>
+<div class="viz-status" id="cz-msg">Saisir un texte, choisir un decalage, puis « Initialiser ».</div>
+</div>
+<script>
+(function () {
+  var src = "", k = 3, i = 0, out = "";
+  var stage = document.getElementById("cz-stage");
+  var msg = document.getElementById("cz-msg");
+  var rk = document.getElementById("cz-k");
+  rk.oninput = function () { document.getElementById("cz-kv").textContent = rk.value; };
+
+  function ligne(txt, actif, classe) {
+    var h = '<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center">';
+    for (var j = 0; j < txt.length; j++) {
+      var c = "cell";
+      if (j === actif) c += " active";
+      else if (classe && j < actif) c += " " + classe;
+      h += '<div class="' + c + '">' + (txt[j] === " " ? "&nbsp;" : txt[j]) + "</div>";
+    }
+    return h + "</div>";
+  }
+
+  function render(actif) {
+    stage.innerHTML =
+      '<div style="font-size:0.8rem;color:var(--color-muted);letter-spacing:.08em">CLAIR</div>' +
+      ligne(src, actif, "excluded") +
+      '<div style="font-size:0.8rem;color:var(--color-muted);letter-spacing:.08em">CHIFFRE</div>' +
+      ligne(out + "\u00b7".repeat(Math.max(0, src.length - out.length)), -1, "found");
+  }
+
+  function init() {
+    src = document.getElementById("cz-txt").value.toLowerCase();
+    k = parseInt(rk.value, 10);
+    i = 0; out = "";
+    render(0);
+    msg.textContent = "Pret. Chaque lettre va etre decalee de " + k + " rangs modulo 26.";
+  }
+
+  function step() {
+    if (!src) { msg.textContent = "Initialiser d'abord."; return; }
+    if (i >= src.length) {
+      msg.textContent = "Termine. Texte chiffre : \"" + out +
+                        "\". Pour dechiffrer, appliquer le decalage " + (26 - k) % 26 + ".";
+      render(-1);
+      return;
+    }
+    var c = src[i];
+    if (c >= "a" && c <= "z") {
+      var x = c.charCodeAt(0) - 97;
+      var y = (x + k) % 26;
+      out += String.fromCharCode(97 + y);
+      msg.textContent = "'" + c + "' a pour rang " + x + " ; (" + x + " + " + k +
+                        ") mod 26 = " + y + " donne '" + String.fromCharCode(97 + y) + "'.";
+    } else {
+      out += c;
+      msg.textContent = "'" + (c === " " ? "espace" : c) +
+                        "' n'est pas une lettre : conserve tel quel.";
+    }
+    i++;
+    render(i);
+  }
+
+  document.getElementById("cz-init").onclick = init;
+  document.getElementById("cz-step").onclick = step;
+  document.getElementById("cz-all").onclick = function () {
+    if (!src) init();
+    var g = 0;
+    while (i < src.length && g++ < 500) step();
+    step();
+  };
+})();
+</script>
+<h3>Formatage et affichage</h3>
+<pre><code class="language-python">nom, note = "Amine", 15.5
+f"{nom} : {note}/20"              # 'Amine : 15.5/20'
+f"{nom:&lt;10}|"                     # aligne a gauche sur 10 colonnes
+f"{nom:&gt;10}|"                     # a droite
+f"{nom:^10}|"                     # centre
+f"{note:.1f}"                     # une decimale
+f"{0.856:.1%}"                    # '85.6%'</code></pre>
+<pre><code class="language-python"># tableau aligne
+eleves = [("Amine", 15.5), ("Sara", 18.0), ("Youssef", 12.25)]
+print(f"{'Nom':&lt;12}{'Note':&gt;8}")
+print("-" * 20)
+for nom, n in eleves:
+    print(f"{nom:&lt;12}{n:&gt;8.2f}")</code></pre>
+<h3>Conversions chaine / nombre</h3>
+<pre><code class="language-python">int("42")           # 42
+int("1010", 2)      # 10     : lecture en base 2
+int("ff", 16)       # 255
+float("3.14")       # 3.14
+str(42)             # '42'
+f"{255:b}"          # '11111111'
+f"{255:x}"          # 'ff'</code></pre>
+<pre><code class="language-python">def vers_entier(s):
+    """Convertit une chaine de chiffres en entier, sans utiliser int()."""
+    n = 0
+    for c in s:
+        if not ("0" &lt;= c &lt;= "9"):
+            raise ValueError(f"caractere invalide : {c!r}")
+        n = n * 10 + (ord(c) - ord("0"))     # schema de Horner en base 10
+    return n
+
+assert vers_entier("2024") == 2024</code></pre>
+<div class="keypoints">
+<h3>L'essentiel du chapitre</h3>
+<ul>
+<li>Une chaine est <strong>immuable</strong> : toute modification cree une nouvelle chaine.</li>
+<li>Ne jamais concatener en boucle : utiliser <code>"".join(liste)</code> pour rester en
+\(\Theta(n)\).</li>
+<li><code>ord</code> / <code>chr</code> font le lien avec les entiers ; l'ecart
+minuscule/majuscule vaut 32.</li>
+<li><code>split</code> et <code>join</code> sont reciproques l'une de l'autre.</li>
+<li>La recherche naive d'un motif coute \(O(nm)\) ; KMP la ramene a \(\Theta(n+m)\).</li>
+<li>Le chiffre de Cesar repose sur \((x+k) \bmod 26\) et se casse par analyse frequentielle.</li>
+</ul>
+</div>
+</section><div class="exo-banner"><div><strong>Fiche d'exercices — chapitre 7</strong><span>Enonces gradues, du calcul d'application au niveau concours, avec corriges detailles.</span></div><a href="../exercices/07-chaines-de-caracteres.html">Ouvrir la fiche →</a></div></main><nav class="lesson-nav"><a class="" href="06-les-listes.html"><span class="dir">&lt;- Chapitre 6</span><span class="ttl">Les Listes</span></a><a class="next" href="08-utilisation-des-listes-matrices.html"><span class="dir">Chapitre 8 -&gt;</span><span class="ttl">Utilisation des Listes (Matrices)</span></a></nav><footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

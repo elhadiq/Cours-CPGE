@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>1. Notions de base - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="https://elhadiq.github.io/sup/lecons/01-notions-de-base.html" rel="canonical"/><meta content="Notions de base — Partie I - Fondamentaux Python · Chapitre 1. 6 sections de cours · fiche d'exercices corrigee." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="1. Notions de base - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Notions de base — Partie I - Fondamentaux Python · Chapitre 1. 6 sections de cours · fiche d'exercices corrigee." property="og:description"/><meta content="https://elhadiq.github.io/sup/lecons/01-notions-de-base.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Manuel</div><span class="course-code">Programme officiel</span></div></header><section class="lesson-hero"><div class="container"><div class="lesson-label">Partie I - Fondamentaux Python · Chapitre 1</div><h1>Notions de base</h1><div class="lesson-sub">6 sections de cours · fiche d'exercices corrigee</div></div></section><main class="lesson-content"><section class="lesson-page"><h2 class="lesson-page-title"><span class="num">1</span><span>Programme, algorithme et interpreteur</span></h2>
+<p>Un <strong>programme</strong> est une suite finie d'instructions non ambigues, ecrite dans
+un langage formel, et destinee a etre executee par une machine. La difference avec une recette
+de cuisine est essentielle : la machine n'interprete rien, ne devine rien et ne corrige aucune
+imprecision. Tout ce qui n'est pas dit explicitement n'existe pas.</p>
+<div class="box def"><span class="box-title">Definition — Algorithme et programme</span>
+<p>Un <strong>algorithme</strong> est une methode de resolution : une suite finie d'operations
+elementaires qui, a partir de donnees d'entree, produit un resultat en un nombre fini d'etapes.
+Un <strong>programme</strong> est la traduction d'un algorithme dans un langage de programmation
+donne. Un meme algorithme admet donc une infinite de programmes.</p></div>
+<h3>Interprete, compilateur, et le cas de Python</h3>
+<p>Le processeur n'execute que du <em>langage machine</em> (des suites d'octets). Pour passer du
+texte source a ce langage, deux strategies existent :</p>
+<table>
+<thead><tr><th></th><th>Compilation</th><th>Interpretation</th></tr></thead>
+<tbody>
+<tr><td>Principe</td><td>tout le source est traduit une fois, en un executable</td>
+<td>chaque instruction est lue puis executee a la volee</td></tr>
+<tr><td>Vitesse d'execution</td><td>elevee</td><td>plus faible (facteur 10 a 100)</td></tr>
+<tr><td>Detection des erreurs</td><td>a la compilation, avant toute execution</td>
+<td>a l'execution, seulement si la ligne est atteinte</td></tr>
+<tr><td>Exemples</td><td>C, C++, Fortran, Rust</td><td>Python, Ruby, JavaScript</td></tr>
+</tbody></table>
+<p>Python est un langage <strong>interprete</strong> : le fichier <code>.py</code> est lu ligne
+apres ligne par l'interpreteur (CPython, en pratique). Consequence pratique et importante en
+CPGE : <em>une erreur de syntaxe dans une fonction jamais appelee ne sera signalee qu'a la
+lecture du fichier, mais une erreur de type ne le sera qu'au moment ou la ligne fautive
+s'execute</em>.</p>
+<pre><code class="language-python">def f(x):
+    return x + "a"      # incoherent, mais Python ne dit rien...
+
+print("le programme demarre")
+f(3)                     # ... jusqu'ici : TypeError</code></pre>
+<h3>Les deux modes de travail</h3>
+<ul>
+<li><strong>Mode interactif</strong> (la console, invite <code>&gt;&gt;&gt;</code>) : on tape une
+expression, elle est evaluee et sa valeur est affichee immediatement. Ideal pour explorer,
+tester une fonction, verifier un type.</li>
+<li><strong>Mode script</strong> : on ecrit un fichier <code>.py</code> execute d'un bloc. Rien
+ne s'affiche sauf si on le demande par <code>print</code>. C'est le mode des devoirs et des
+concours.</li>
+</ul>
+<div class="box warn"><span class="box-title">Piege classique</span>
+<p>En mode interactif, <code>2 + 3</code> affiche <code>5</code>. Dans un script, la meme ligne
+n'affiche <strong>rien</strong> : la valeur est calculee puis jetee. Il faut ecrire
+<code>print(2 + 3)</code>. De meme, une fonction qui se termine par <code>print(r)</code> au
+lieu de <code>return r</code> ne renvoie rien (elle renvoie <code>None</code>) et devient
+inutilisable dans un calcul.</p></div>
+<h3>Anatomie d'un premier programme</h3>
+<pre><code class="language-python"># perimetre.py — calcule le perimetre et l'aire d'un rectangle
+longueur = 6.0          # instruction d'affectation
+largeur  = 4.0
+perimetre = 2 * (longueur + largeur)
+aire      = longueur * largeur
+print("Perimetre :", perimetre)
+print("Aire      :", aire)</code></pre>
+<pre><code>Perimetre : 20.0
+Aire      : 24.0</code></pre>
+<p>Quatre elements y figurent deja : des <strong>commentaires</strong> (apres <code>#</code>),
+des <strong>variables</strong>, des <strong>expressions</strong> arithmetiques et des
+<strong>appels de fonction</strong>. Le reste du chapitre precise chacun d'eux.</p>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">2</span><span>Variables, objets et types de base</span></h2>
+<div class="box def"><span class="box-title">Definition — Variable</span>
+<p>En Python, une <strong>variable</strong> est un <em>nom</em> qui refere a un objet en memoire.
+Elle n'est ni une case memoire de taille fixe, ni un type declare : c'est une etiquette que l'on
+colle sur une valeur, et que l'on peut recoller ailleurs a tout moment.</p></div>
+<h3>L'affectation</h3>
+<p>L'instruction <code>nom = expression</code> se lit de droite a gauche :</p>
+<ol>
+<li>l'<strong>expression</strong> de droite est evaluee, ce qui produit un objet ;</li>
+<li>le <strong>nom</strong> de gauche est attache a cet objet.</li>
+</ol>
+<p>Le symbole <code>=</code> n'est donc <em>pas</em> l'egalite mathematique. L'instruction
+<code>n = n + 1</code>, absurde en mathematiques, est parfaitement licite : elle signifie
+« calculer <code>n+1</code>, puis faire pointer <code>n</code> sur ce resultat ».</p>
+<pre><code class="language-python">n = 5
+n = n + 1        # n vaut maintenant 6
+x, y = 3, 7      # affectation multiple : x vaut 3, y vaut 7
+x, y = y, x      # echange, sans variable temporaire : x=7, y=3</code></pre>
+<div class="box tip"><span class="box-title">A retenir — l'echange en une ligne</span>
+<p><code>x, y = y, x</code> fonctionne parce que le membre de droite est <strong>entierement
+evalue</strong> (Python construit le tuple <code>(y, x)</code>) <em>avant</em> toute affectation.
+C'est une ecriture idiomatique attendue dans les algorithmes de tri.</p></div>
+<h3>Regles de nommage</h3>
+<ul>
+<li>lettres, chiffres et <code>_</code> ; jamais de chiffre en premiere position ;</li>
+<li>sensible a la casse : <code>Vitesse</code> et <code>vitesse</code> sont deux variables ;</li>
+<li>les 35 mots-cles du langage sont interdits (<code>if</code>, <code>for</code>,
+<code>lambda</code>, <code>class</code>...) ;</li>
+<li>convention : <code>minuscules_avec_underscores</code> pour les variables et fonctions,
+<code>MAJUSCULES</code> pour les constantes.</li>
+</ul>
+<div class="box warn"><span class="box-title">Piege</span>
+<p>Nommer une variable <code>list</code>, <code>sum</code>, <code>max</code> ou <code>str</code>
+est autorise mais <strong>masque la fonction native</strong> pour toute la suite du programme.
+Apres <code>max = 12</code>, l'appel <code>max(a, b)</code> declenche
+<code>TypeError: 'int' object is not callable</code>.</p></div>
+<h3>Les types de base</h3>
+<table>
+<thead><tr><th>Type</th><th>Nom Python</th><th>Exemples</th><th>Remarque</th></tr></thead>
+<tbody>
+<tr><td>Entier</td><td><code>int</code></td><td><code>0</code>, <code>-17</code>,
+    <code>2**100</code></td><td>precision <strong>illimitee</strong> en Python</td></tr>
+<tr><td>Flottant</td><td><code>float</code></td><td><code>3.14</code>, <code>1e-9</code>,
+    <code>-0.5</code></td><td>norme IEEE 754 sur 64 bits, environ 16 chiffres significatifs</td></tr>
+<tr><td>Booleen</td><td><code>bool</code></td><td><code>True</code>, <code>False</code></td>
+<td>sous-type de <code>int</code> : <code>True + True</code> vaut <code>2</code></td></tr>
+<tr><td>Chaine</td><td><code>str</code></td><td><code>"MPSI"</code>, <code>''</code></td>
+<td>sequence <strong>immuable</strong> de caracteres</td></tr>
+<tr><td>Rien</td><td><code>NoneType</code></td><td><code>None</code></td>
+<td>valeur renvoyee par une fonction sans <code>return</code></td></tr>
+</tbody></table>
+<p>La fonction <code>type</code> renseigne sur le type d'un objet ; c'est le premier reflexe de
+debogage.</p>
+<pre><code class="language-python">type(7)        # &lt;class 'int'&gt;
+type(7.0)      # &lt;class 'float'&gt;
+type(7 / 1)    # &lt;class 'float'&gt;  : / produit TOUJOURS un flottant
+type(7 // 1)   # &lt;class 'int'&gt;</code></pre>
+<div class="box example"><span class="box-title">Entiers exacts, flottants approches</span>
+<pre><code class="language-python">2**200          # 1606938044258990275541962092341162602522202993782792835301376 (exact)
+0.1 + 0.2       # 0.30000000000000004 (approche)
+0.1 + 0.2 == 0.3    # False !</code></pre>
+<p>Un entier Python n'est jamais tronque : il grandit tant que la memoire le permet. Un flottant,
+lui, est un rationnel dyadique approchant le reel voulu. On ne teste donc <strong>jamais</strong>
+l'egalite de deux flottants : on ecrit <code>abs(a - b) &lt; 1e-12</code>.</p></div>
+<div class="viz" id="viz-var">
+<div class="viz-title">Variables et objets : ce que fait vraiment l'affectation</div>
+<div class="viz-controls" style="border-top:none;padding-top:0;margin-top:0">
+<select id="vr-p" style="font-family:var(--font-mono);font-size:.88rem;padding:6px 10px;border:1px solid var(--color-rule);border-radius:6px">
+<option value="base">a = 5 ; b = a ; a = a + 1</option>
+<option value="ech">x = 3 ; y = 7 ; x, y = y, x</option>
+<option value="liste">t = [1,2] ; u = t ; u.append(3)</option>
+<option value="copie">t = [1,2] ; u = t[:] ; u.append(3)</option>
+</select>
+<button class="primary" id="vr-init">Initialiser</button>
+<button id="vr-step">Instruction suivante</button>
+<span class="viz-step-counter" id="vr-c"></span>
+</div>
+<div class="viz-stage" id="vr-stage" style="min-height:170px;align-items:flex-start;gap:34px"></div>
+<div class="viz-status" id="vr-msg">Choisir un programme puis derouler instruction par instruction.</div>
+</div>
+<script>
+(function () {
+  var stage = document.getElementById("vr-stage");
+  var msg = document.getElementById("vr-msg");
+  var cnt = document.getElementById("vr-c");
+  var prog = null, k = 0;
+
+  // chaque etape : {code, noms:{nom:idObjet}, objets:{id:{val,type}}, msg}
+  var P = {
+    base: {
+      titre: "a = 5 ; b = a ; a = a + 1",
+      etapes: [
+        {code: "(avant execution)", noms: {}, objets: {},
+         msg: "Aucune variable n'existe encore."},
+        {code: "a = 5", noms: {a: "o1"}, objets: {o1: {v: "5", t: "int"}},
+         msg: "L'objet entier 5 est cree, et le nom a lui est attache."},
+        {code: "b = a", noms: {a: "o1", b: "o1"}, objets: {o1: {v: "5", t: "int"}},
+         msg: "AUCUN nouvel objet : b devient une seconde etiquette sur le MEME objet 5."},
+        {code: "a = a + 1", noms: {a: "o2", b: "o1"},
+         objets: {o1: {v: "5", t: "int"}, o2: {v: "6", t: "int"}},
+         msg: "a + 1 cree un NOUVEL objet 6, sur lequel a est recolle. b reste sur le 5 : b vaut toujours 5."}
+      ]
+    },
+    ech: {
+      titre: "x = 3 ; y = 7 ; x, y = y, x",
+      etapes: [
+        {code: "(avant execution)", noms: {}, objets: {}, msg: "Etat initial."},
+        {code: "x = 3", noms: {x: "o1"}, objets: {o1: {v: "3", t: "int"}}, msg: "x pointe sur 3."},
+        {code: "y = 7", noms: {x: "o1", y: "o2"},
+         objets: {o1: {v: "3", t: "int"}, o2: {v: "7", t: "int"}}, msg: "y pointe sur 7."},
+        {code: "x, y = y, x   (evaluation)", noms: {x: "o1", y: "o2"},
+         objets: {o1: {v: "3", t: "int"}, o2: {v: "7", t: "int"}, o3: {v: "(7, 3)", t: "tuple"}},
+         msg: "Le membre de DROITE est evalue en entier : Python construit le tuple (7, 3)."},
+        {code: "x, y = y, x   (affectation)", noms: {x: "o2", y: "o1"},
+         objets: {o1: {v: "3", t: "int"}, o2: {v: "7", t: "int"}},
+         msg: "Puis le tuple est deballe : x recoit 7, y recoit 3. Aucune variable temporaire n'a ete necessaire."}
+      ]
+    },
+    liste: {
+      titre: "t = [1,2] ; u = t ; u.append(3)",
+      etapes: [
+        {code: "(avant execution)", noms: {}, objets: {}, msg: "Etat initial."},
+        {code: "t = [1, 2]", noms: {t: "o1"}, objets: {o1: {v: "[1, 2]", t: "list"}},
+         msg: "Une liste est creee ; t lui est attache."},
+        {code: "u = t", noms: {t: "o1", u: "o1"}, objets: {o1: {v: "[1, 2]", t: "list"}},
+         msg: "u est un ALIAS : les deux noms designent la meme liste. Ce n'est PAS une copie."},
+        {code: "u.append(3)", noms: {t: "o1", u: "o1"}, objets: {o1: {v: "[1, 2, 3]", t: "list"}},
+         msg: "append MODIFIE l'objet lui-meme. Comme t et u pointent dessus, t vaut aussi [1,2,3] !"}
+      ]
+    },
+    copie: {
+      titre: "t = [1,2] ; u = t[:] ; u.append(3)",
+      etapes: [
+        {code: "(avant execution)", noms: {}, objets: {}, msg: "Etat initial."},
+        {code: "t = [1, 2]", noms: {t: "o1"}, objets: {o1: {v: "[1, 2]", t: "list"}},
+         msg: "Une liste est creee."},
+        {code: "u = t[:]", noms: {t: "o1", u: "o2"},
+         objets: {o1: {v: "[1, 2]", t: "list"}, o2: {v: "[1, 2]", t: "list"}},
+         msg: "La tranche construit une NOUVELLE liste, de meme contenu mais distincte."},
+        {code: "u.append(3)", noms: {t: "o1", u: "o2"},
+         objets: {o1: {v: "[1, 2]", t: "list"}, o2: {v: "[1, 2, 3]", t: "list"}},
+         msg: "Seule la liste de u est modifiee : t est protegee. C'est la difference entre alias et copie."}
+      ]
+    }
+  };
+
+  function render() {
+    var e = prog.etapes[k];
+    var ids = Object.keys(e.objets);
+    var h = '<div style="text-align:center;min-width:170px">' +
+            '<div style="font-size:.72rem;color:var(--color-muted);letter-spacing:.07em;' +
+            'margin-bottom:8px">NOMS (variables)</div>';
+    var noms = Object.keys(e.noms);
+    if (!noms.length) {
+      h += '<div style="color:var(--color-muted);font-size:.82rem">(aucun)</div>';
+    }
+    noms.forEach(function (n) {
+      h += '<div style="display:flex;align-items:center;gap:6px;justify-content:center;' +
+           'margin-bottom:6px"><div class="cell bound" style="min-width:34px">' + n +
+           '</div><span style="color:var(--primary);font-size:1.1rem">&rarr;</span>' +
+           '<span style="font-family:var(--font-mono);font-size:.75rem;color:var(--color-muted)">' +
+           e.noms[n] + "</span></div>";
+    });
+    h += "</div>";
+
+    h += '<div style="text-align:center;min-width:210px">' +
+         '<div style="font-size:.72rem;color:var(--color-muted);letter-spacing:.07em;' +
+         'margin-bottom:8px">OBJETS (en memoire)</div>';
+    if (!ids.length) {
+      h += '<div style="color:var(--color-muted);font-size:.82rem">(aucun)</div>';
+    }
+    ids.forEach(function (id) {
+      var o = e.objets[id];
+      var refs = noms.filter(function (n) { return e.noms[n] === id; });
+      var cls = refs.length ? "cell found" : "cell excluded";
+      h += '<div style="display:flex;align-items:center;gap:8px;justify-content:center;' +
+           'margin-bottom:6px">' +
+           '<span style="font-family:var(--font-mono);font-size:.72rem;color:var(--color-muted);' +
+           'min-width:22px">' + id + "</span>" +
+           '<div class="' + cls + '" style="min-width:96px;padding:0 10px">' + o.v + "</div>" +
+           '<span style="font-size:.72rem;color:var(--color-muted)">' + o.t +
+           (refs.length ? "" : " (inaccessible)") + "</span></div>";
+    });
+    h += "</div>";
+    stage.innerHTML = h;
+
+    msg.textContent = e.code + "  —  " + e.msg;
+    cnt.textContent = "etape " + k + " / " + (prog.etapes.length - 1);
+  }
+
+  function init() {
+    prog = P[document.getElementById("vr-p").value];
+    k = 0; render();
+  }
+  document.getElementById("vr-init").onclick = init;
+  document.getElementById("vr-p").onchange = init;
+  document.getElementById("vr-step").onclick = function () {
+    if (k < prog.etapes.length - 1) k++;
+    render();
+  };
+  init();
+})();
+</script>
+<h3>Conversions explicites</h3>
+<pre><code class="language-python">int("42")       # 42        (chaine -&gt; entier)
+int(3.99)       # 3         (troncature vers 0, PAS un arrondi)
+int(-3.99)      # -3
+round(3.99)     # 4         (arrondi, renvoie un int)
+float(7)        # 7.0
+str(3.5)        # '3.5'
+bool(0), bool(""), bool([])     # (False, False, False)
+bool(-2), bool("0")             # (True, True)</code></pre>
+<p>Retenir la derniere ligne : est « faux » ce qui est nul ou vide ; <strong>tout le reste est
+vrai</strong>, y compris la chaine <code>"0"</code> et le flottant <code>-0.5</code>.</p>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">3</span><span>Operateurs, priorites et arithmetique entiere</span></h2>
+<h3>Operateurs numeriques</h3>
+<table>
+<thead><tr><th>Operateur</th><th>Operation</th><th>Exemple</th><th>Type du resultat</th></tr></thead>
+<tbody>
+<tr><td><code>+ - *</code></td><td>somme, difference, produit</td><td><code>3 * 4</code> → 12</td>
+<td><code>int</code> si les deux operandes le sont</td></tr>
+<tr><td><code>/</code></td><td>division « vraie »</td><td><code>7 / 2</code> → 3.5</td>
+<td>toujours <code>float</code></td></tr>
+<tr><td><code>//</code></td><td>quotient euclidien</td><td><code>7 // 2</code> → 3</td>
+<td><code>int</code></td></tr>
+<tr><td><code>%</code></td><td>reste euclidien</td><td><code>7 % 2</code> → 1</td>
+<td><code>int</code></td></tr>
+<tr><td><code>**</code></td><td>puissance</td><td><code>2 ** 10</code> → 1024</td>
+<td><code>int</code> ou <code>float</code></td></tr>
+</tbody></table>
+<div class="box prop"><span class="box-title">Propriete — division euclidienne en Python</span>
+<p>Pour tout <code>a</code> entier et <code>b</code> entier non nul, Python garantit
+\[ a = b \times (a \mathbin{/\!/} b) + (a \bmod b), \qquad
+   0 \le |a \bmod b| &lt; |b|, \]
+avec la convention que <strong>le reste a le signe du diviseur</strong>. Le quotient est arrondi
+vers \(-\infty\), et non vers zero.</p></div>
+<pre><code class="language-python">-7 // 2      # -4   (et non -3 : arrondi vers moins l'infini)
+-7 % 2       #  1   (le reste a le signe de 2, donc positif)
+ 7 % -2      # -1</code></pre>
+<div class="box tip"><span class="box-title">Consequence utile</span>
+<p>Comme <code>n % 2</code> vaut toujours 0 ou 1 meme pour <code>n</code> negatif, le test de
+parite <code>n % 2 == 0</code> est correct sur tout \(\mathbb{Z}\) — ce qui serait faux en C.
+De meme <code>k % n</code> donne toujours un representant dans \(\{0, \dots, n-1\}\), ce qui
+rend l'arithmetique modulaire agreable.</p></div>
+<h3>Priorites des operateurs</h3>
+<p>De la plus forte a la plus faible :</p>
+<ol>
+<li><code>**</code> (associatif <strong>a droite</strong>)</li>
+<li><code>+x</code>, <code>-x</code> unaires</li>
+<li><code>*</code>, <code>/</code>, <code>//</code>, <code>%</code></li>
+<li><code>+</code>, <code>-</code> binaires</li>
+<li>comparaisons <code>&lt; &lt;= &gt; &gt;= == !=</code></li>
+<li><code>not</code>, puis <code>and</code>, puis <code>or</code></li>
+</ol>
+<pre><code class="language-python">2 ** 3 ** 2     # 512  = 2**(3**2), et non (2**3)**2 = 64
+-2 ** 2         # -4   = -(2**2)
+(-2) ** 2       # 4
+10 - 3 - 2      # 5    (les - sont associatifs a gauche)</code></pre>
+<h3>Affectations augmentees</h3>
+<pre><code class="language-python">s = 0
+s += 5      # equivaut a s = s + 5
+s *= 2      # s = s * 2
+s //= 3     # s = s // 3
+s **= 2     # s = s ** 2</code></pre>
+<p>Elles evitent de repeter le nom de la variable, ce qui reduit les fautes de frappe dans les
+accumulateurs, tres frequents en algorithmique (<code>somme += t[i]</code>).</p>
+<h3>Comparaisons chainees et operateurs logiques</h3>
+<pre><code class="language-python">a = 5
+0 &lt;= a &lt; 10          # True : notation mathematique valide en Python
+0 &lt;= a and a &lt; 10    # equivalent, plus verbeux</code></pre>
+<div class="box prop"><span class="box-title">Evaluation paresseuse</span>
+<p><code>and</code> et <code>or</code> sont <strong>court-circuitants</strong> : dans
+<code>A and B</code>, si <code>A</code> est faux, <code>B</code> n'est jamais evalue. Cela permet
+d'ecrire des gardes sures :</p>
+<pre><code class="language-python">if n != 0 and 100 / n &gt; 5:   # jamais de division par zero
+    ...</code></pre>
+<p>L'ordre des conditions n'est donc <strong>pas</strong> commutatif en pratique : inverser les
+deux tests ci-dessus provoquerait une <code>ZeroDivisionError</code>.</p></div>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">4</span><span>Entrees, sorties et formatage</span></h2>
+<h3>Sortie : <code>print</code></h3>
+<pre><code class="language-python">print("a =", 3, "b =", 4)          # a = 3 b = 4
+print("a", "b", sep="-")           # a-b
+print("sans retour a la ligne", end="")
+print(1, 2, 3, sep="\n")           # un entier par ligne</code></pre>
+<p>Par defaut <code>print</code> insere une espace entre ses arguments (<code>sep=" "</code>) et
+termine par un retour a la ligne (<code>end="\n"</code>).</p>
+<h3>Entree : <code>input</code></h3>
+<div class="box warn"><span class="box-title">Point crucial</span>
+<p><code>input()</code> renvoie <strong>toujours une chaine de caracteres</strong>, meme si
+l'utilisateur tape des chiffres. Il faut convertir explicitement.</p></div>
+<pre><code class="language-python">n = input("Entrez un entier : ")     # n est une CHAINE
+n = int(n)                           # maintenant c'est un entier
+# ou, en une ligne :
+x = float(input("Entrez un reel : "))</code></pre>
+<pre><code class="language-python">n = input("n ? ")     # l'utilisateur tape 3
+n * 2                 # '33'  et non 6 : concatenation de chaines !</code></pre>
+<h3>Formatage : les f-strings</h3>
+<p>Depuis Python 3.6, on prefixe la chaine par <code>f</code> et l'on place les expressions
+entre accolades. C'est la methode a privilegier.</p>
+<pre><code class="language-python">nom, note = "Amine", 17.5
+print(f"{nom} a obtenu {note}/20")
+print(f"Moyenne : {note/2:.2f}")        # 2 decimales   -&gt; 8.75
+print(f"{3.14159:8.3f}|")               # largeur 8     -&gt;    3.142|
+print(f"{42:05d}")                      # zeros a gauche-&gt; 00042
+print(f"{0.0000123:.3e}")               # notation sci. -&gt; 1.230e-05
+print(f"{255:b} {255:o} {255:x}")       # bases 2, 8, 16-&gt; 11111111 377 ff
+print(f"{'MPSI':&gt;10}|")                 # aligne a droite</code></pre>
+<table>
+<thead><tr><th>Mini-langage</th><th>Effet</th></tr></thead>
+<tbody>
+<tr><td><code>:.nf</code></td><td>flottant, <code>n</code> chiffres apres la virgule</td></tr>
+<tr><td><code>:.ne</code></td><td>notation scientifique</td></tr>
+<tr><td><code>:d</code></td><td>entier decimal</td></tr>
+<tr><td><code>:&lt;</code> <code>:^</code> <code>:&gt;</code></td>
+<td>aligne a gauche / centre / a droite</td></tr>
+<tr><td><code>:,</code></td><td>separateur de milliers</td></tr>
+<tr><td><code>{{</code> <code>}}</code></td><td>accolade litterale</td></tr>
+</tbody></table>
+<div class="box example"><span class="box-title">Application — une table de valeurs propre</span>
+<pre><code class="language-python">for k in range(1, 6):
+    print(f"{k:&gt;3} | {k**2:&gt;5} | {1/k:&gt;8.4f}")</code></pre>
+<pre><code>  1 |     1 |   1.0000
+  2 |     4 |   0.5000
+  3 |     9 |   0.3333
+  4 |    16 |   0.2500
+  5 |    25 |   0.2000</code></pre></div>
+<h3>Commentaires et docstrings</h3>
+<pre><code class="language-python">def moyenne(t):
+    """Renvoie la moyenne arithmetique de la liste non vide t.
+
+    Precondition : t est une liste non vide de nombres.
+    """
+    return sum(t) / len(t)      # somme / effectif
+
+help(moyenne)      # affiche la docstring</code></pre>
+<p>Un commentaire (<code>#</code>) explique le <em>pourquoi</em>, jamais le <em>quoi</em> : la
+ligne <code>i = i + 1  # on ajoute 1 a i</code> est inutile. Une <strong>docstring</strong>
+(chaine placee en premiere instruction d'une fonction) documente le contrat de la fonction :
+c'est la forme attendue dans les copies de concours pour enoncer la specification.</p>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">5</span><span>Instructions, blocs et indentation</span></h2>
+<p>Python n'utilise ni accolades ni <code>begin/end</code> : c'est l'<strong>indentation</strong>
+qui delimite les blocs. Elle fait partie de la syntaxe.</p>
+<div class="box def"><span class="box-title">Regle</span>
+<p>Une ligne se terminant par <code>:</code> ouvre un bloc. Toutes les instructions de ce bloc
+sont indentees du meme nombre d'espaces (convention : <strong>4 espaces</strong>). Le bloc se
+termine des que l'indentation revient au niveau precedent.</p></div>
+<pre><code class="language-python">temperature = 38.5
+
+if temperature &gt; 37.5:
+    print("Fievre")           # bloc du if
+    print("Consulter")        # meme bloc
+print("Fin")                  # hors du if : toujours execute</code></pre>
+<div class="box warn"><span class="box-title">Erreurs les plus frequentes</span>
+<ul>
+<li><code>IndentationError: expected an indented block</code> : un <code>:</code> n'est pas suivi
+d'un bloc indente.</li>
+<li><code>TabError</code> : melange de tabulations et d'espaces. Ne jamais melanger ; configurer
+l'editeur pour convertir la tabulation en 4 espaces.</li>
+<li>Une instruction sortie du bloc par erreur : le programme s'execute sans message d'erreur mais
+donne un resultat faux. C'est le plus dangereux.</li>
+</ul></div>
+<div class="box example"><span class="box-title">Une indentation change tout</span>
+<pre><code class="language-python">s = 0
+for k in range(1, 5):
+    s += k
+    print(s)      # affiche 1, 3, 6, 10 : DANS la boucle</code></pre>
+<pre><code class="language-python">s = 0
+for k in range(1, 5):
+    s += k
+print(s)          # affiche 10 : APRES la boucle</code></pre>
+<p>Meme code a un espace pres, comportement radicalement different. Relire l'indentation est le
+premier reflexe quand un resultat est inattendu.</p></div>
+<h3>Instructions simples, instructions composees</h3>
+<ul>
+<li><strong>simple</strong> : tient sur une ligne (affectation, appel, <code>return</code>,
+<code>pass</code>) ;</li>
+<li><strong>composee</strong> : en-tete terminee par <code>:</code> puis un bloc
+(<code>if</code>, <code>for</code>, <code>while</code>, <code>def</code>).</li>
+</ul>
+<p>Le mot-cle <code>pass</code> est l'instruction qui ne fait rien ; il sert a construire un bloc
+syntaxiquement valide mais vide, le temps d'ecrire le reste.</p>
+<h3>Lignes longues</h3>
+<pre><code class="language-python"># continuation implicite (recommandee) : a l'interieur de ( ) [ ] { }
+total = (prix_unitaire * quantite
+         + frais_de_port
+         - remise)
+
+# continuation explicite : anti-slash en fin de ligne (a eviter)
+total = prix_unitaire * quantite \
+        + frais_de_port</code></pre>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">6</span><span>Ecrire, structurer et deboguer un programme</span></h2>
+<p>Voici la structure type d'un programme complet, telle qu'attendue dans un devoir : une
+specification claire, des fonctions courtes, un jeu de tests.</p>
+<h3>Etude de cas — resolution d'une equation du second degre</h3>
+<pre><code class="language-python">from math import sqrt
+
+def discriminant(a, b, c):
+    """Renvoie le discriminant de a x^2 + b x + c.
+    Precondition : a, b, c sont des nombres."""
+    return b*b - 4*a*c
+
+def racines(a, b, c):
+    """Renvoie le tuple des racines reelles de a x^2 + b x + c (a != 0).
+
+    Renvoie () si aucune racine reelle, (r,) si racine double,
+    (r1, r2) avec r1 &lt; r2 sinon.
+    """
+    d = discriminant(a, b, c)
+    if d &lt; 0:
+        return ()
+    if d == 0:
+        return (-b / (2*a),)
+    r = sqrt(d)
+    return ((-b - r) / (2*a), (-b + r) / (2*a))
+
+# --- jeu de tests -------------------------------------------------
+assert racines(1, -3, 2) == (1.0, 2.0)
+assert racines(1, 2, 1) == (-1.0,)
+assert racines(1, 0, 1) == ()
+print("tests ok")</code></pre>
+<div class="box method"><span class="box-title">Methode — ecrire un programme qui marche</span>
+<ol>
+<li><strong>Specifier</strong> : que recoit la fonction, que renvoie-t-elle, sous quelles
+preconditions ? On l'ecrit en docstring <em>avant</em> de coder.</li>
+<li><strong>Decouper</strong> : une fonction = une idee. Ici, le discriminant est isole car il a
+un sens propre et se teste separement.</li>
+<li><strong>Traiter les cas limites d'abord</strong> (<code>d &lt; 0</code>, <code>d == 0</code>)
+puis le cas general : le code devient lineaire, sans <code>else</code> imbriques.</li>
+<li><strong>Tester</strong> avec <code>assert</code>, y compris les cas degeneres. Un
+<code>assert</code> qui echoue leve <code>AssertionError</code> et localise la faute.</li>
+</ol></div>
+<h3>Lire un message d'erreur</h3>
+<table>
+<thead><tr><th>Exception</th><th>Cause typique</th></tr></thead>
+<tbody>
+<tr><td><code>SyntaxError</code></td><td>parenthese non fermee, <code>:</code> oublie,
+    <code>=</code> au lieu de <code>==</code></td></tr>
+<tr><td><code>NameError</code></td><td>variable utilisee avant d'etre affectee, ou faute de
+    frappe dans un nom</td></tr>
+<tr><td><code>TypeError</code></td><td>operation entre types incompatibles
+    (<code>"3" + 4</code>), mauvais nombre d'arguments</td></tr>
+<tr><td><code>ValueError</code></td><td>bon type, valeur impossible : <code>int("abc")</code>,
+    <code>sqrt(-1)</code></td></tr>
+<tr><td><code>ZeroDivisionError</code></td><td>division ou modulo par zero</td></tr>
+<tr><td><code>IndexError</code></td><td>indice hors des bornes d'une sequence</td></tr>
+<tr><td><code>IndentationError</code></td><td>bloc mal aligne</td></tr>
+</tbody></table>
+<p>Le message se lit <strong>de bas en haut</strong> : la derniere ligne donne le type et la
+raison, l'avant-derniere la ligne fautive.</p>
+<div class="keypoints">
+<h3>L'essentiel du chapitre</h3>
+<ul>
+<li>Une variable est un nom attache a un objet ; <code>=</code> est une affectation, pas une
+egalite. <code>x, y = y, x</code> echange en une ligne.</li>
+<li><code>int</code> est exact et non borne ; <code>float</code> est approche : on ne teste
+jamais l'egalite de deux flottants.</li>
+<li><code>/</code> donne un flottant, <code>//</code> et <code>%</code> donnent des entiers, avec
+un reste du signe du diviseur.</li>
+<li><code>**</code> est associatif a droite et plus prioritaire que le moins unaire.</li>
+<li><code>input</code> renvoie une chaine : convertir systematiquement.</li>
+<li>Les f-strings <code>f"{x:.3f}"</code> sont le moyen standard de formater une sortie.</li>
+<li>L'indentation <em>est</em> la syntaxe des blocs ; <code>and</code>/<code>or</code> sont
+court-circuitants.</li>
+</ul>
+</div>
+</section><div class="exo-banner"><div><strong>Fiche d'exercices — chapitre 1</strong><span>Enonces gradues, du calcul d'application au niveau concours, avec corriges detailles.</span></div><a href="../exercices/01-notions-de-base.html">Ouvrir la fiche →</a></div></main><nav class="lesson-nav"><a class="" href="../index.html"><span class="dir">Sommaire</span><span class="ttl">Retour a l accueil</span></a><a class="next" href="02-structures-alternatives.html"><span class="dir">Chapitre 2 -&gt;</span><span class="ttl">Structures alternatives</span></a></nav><footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

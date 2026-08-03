@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>16. Bibliothèques mathématiques - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="https://elhadiq.github.io/sup/lecons/16-bibliotheques-mathematiques.html" rel="canonical"/><meta content="Bibliothèques mathématiques — Partie IV - Calcul scientifique · Chapitre 16. 3 sections de cours · fiche d'exercices corrigee." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="16. Bibliothèques mathématiques - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Bibliothèques mathématiques — Partie IV - Calcul scientifique · Chapitre 16. 3 sections de cours · fiche d'exercices corrigee." property="og:description"/><meta content="https://elhadiq.github.io/sup/lecons/16-bibliotheques-mathematiques.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Manuel</div><span class="course-code">Programme officiel</span></div></header><section class="lesson-hero"><div class="container"><div class="lesson-label">Partie IV - Calcul scientifique · Chapitre 16</div><h1>Bibliothèques mathématiques</h1><div class="lesson-sub">3 sections de cours · fiche d'exercices corrigee</div></div></section><main class="lesson-content"><section class="lesson-page"><h2 class="lesson-page-title"><span class="num">1</span><span>Modules, importation et le module math</span></h2>
+<p>Reecrire une racine carree ou un generateur aleatoire serait a la fois inutile et moins fiable
+que d'utiliser la bibliotheque standard. Savoir <em>quel</em> module contient <em>quelle</em>
+fonction, et connaitre leurs pieges, fait partie du bagage de base.</p>
+<div class="box def"><span class="box-title">Definition — Module</span>
+<p>Un <strong>module</strong> est un fichier Python contenant des definitions reutilisables. Un
+<strong>paquet</strong> est un ensemble de modules. La <em>bibliotheque standard</em> est
+l'ensemble des modules livres avec Python.</p></div>
+<h3>Les quatre formes d'importation</h3>
+<pre><code class="language-python">import math                       # 1. le module entier
+math.sqrt(2)                      #    acces qualifie : math.sqrt
+
+from math import sqrt, pi         # 2. quelques noms
+sqrt(2)                           #    acces direct
+
+import numpy as np                # 3. avec un alias
+np.array([1, 2])
+
+from math import *                # 4. TOUT : A EVITER
+sqrt(2)</code></pre>
+<div class="box warn"><span class="box-title">Pourquoi eviter <code>from ... import *</code></span>
+<pre><code class="language-python">from math import *
+from numpy import *
+sqrt([1, 4, 9])      # laquelle des deux sqrt ? La derniere importee ecrase la premiere.</code></pre>
+<p>Cette forme pollue l'espace de noms, masque silencieusement des fonctions et rend le code
+illisible : on ne sait plus d'ou vient un nom. Les formes 1 a 3 sont les seules acceptables.</p></div>
+<div class="box tip"><span class="box-title">Ou placer les imports</span>
+<p>Toujours en <strong>tete de fichier</strong>, jamais dans une fonction (sauf cas
+particuliers). Un import est peu couteux apres le premier appel — Python conserve les modules
+charges dans <code>sys.modules</code> — mais le placer en tete documente les dependances.</p></div>
+<h3>Le module <code>math</code></h3>
+<table>
+<thead><tr><th>Categorie</th><th>Fonctions</th></tr></thead>
+<tbody>
+<tr><td>Constantes</td><td><code>pi</code>, <code>e</code>, <code>tau</code>,
+    <code>inf</code>, <code>nan</code></td></tr>
+<tr><td>Puissances</td><td><code>sqrt</code>, <code>pow</code>, <code>exp</code>,
+    <code>log</code>, <code>log2</code>, <code>log10</code></td></tr>
+<tr><td>Trigonometrie</td><td><code>sin</code>, <code>cos</code>, <code>tan</code>,
+    <code>asin</code>, <code>acos</code>, <code>atan</code>, <code>atan2</code></td></tr>
+<tr><td>Hyperboliques</td><td><code>sinh</code>, <code>cosh</code>, <code>tanh</code></td></tr>
+<tr><td>Arrondis</td><td><code>floor</code>, <code>ceil</code>, <code>trunc</code>,
+    <code>fabs</code></td></tr>
+<tr><td>Arithmetique</td><td><code>factorial</code>, <code>gcd</code>, <code>lcm</code>,
+    <code>comb</code>, <code>perm</code>, <code>isqrt</code></td></tr>
+<tr><td>Angles</td><td><code>degrees</code>, <code>radians</code>, <code>hypot</code></td></tr>
+<tr><td>Tests</td><td><code>isclose</code>, <code>isnan</code>, <code>isinf</code>,
+    <code>isfinite</code></td></tr>
+</tbody></table>
+<pre><code class="language-python">from math import *
+
+sqrt(16)              # 4.0     (toujours un flottant)
+16 ** 0.5             # 4.0     (equivalent)
+isqrt(17)             # 4       racine ENTIERE, exacte meme sur de grands entiers
+log(100, 10)          # 2.0     logarithme en base 10
+log(e)                # 1.0     logarithme NEPERIEN par defaut
+factorial(20)         # 2432902008176640000  (exact, entier)
+gcd(12, 18)           # 6
+comb(10, 3)           # 120     coefficient binomial exact
+hypot(3, 4)           # 5.0     sqrt(x^2 + y^2), sans debordement</code></pre>
+<div class="box warn"><span class="box-title">Les angles sont en RADIANS</span>
+<pre><code class="language-python">sin(30)               # -0.988...  : 30 RADIANS, pas 30 degres !
+sin(radians(30))      # 0.4999999999999999  ~ 1/2
+degrees(pi)           # 180.0</code></pre>
+<p>Et noter que \(\sin(\pi/6)\) ne donne pas exactement 0,5 : les flottants approchent \(\pi\).
+Ne jamais tester <code>sin(radians(30)) == 0.5</code>, mais
+<code>isclose(sin(radians(30)), 0.5)</code>.</p></div>
+<div class="box prop"><span class="box-title">Domaines de definition</span>
+<pre><code class="language-python">sqrt(-1)              # ValueError: math domain error
+log(0)                # ValueError: math domain error
+1 / 0                 # ZeroDivisionError
+1.0 / 0.0             # ZeroDivisionError  (Python, contrairement a IEEE 754 pur)
+float("inf")          # inf : la valeur infinie existe et se manipule
+inf - inf             # nan : "not a number"
+nan == nan            # False !  nan n'est egal a rien, pas meme a lui-meme
+isnan(nan)            # True : la SEULE facon de tester</code></pre>
+<p>Le module <code>cmath</code> fournit les memes fonctions sur les complexes :
+<code>cmath.sqrt(-1)</code> vaut <code>1j</code>.</p></div>
+<h3>Precision et fonctions robustes</h3>
+<pre><code class="language-python">from math import expm1, log1p, fsum, isclose
+
+exp(1e-10) - 1        # 1.000000082740371e-10   : perte de precision
+expm1(1e-10)          # 1.00000000005e-10       : exact
+
+log(1 + 1e-15)        # 1.1102230246251565e-15  : imprecis
+log1p(1e-15)          # 9.999999999999995e-16   : exact
+
+sum([0.1] * 10)       # 0.9999999999999999
+fsum([0.1] * 10)      # 1.0  : sommation compensee exacte
+
+isclose(0.1 + 0.2, 0.3)                    # True
+isclose(1e10, 1e10 + 1, rel_tol=1e-9)      # True
+0.1 + 0.2 == 0.3                           # False</code></pre>
+<p><code>expm1(x)</code> calcule \(e^x - 1\) et <code>log1p(x)</code> calcule \(\ln(1+x)\) sans
+la cancellation catastrophique qui survient quand \(x\) est petit. Ces fonctions existent
+precisement pour cela.</p>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">2</span><span>Aleatoire, simulation et methode de Monte-Carlo</span></h2>
+<h3>Le module <code>random</code></h3>
+<div class="box def"><span class="box-title">Generateur pseudo-aleatoire</span>
+<p>Un ordinateur deterministe ne produit pas de hasard : il calcule une suite
+<strong>pseudo-aleatoire</strong>, entierement determinee par un etat initial appele
+<em>graine</em> (seed). Python utilise le <em>Mersenne Twister</em>, de periode
+\(2^{19937}-1\), dont les proprietes statistiques sont excellentes.</p></div>
+<pre><code class="language-python">import random
+
+random.random()                  # flottant uniforme dans [0, 1[
+random.uniform(2, 5)             # flottant uniforme dans [2, 5]
+random.randint(1, 6)             # entier dans [1, 6]  : les DEUX bornes incluses
+random.randrange(6)              # entier dans [0, 5]  : borne haute EXCLUE
+random.choice([1, 2, 3])         # un element au hasard
+random.choices([1,2,3], k=5)     # 5 tirages AVEC remise
+random.sample([1,2,3,4], 2)      # 2 tirages SANS remise
+random.shuffle(t)                # melange t EN PLACE, renvoie None
+random.gauss(0, 1)               # loi normale N(0, 1)
+random.expovariate(2)            # loi exponentielle de parametre 2</code></pre>
+<div class="box warn"><span class="box-title">Deux pieges d'intervalle</span>
+<p><code>randint(a, b)</code> inclut \(b\), <code>randrange(a, b)</code> l'exclut. C'est une
+incoherence historique de l'API : <code>randint</code> suit la convention mathematique,
+<code>randrange</code> celle de <code>range</code>. Verifier a chaque usage.</p>
+<p><code>shuffle</code> modifie en place et renvoie <code>None</code> : ecrire
+<code>t = random.shuffle(t)</code> detruit la liste.</p></div>
+<div class="box tip"><span class="box-title">La graine : reproductibilite</span>
+<pre><code class="language-python">random.seed(42)
+print([random.randint(1, 100) for _ in range(5)])   # [82, 15, 4, 95, 36]
+random.seed(42)
+print([random.randint(1, 100) for _ in range(5)])   # [82, 15, 4, 95, 36] : IDENTIQUE</code></pre>
+<p>Fixer la graine rend une simulation <strong>reproductible</strong> : indispensable pour
+deboguer, comparer deux algorithmes sur les memes donnees, ou publier un resultat verifiable.
+Sans <code>seed</code>, Python initialise a partir de l'horloge et de l'entropie systeme.</p></div>
+<div class="box warn"><span class="box-title">Ne jamais utiliser <code>random</code> pour la securite</span>
+<p>Le Mersenne Twister n'est pas cryptographiquement sur : observer 624 sorties consecutives
+suffit a reconstituer l'etat interne et a predire toute la suite. Pour des mots de passe, des
+jetons ou des cles, utiliser le module <code>secrets</code>.</p></div>
+<h3>Simulation et methode de Monte-Carlo</h3>
+<div class="box method"><span class="box-title">Principe</span>
+<p>Estimer une quantite deterministe (une aire, une probabilite, une integrale) en simulant un
+grand nombre d'experiences aleatoires et en utilisant la <strong>loi des grands nombres</strong>.
+L'erreur decroit en \(O(1/\sqrt N)\) : gagner une decimale demande 100 fois plus de tirages.</p></div>
+<pre><code class="language-python">import random
+from math import sqrt, pi
+
+def estime_pi(n):
+    """Estime pi par tirages uniformes dans le carre [0,1]^2."""
+    dedans = 0
+    for _ in range(n):
+        x, y = random.random(), random.random()
+        if x*x + y*y &lt;= 1:
+            dedans += 1
+    return 4 * dedans / n
+
+random.seed(0)
+for n in (10**3, 10**4, 10**5, 10**6):
+    e = estime_pi(n)
+    print(f"n = {n:&gt;8} : pi ~ {e:.5f}, erreur {abs(e - pi):.5f}, "
+          f"1/sqrt(n) = {1/sqrt(n):.5f}")</code></pre>
+<pre><code>n =     1000 : pi ~ 3.16800, erreur 0.02641, 1/sqrt(n) = 0.03162
+n =    10000 : pi ~ 3.14840, erreur 0.00681, 1/sqrt(n) = 0.01000
+n =   100000 : pi ~ 3.14172, erreur 0.00013, 1/sqrt(n) = 0.00316
+n =  1000000 : pi ~ 3.14117, erreur 0.00042, 1/sqrt(n) = 0.00100</code></pre>
+<p><strong>Justification.</strong> Le quart de disque a pour aire \(\pi/4\) et le carre unite pour
+aire 1. La probabilite qu'un point uniforme tombe dans le quart de disque vaut donc \(\pi/4\). Si
+\(X_i\) vaut 1 quand le \(i\)-ieme point est dedans, la loi des grands nombres donne
+\(\frac1n\sum X_i \to \pi/4\) presque surement. Le theoreme central limite precise l'erreur :
+\(\sqrt n\bigl(\frac{4}{n}\sum X_i - \pi\bigr)\) converge en loi vers une gaussienne, d'ou une
+erreur typique en \(\Theta(1/\sqrt n)\).</p>
+<div class="viz" id="viz-mc">
+<div class="viz-title">Monte-Carlo : estimation de \(\pi\)</div>
+<div class="viz-controls" style="border-top:none;padding-top:0;margin-top:0">
+<button class="primary" id="mc-100">+100 points</button>
+<button id="mc-1000">+1000 points</button>
+<button id="mc-reset">Reinitialiser</button>
+<span class="viz-step-counter" id="mc-count">0 point</span>
+</div>
+<div class="viz-stage" id="mc-stage" style="min-height:280px;align-items:center"></div>
+<div class="viz-status" id="mc-msg">Ajouter des points pour voir l'estimation converger.</div>
+</div>
+<script>
+(function () {
+  var T = 260, pts = [], dedans = 0;
+  var stage = document.getElementById("mc-stage");
+  var msg = document.getElementById("mc-msg");
+  var cnt = document.getElementById("mc-count");
+
+  function render() {
+    var s = '<svg viewBox="0 0 ' + T + ' ' + T + '" width="' + T + '" height="' + T +
+            '" xmlns="http://www.w3.org/2000/svg">';
+    s += '<rect x="0" y="0" width="' + T + '" height="' + T +
+         '" fill="none" stroke="var(--color-rule)" stroke-width="2"/>';
+    s += '<path d="M 0 ' + T + ' A ' + T + ' ' + T + ' 0 0 1 ' + T +
+         ' 0" fill="none" stroke="var(--primary)" stroke-width="2"/>';
+    pts.forEach(function (p) {
+      s += '<circle cx="' + (p[0] * T).toFixed(1) + '" cy="' + ((1 - p[1]) * T).toFixed(1) +
+           '" r="1.7" fill="' + (p[2] ? "var(--viz-ok)" : "var(--viz-bad)") + '" opacity="0.75"/>';
+    });
+    stage.innerHTML = s + "</svg>";
+  }
+
+  function ajoute(n) {
+    for (var i = 0; i < n; i++) {
+      var x = Math.random(), y = Math.random();
+      var d = (x * x + y * y <= 1);
+      if (d) dedans++;
+      if (pts.length < 4000) pts.push([x, y, d]);
+      else pts[Math.floor(Math.random() * pts.length)] = [x, y, d];
+    }
+    total += n;
+    var est = 4 * dedans / total;
+    render();
+    cnt.textContent = total + " point(s)";
+    msg.textContent = dedans + " points dans le quart de disque sur " + total +
+      ".  pi ~ 4 x " + dedans + "/" + total + " = " + est.toFixed(5) +
+      "   (erreur " + Math.abs(est - Math.PI).toFixed(5) +
+      ", ordre de grandeur attendu " + (1 / Math.sqrt(total)).toFixed(5) + ")";
+  }
+
+  var total = 0;
+  document.getElementById("mc-100").onclick = function () { ajoute(100); };
+  document.getElementById("mc-1000").onclick = function () { ajoute(1000); };
+  document.getElementById("mc-reset").onclick = function () {
+    pts = []; dedans = 0; total = 0; render();
+    cnt.textContent = "0 point";
+    msg.textContent = "Reinitialise.";
+  };
+  render();
+})();
+</script>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">3</span><span>Autres modules et ecriture d'un module</span></h2>
+<h3>Autres modules utiles</h3>
+<table>
+<thead><tr><th>Module</th><th>Usage</th><th>Exemple</th></tr></thead>
+<tbody>
+<tr><td><code>statistics</code></td><td>statistiques descriptives</td>
+<td><code>mean</code>, <code>median</code>, <code>stdev</code>, <code>mode</code></td></tr>
+<tr><td><code>fractions</code></td><td>rationnels exacts</td>
+<td><code>Fraction(1,3) + Fraction(1,6)</code></td></tr>
+<tr><td><code>decimal</code></td><td>decimaux a precision arbitraire</td>
+<td>calculs financiers</td></tr>
+<tr><td><code>itertools</code></td><td>combinatoire</td>
+<td><code>permutations</code>, <code>combinations</code>, <code>product</code></td></tr>
+<tr><td><code>functools</code></td><td>outils fonctionnels</td>
+<td><code>reduce</code>, <code>lru_cache</code></td></tr>
+<tr><td><code>collections</code></td><td>structures</td>
+<td><code>Counter</code>, <code>deque</code>, <code>defaultdict</code></td></tr>
+<tr><td><code>time</code></td><td>mesure de temps</td><td><code>perf_counter</code></td></tr>
+<tr><td><code>cmath</code></td><td>fonctions complexes</td><td><code>cmath.sqrt(-1)</code></td></tr>
+</tbody></table>
+<pre><code class="language-python">import statistics as st
+notes = [12, 15, 9, 18, 11, 15]
+st.mean(notes)         # 13.333333333333334
+st.median(notes)       # 13.5
+st.mode(notes)         # 15
+st.stdev(notes)        # 3.2659863237109041   (ecart-type d'ECHANTILLON, n-1)
+st.pstdev(notes)       # 2.9814426348136544   (ecart-type de POPULATION, n)</code></pre>
+<div class="box warn"><span class="box-title">Echantillon ou population ?</span>
+<p><code>stdev</code> divise par \(n-1\) (estimateur sans biais de la variance d'une population a
+partir d'un echantillon), <code>pstdev</code> divise par \(n\) (ecart-type de la population
+complete). Choisir selon que les donnees sont un echantillon ou la population entiere.</p></div>
+<pre><code class="language-python">from fractions import Fraction
+
+Fraction(1, 3) + Fraction(1, 6)      # Fraction(1, 2)  : EXACT
+1/3 + 1/6                            # 0.49999999999999994  : approche
+Fraction(0.1)                        # Fraction(3602879701896397, 36028797018963968)
+Fraction("0.1")                      # Fraction(1, 10)  : depuis une CHAINE, exact
+sum(Fraction(1, k) for k in range(1, 11))   # Fraction(7381, 2520) : H_10 exact</code></pre>
+<pre><code class="language-python">from itertools import permutations, combinations, product, accumulate
+
+list(permutations([1,2,3]))           # les 6 permutations
+list(combinations([1,2,3,4], 2))      # les 6 paires
+list(product([0,1], repeat=3))        # les 8 triplets binaires
+list(accumulate([1,2,3,4]))           # [1, 3, 6, 10] : sommes prefixes</code></pre>
+<h3>Ecrire son propre module</h3>
+<pre><code class="language-python"># fichier geometrie.py
+"""Fonctions de geometrie plane."""
+from math import pi, hypot
+
+def aire_disque(r):
+    """Aire d'un disque de rayon r &gt;= 0."""
+    return pi * r * r
+
+def distance(a, b):
+    """Distance euclidienne entre deux points (x, y)."""
+    return hypot(a[0] - b[0], a[1] - b[1])
+
+if __name__ == "__main__":
+    # ce bloc n'est execute QUE si le fichier est lance directement,
+    # pas s'il est importe. Ideal pour les tests.
+    assert abs(aire_disque(1) - pi) &lt; 1e-12
+    assert distance((0, 0), (3, 4)) == 5.0
+    print("tests de geometrie : ok")</code></pre>
+<pre><code class="language-python"># dans un autre fichier
+import geometrie
+geometrie.aire_disque(2)
+
+from geometrie import distance
+distance((0,0), (1,1))</code></pre>
+<div class="box tip"><span class="box-title">Le bloc <code>if __name__ == "__main__":</code></span>
+<p>Quand un fichier est execute directement, la variable <code>__name__</code> vaut
+<code>"__main__"</code> ; quand il est importe, elle vaut le nom du module. Ce test permet de
+placer les tests et le programme principal dans le meme fichier que les fonctions, sans qu'ils
+s'executent a l'import. C'est une convention universelle en Python.</p></div>
+<div class="keypoints">
+<h3>L'essentiel du chapitre</h3>
+<ul>
+<li>Importer avec <code>import m</code>, <code>from m import f</code> ou
+<code>import m as alias</code> ; jamais <code>from m import *</code>.</li>
+<li>Les fonctions trigonometriques travaillent en <strong>radians</strong>.</li>
+<li><code>math.isclose</code> pour comparer des flottants, <code>math.isnan</code> pour tester
+<code>nan</code>.</li>
+<li><code>randint(a,b)</code> inclut \(b\), <code>randrange(a,b)</code> l'exclut ;
+<code>shuffle</code> modifie en place.</li>
+<li><code>random.seed(k)</code> rend une simulation reproductible.</li>
+<li>Monte-Carlo : erreur en \(O(1/\sqrt N)\), donc convergence lente mais insensible a la
+dimension.</li>
+<li><code>if __name__ == "__main__":</code> pour separer bibliotheque et programme
+principal.</li>
+</ul>
+</div>
+</section><div class="exo-banner"><div><strong>Fiche d'exercices — chapitre 16</strong><span>Enonces gradues, du calcul d'application au niveau concours, avec corriges detailles.</span></div><a href="../exercices/16-bibliotheques-mathematiques.html">Ouvrir la fiche →</a></div></main><nav class="lesson-nav"><a class="" href="15-correction-et-terminaison.html"><span class="dir">&lt;- Chapitre 15</span><span class="ttl">Correction et Terminaison</span></a><a class="next" href="17-bibliotheque-numpy.html"><span class="dir">Chapitre 17 -&gt;</span><span class="ttl">Bibliothèque Numpy</span></a></nav><footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

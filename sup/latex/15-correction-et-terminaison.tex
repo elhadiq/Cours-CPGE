@@ -1,0 +1,844 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{textcomp}
+\definecolor{primary}{HTML}{026573}
+\definecolor{primdark}{HTML}{014A55}
+\definecolor{codebg}{HTML}{F1F5F6}
+\definecolor{rulegray}{HTML}{C9D4D6}
+\definecolor{calloutbg}{HTML}{F0F7F8}
+\hypersetup{colorlinks=true, linkcolor=primdark, urlcolor=primary}
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{primdark}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{primary},
+  language=Python,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single, framerule=0pt,
+  rulecolor=\color{codebg},
+  xleftmargin=8pt, xrightmargin=8pt,
+  aboveskip=10pt, belowskip=10pt,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1 {à}{{\`a}}1 {â}{{\^a}}1
+           {î}{{\^\i}}1 {ï}{{\"\i}}1 {ô}{{\^o}}1 {ö}{{\"o}}1 {ù}{{\`u}}1 {û}{{\^u}}1
+           {ü}{{\"u}}1 {ç}{{\c c}}1 {É}{{\'E}}1 {È}{{\`E}}1 {À}{{\`A}}1 {Ç}{{\c C}}1
+           {°}{{$^\circ$}}1 {’}{{'}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+           {–}{{--}}1 {—}{{---}}1 {×}{{$\times$}}1 {π}{{$\pi$}}1,
+}
+\newtcolorbox{remarquebox}{colback=calloutbg, colframe=primary,
+  boxrule=0pt, leftrule=3pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt}
+\newtcolorbox{videobox}{colback=white, colframe=primary, title=Vid\'eo,
+  boxrule=0.6pt, arc=3pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  coltitle=white, colbacktitle=primary, fonttitle=\bfseries}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{primdark} Informatique MPSI/PCSI --- Chapitre 15}
+\fancyhead[R]{\small\color{primdark} Correction et terminaison}
+\fancyfoot[C]{\small\thepage}
+\fancyfoot[L]{\scriptsize Pr. Zouhair El Hadiq}
+\fancyfoot[R]{\scriptsize \'Edition 2025--2026}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}
+{\color{primary}\rule{\linewidth}{1.2pt}}\\[10pt]
+{\large\scshape Informatique MPSI / PCSI}\\[4pt]
+{\small Partie III --- Algorithmique}\\[14pt]
+{\Huge\bfseries\color{primdark} Chapitre 15}\\[8pt]
+{\LARGE\bfseries Correction et terminaison}\\[12pt]
+{\small Pr. Zouhair El Hadiq \quad---\quad Programme officiel AP1 \quad---\quad \'Edition 2025--2026}\\[6pt]
+{\color{primary}\rule{\linewidth}{1.2pt}}
+\end{center}
+\vspace{8pt}
+\tableofcontents
+\vspace{12pt}
+
+\section{Correction des algorithmes - Terminologie}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://player.vimeo.com/video/1020112720}
+\end{videobox}
+
+\section{Correction des algorithmes - Terminologie (text))}
+ ============================================================
+     COURS 1-4 : Correction et Terminaison des Algorithmes
+     Compatible Moodle (styles 100\% inline, LaTeX MathJax)
+     ============================================================  
+     HERO BANNER
+      
+\subsection*{Correction et Terminaison des Algorithmes}
+
+~Preuves formelles, variants, invariants et récursivité
+ 
+     OBJECTIFS
+      
+\subsection*{Objectifs du cours}
+
+À l'issue de ce cours, vous serez capables de :
+
+\begin{itemize}
+  \item Établir formellement la \textbf{signature} d'une fonction et ses \textbf{préconditions / postconditions}
+  \item Distinguer \textbf{correction partielle} et \textbf{correction totale}
+  \item Prouver la \textbf{terminaison} d'un algorithme à l'aide du \textbf{théorème du variant}
+  \item Construire et vérifier un \textbf{invariant de boucle} (initialisation, conservation, conclusion)
+  \item Prouver la correction d'un \textbf{programme récursif} par récurrence
+\end{itemize}
+ 
+     SECTION 1 — SPÉCIFICATION D'UNE FONCTION
+      
+\subsection*{1. Spécification d'une Fonction}
+
+\subsection*{1.1 Notion de signature}
+
+La \textbf{signature} d'une fonction décrit son \emph{interface contractuelle} : le nom, les types des paramètres et le type de la valeur retournée. Elle constitue un contrat entre le concepteur et l'utilisateur de la fonction.
+Notation formelle :\[ f : T_1 \times T_2 \times \cdots \times T_n \to T_r \] où $T_1, \ldots, T_n$ sont les types des paramètres et $T_r$ est le type du résultat.
+\textbf{Exemple :} Une fonction calculant le maximum de deux entiers :
+defmaximum(a : int, b : int) -> int :~~~~\# signature : maximum : int $\times$ int $\rightarrow$ int
+\subsection*{1.2 Préconditions}
+
+Une \textbf{précondition} est une propriété que doivent vérifier les arguments \emph{avant} l'appel. Si la précondition n'est pas satisfaite, le comportement de la fonction est \emph{indéfini}.
+
+En Python, on exprime les préconditions avec \texttt{assert}, \texttt{isinstance} et \texttt{type} :
+defracine\_entiere(n : int) -> int :~~~~"""Retourne $\surd$n pour n entier positif."""~~~~assert isinstance(n, int), "n doit être un entier"~~~~assert n >= 0, "n doit être positif ou nul"~~~~r = 0~~~~while (r + 1) * (r + 1) <= n :~~~~~~~~r += 1~~~~return r Préconditions formelles de racine\_entiere :\[ \text{Pre}(n) : n \in \mathbb{Z} \;\wedge\; n \geq 0 \]
+\subsection*{1.3 Postconditions}
+
+Une \textbf{postcondition} est une propriété que doit vérifier le résultat retourné \emph{après} l'appel, en supposant que la précondition était satisfaite.
+ Postcondition formelle de racine\_entiere :\[ \text{Post}(n, r) : r^2 \leq n \;<\; (r+1)^2 \;\wedge\; r \in \mathbb{N} \]
+\subsection*{1.4 Tableau récapitulatif — Exemples de signatures}
+
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Fonction} & \textbf{Signature} & \textbf{Précondition} & \textbf{Postcondition} \\
+\midrule
+\texttt{factorielle( n )} & $\mathbb{N} \to \mathbb{N}$ & $n \geq 0$ & $\text{res} = n!$ \\
+\texttt{division(a, b)} & $\mathbb{Z} \times \mathbb{Z}^* \to \mathbb{Z}$ & $b \neq 0$ & $\text{res} = \lfloor a/b \rfloor$ \\
+\texttt{recherche(T, x)} & $\text{list} \times \mathbb{Z} \to \mathbb{B}$ & $T \text{ trié croissant}$ & $\text{res} \Leftrightarrow x \in T$ \\
+\texttt{pgcd(a, b)} & $\mathbb{N}^* \times \mathbb{N}^* \to \mathbb{N}^*$ & $a > 0 \wedge b > 0$ & $\text{res} = \gcd(a,b)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+ 
+     SECTION 2 — CORRECTION PARTIELLE ET TOTALE
+      
+\subsection*{2. Correction Partielle et Totale}
+
+\subsection*{2.1 Définitions fondamentales}
+
+\textbf{ Correction partielle}
+\par 
+\par Un algorithme est \emph{partiellement correct} par rapport à une spécification $\{P\}\;A\;\{Q\}$ si :
+\par 
+\par \emph{Chaque fois que l'algorithme \textbf{se termine} avec une entrée satisfaisant $P$, le résultat satisfait $Q$.}
+\par 
+\par \[ P(x) \;\wedge\; A(x) \downarrow \;\Rightarrow\; Q(x, A(x)) \]
+
+~
+
+\textbf{ Correction totale}
+\par 
+\par Un algorithme est \emph{totalement correct} si :
+\par 
+\par \emph{Pour toute entrée satisfaisant $P$, l'algorithme \textbf{se termine} et son résultat satisfait $Q$.}
+\par 
+\par \[ P(x) \;\Rightarrow\; A(x) \downarrow \;\wedge\; Q(x, A(x)) \] 
+\par Correction totale = Correction partielle + Terminaison
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+ Remarque importante : Un algorithme peut être partiellement correct mais non totalement correct s'il ne termine pas. Par exemple, une boucle infinie avec des calculs corrects à chaque itération.
+\subsection*{2.2 Triplets de Hoare}
+
+La logique de Hoare formalise la correction à l'aide de \textbf{triplets} notés :
+
+\[ \{P\} \; A \; \{Q\} \]
+
+où $P$ est la précondition, $A$ le code et $Q$ la postcondition. Ce triplet signifie : « si $P$ est vraie avant l'exécution de $A$ et si $A$ termine, alors $Q$ est vraie après. »
+
+\subsubsection*{Règle de la séquence :}
+
+\[ \frac{\{P\}\;A_1\;\{R\} \quad \{R\}\;A_2\;\{Q\}}{\{P\}\;A_1;\,A_2\;\{Q\}} \]
+
+\subsubsection*{Règle de la conditionnelle :}
+
+\[ \frac{\{P \wedge B\}\;A_1\;\{Q\} \quad \{P \wedge \neg B\}\;A_2\;\{Q\}}{\{P\}\;\texttt{if}\;B\;\texttt{then}\;A_1\;\texttt{else}\;A_2\;\{Q\}} \]
+
+\subsubsection*{Règle de la boucle (while) :}
+
+\[ \frac{\{I \wedge B\}\;A\;\{I\}}{\{I\}\;\texttt{while}\;B\;\texttt{do}\;A\;\{I \wedge \neg B\}} \]
+
+où $I$ est l'\textbf{invariant de boucle}.
+
+\subsection*{2.3 Exemple complet — Maximum de deux entiers}
+defmaximum(a : int, b : int) -> int :~~~~assert isinstance(a, int) and isinstance(b, int)~~~~if a >= b :~~~~~~~~return a~~~~else :~~~~~~~~return bPreuve de correction partielle :— Précondition : $P : a \in \mathbb{Z} \wedge b \in \mathbb{Z}$— Postcondition : $Q : \text{res} \geq a \;\wedge\; \text{res} \geq b \;\wedge\; (\text{res} = a \vee \text{res} = b)$— Cas 1 : si $a \geq b$, on retourne $a$. Alors $a \geq b$, $a \geq a$, et $\text{res} = a$. \checkmark{}— Cas 2 : si $a < b$, on retourne $b$. Alors $b > a$, $b \geq b$, et $\text{res} = b$. \checkmark{}— La fonction se termine toujours (pas de boucle) $\rightarrow$ correction totale \checkmark{} 
+     SECTION 3 — TERMINAISON ET THÉORÈME DU VARIANT
+      
+\subsection*{3. Terminaison — Théorème du Variant}
+
+\subsection*{3.1 Espaces bien fondés}
+
+Un ensemble ordonné $(E, \leq)$ est \textbf{bien fondé} (ou \emph{noethérien}) s'il ne contient aucune suite infinie strictement décroissante :
+
+\[ \nexists \; (a_n)_{n \geq 0} \text{ avec } a_0 > a_1 > a_2 > \cdots \]
+Exemples d'espaces bien fondés :
+\begin{itemize}
+  \item $(\mathbb{N}, \leq)$ : les entiers naturels avec l'ordre usuel
+  \item Tout sous-ensemble fini d'un ensemble ordonné
+  \item $(\mathbb{N}^k, \leq_{\text{lex}})$ : l'ordre lexicographique sur les tuples d'entiers naturels
+\end{itemize}
+Contre-exemple : $(\mathbb{Z}, \leq)$ n'est pas bien fondé (suite $0, -1, -2, \ldots$).
+\subsection*{3.2 Théorème du Variant (Terminaison)}
+ Théorème du VariantSoit une boucle while B do A et $(E, <)$ un espace bien fondé.S'il existe une fonction $v$ (appelée variant ou fonction de terminaison) telle que :
+\begin{enumerate}
+  \item $v$ prend ses valeurs dans $E$ : à chaque état de la boucle, $v(\sigma) \in E$
+  \item $v$ est \textbf{strictement décroissante} à chaque itération : si la condition $B$ est vraie avant l'itération, alors $v(\sigma') < v(\sigma)$ après l'itération
+  \item $v$ est \textbf{minorée} : $\exists m \in E, \forall \sigma, v(\sigma) \geq m$
+\end{enumerate}
+
+Alors la boucle se termine.
+Dans la pratique, on choisit $E = \mathbb{N}$ (avec $m = 0$), et le variant est simplement un entier naturel qui décroît strictement à chaque tour de boucle.
+
+\subsection*{3.3 Exemples de preuves de terminaison}
+ Exemple 1 : Somme des entiers 
+\subsubsection*{Exemple 1 — Somme des $n$ premiers entiers}
+defsomme(n : int) -> int :~~~~assert n >= 0~~~~s, i = 0, 0~~~~while i <= n :~~~~~~~~s += i~~~~~~~~i += 1~~~~return sVariant : $v = n - i + 1$— Avant la boucle : $v = n - 0 + 1 = n + 1 \geq 1 > 0$ \checkmark{}— À chaque itération : $i$ augmente de 1, donc $v$ diminue de 1 $\rightarrow$ strictement décroissant \checkmark{}— Borne inférieure : $v = 0$ quand $i = n+1$, la condition $i \leq n$ devient fausse $\rightarrow$ la boucle s'arrête \checkmark{}— Conclusion : La boucle termine après exactement $n+1$ itérations. Exemple 2 : Division euclidienne 
+\subsubsection*{Exemple 2 — Division euclidienne par soustractions}
+defquotient(a : int, b : int) -> int :~~~~assert a >= 0and b > 0~~~~r, q = a, 0~~~~while r >= b :~~~~~~~~r -= b~~~~~~~~q += 1~~~~return qVariant : $v = r$— $v \in \mathbb{N}$ car $r \geq 0$ (précondition) \checkmark{}— Après chaque itération : $r' = r - b < r$ car $b > 0$ $\rightarrow$ strictement décroissant \checkmark{}— $v \geq 0$ (minoré par 0 dans $\mathbb{N}$) \checkmark{}— Conclusion : La boucle termine après $\lfloor a/b \rfloor$ itérations. Exemple 3 : Algorithme de Euclide 
+\subsubsection*{Exemple 3 — Algorithme d'Euclide (PGCD)}
+defpgcd(a : int, b : int) -> int :~~~~assert a > 0and b > 0~~~~while b != 0 :~~~~~~~~a, b = b, a \% b~~~~return aVariant : $v = b$— $v \in \mathbb{N}$ car $b \geq 0$ après chaque itération \checkmark{}— Après chaque itération : le nouveau $b' = a \bmod b$. Or $0 \leq a \bmod b < b$, donc $b' < b$ $\rightarrow$ strictement décroissant \checkmark{}— Borne : $v = b = 0$ rend la condition fausse $\rightarrow$ la boucle s'arrête \checkmark{}— Conclusion : Terminaison prouvée. (La vitesse de convergence est liée au théorème de Lamé.) Exemple 4 : Recherche dichotomique 
+\subsubsection*{Exemple 4 — Recherche dichotomique}
+defdicho(T : list, x : int) -> bool :~~~~\# Pré : T trié en ordre croissant~~~~g, d = 0, len(T) - 1~~~~while g <= d :~~~~~~~~m = (g + d) // 2~~~~~~~~if T[m] == x : returnTrue~~~~~~~~elif T[m] < x : g = m + 1~~~~~~~~else : d = m - 1~~~~returnFalseVariant : $v = d - g + 1$ (taille de l'intervalle de recherche)— $v \in \mathbb{N}$ \checkmark{}— À chaque itération : soit $g$ augmente ($g' = m+1 > g$), soit $d$ diminue ($d' = m-1 < d$). Dans les deux cas, $v' = d'-g'+1 \leq \lfloor v/2 \rfloor < v$ $\rightarrow$ strictement décroissant \checkmark{}— La boucle s'arrête quand $v = 0$ (soit $g > d$) \checkmark{}— Complexité : $O(\log_2 n)$ itérations. 
+     SECTION 4 — INVARIANTS DE BOUCLE
+      
+\subsection*{4. Invariants de Boucle — Correction Partielle}
+
+\subsection*{4.1 Définition et méthode}
+
+Un \textbf{invariant de boucle} est une propriété logique $I$ qui est vraie :
+
+\begin{itemize}
+  \item \textbf{Avant la boucle} (initialisation)
+  \item \textbf{Conservée à chaque itération} : si $I$ est vraie avant une itération et que la condition de boucle $B$ est vraie, alors $I$ reste vraie après l'itération (conservation)
+  \item \textbf{Utile à la fin} : quand la boucle s'arrête ($B$ fausse), l'invariant permet de déduire la postcondition (conclusion)
+\end{itemize}
+Méthode des 3 étapes pour prouver un invariant :1. Initialisation : montrer que $I$ est vraie juste avant la première itération.2. Conservation : montrer que $(I \wedge B) \Rightarrow I'$ (où $I'$ est $I$ évalué après l'itération).3. Conclusion : montrer que $(I \wedge \neg B) \Rightarrow Q$ (la postcondition).
+\subsection*{4.2 Exemple 1 — Somme des entiers (invariant)}
+s, i = 0, 0while i <= n :~~~~s += i~~~~i += 1Invariant proposé : $I : s = \displaystyle\sum_{k=0}^{i-1} k = \frac{i(i-1)}{2}$1. Initialisation : Avant la boucle, $s = 0$ et $i = 0$. Alors $\dfrac{0 \times (-1)}{2} = 0 = s$. \checkmark{}2. Conservation : Supposons $I$ vraie et $i \leq n$. Après l'itération :$s' = s + i = \dfrac{i(i-1)}{2} + i = \dfrac{i(i+1)}{2}$ et $i' = i+1$.Donc $s' = \dfrac{i'(i'-1)}{2}$. L'invariant est conservé. \checkmark{}3. Conclusion : Quand la boucle s'arrête, $i = n+1$ (car $i \leq n$ devient faux).$s = \dfrac{(n+1)n}{2} = \displaystyle\sum_{k=0}^{n} k$. La postcondition est vérifiée. \checkmark{}
+\subsection*{4.3 Exemple 2 — Division euclidienne (invariant)}
+r, q = a, 0while r >= b :~~~~r -= b~~~~q += 1Invariant proposé : $I : a = q \cdot b + r \;\wedge\; r \geq 0$1. Initialisation : $q = 0, r = a$ $\rightarrow$ $0 \cdot b + a = a$. \checkmark{}2. Conservation : Supposons $I$ vraie et $r \geq b$. Après :$r' = r - b$, $q' = q + 1$.$q'b + r' = (q+1)b + (r-b) = qb + r = a$. De plus $r' = r - b \geq 0$. \checkmark{}3. Conclusion : Quand la boucle s'arrête : $r < b$ (condition fausse) et $I$ vraie.Donc $a = qb + r$ avec $0 \leq r < b$ $\rightarrow$ c'est la définition de la division euclidienne. \checkmark{}Postcondition : $q = \lfloor a/b \rfloor$. \checkmark{}
+\subsection*{4.4 Exemple 3 — Recherche dichotomique (invariant)}
+Invariant proposé : $I : (x \in T \Rightarrow x \in T[g..d])$(si $x$ est dans le tableau, il se trouve dans la tranche $T[g]\ldots T[d]$)1. Initialisation : $g = 0, d = n-1$ $\rightarrow$ la tranche est le tableau entier. \checkmark{}2. Conservation : Soit $m = \lfloor(g+d)/2\rfloor$. Si $T[m] < x$ : $x$ ne peut pas être dans $T[0..m]$ (tableau trié), donc on pose $g' = m+1$. \checkmark{} Si $T[m] > x$ : de même, $d' = m-1$. \checkmark{} Si $T[m] = x$ : on retourne True directement. \checkmark{}3. Conclusion : Quand $g > d$ : l'intervalle est vide. Par l'invariant, $x \notin T$ $\rightarrow$ retourner False. \checkmark{} 
+     SECTION 5 — CORRECTION DES PROGRAMMES RÉCURSIFS
+      
+\subsection*{5. Correction des Programmes Récursifs}
+
+\subsection*{5.1 Preuve par récurrence structurelle}
+
+Pour prouver la correction d'un programme récursif, on utilise le \textbf{principe de récurrence} (souvent forte) sur le paramètre de récursion :
+Schéma de preuve par récurrence forte :Pour prouver $\forall n \in \mathbb{N}, P(n)$ :Base : Prouver $P(0)$ (ou $P$ pour les cas de base).Hérédité : Supposer $\forall k < n, P(k)$ (hypothèse de récurrence forte), puis prouver $P(n)$.
+\subsection*{5.2 Terminaison des programmes récursifs}
+
+Pour la terminaison, on définit un \textbf{variant de récursion} : une quantité à valeurs dans un espace bien fondé qui \emph{décroît strictement} à chaque appel récursif.
+
+\subsection*{5.3 Exemple 1 — Factorielle récursive}
+deffact(n : int) -> int :~~~~assert n >= 0~~~~if n == 0 : return1~~~~return n * fact(n - 1)Terminaison : Variant $v = n$.— À chaque appel récursif, $n$ diminue de 1 $\rightarrow$ décroissance stricte dans $\mathbb{N}$. \checkmark{}— Cas de base : $n = 0$, pas d'appel récursif. \checkmark{}Correction partielle (par récurrence forte sur $n$) :— Base ($n=0$) :fact(0) retourne 1 = $0!$. \checkmark{}— Hérédité : Supposons que fact(k) retourne $k!$ pour tout $k < n$.Par hypothèse de récurrence, fact(n-1) retourne $(n-1)!$.Donc fact(n) retourne $n \times (n-1)! = n!$. \checkmark{}
+\subsection*{5.4 Exemple 2 — PGCD récursif (algorithme d'Euclide)}
+defpgcd\_rec(a : int, b : int) -> int :~~~~assert a > 0and b >= 0~~~~if b == 0 : return a~~~~return pgcd\_rec(b, a \% b)Terminaison : Variant $v = b$.— $a \bmod b < b$ pour $b > 0$ $\rightarrow$ décroissance stricte dans $\mathbb{N}$. \checkmark{}— Cas de base : $b = 0$, retour immédiat. \checkmark{}Correction partielle (par récurrence sur $b$) :— Base ($b=0$) :pgcd\_rec(a, 0) retourne $a = \gcd(a, 0)$. \checkmark{}— Hérédité : Supposons que pgcd\_rec(b, a \% b) retourne $\gcd(b, a \bmod b)$.On utilise la propriété mathématique : $\gcd(a, b) = \gcd(b, a \bmod b)$.Donc pgcd\_rec(a, b) retourne $\gcd(a, b)$. \checkmark{}
+\subsection*{5.5 Exemple 3 — Fibonacci (preuve et variante)}
+deffib(n : int) -> int :~~~~assert n >= 0~~~~if n <= 1 : return n~~~~return fib(n-1) + fib(n-2)Terminaison : Variant $v = n$. Les deux appels récursifs utilisent $n-1 < n$ et $n-2 < n$ $\rightarrow$ décroissance stricte. \checkmark{}Correction partielle (par récurrence forte sur $n$) :— Base ($n=0$) : retourne 0 = $F_0$. \checkmark{}  Base ($n=1$) : retourne 1 = $F_1$. \checkmark{}— Hérédité ($n \geq 2$) : Par hypothèse forte, fib(n-1) retourne $F_{n-1}$ et fib(n-2) retourne $F_{n-2}$.Donc fib(n) retourne $F_{n-1} + F_{n-2} = F_n$. \checkmark{} Note : Cet algorithme est correct mais de complexité $O(\phi^n)$ (exponentielle). La version itérative est préférable. 
+     SECTION 6 — JEUX DE TESTS
+      
+\subsection*{6. Jeux de Tests}
+
+\subsection*{6.1 Stratégie de test}
+
+Un bon jeu de tests doit couvrir :
+
+\begin{itemize}
+  \item \textbf{Cas nominaux} : entrées typiques dans le domaine de définition
+  \item \textbf{Cas limites (frontières)} : valeurs aux bords du domaine (0, 1, valeurs max)
+  \item \textbf{Cas dégénérés} : tableau vide, une seule valeur, doublons
+  \item \textbf{Cas de précondition violée} : vérifier que les \texttt{assert} déclenchent une erreur
+\end{itemize}
+
+\subsection*{6.2 Exemple — Tests pour \texttt{racine\_entiere}}
+\# Cas nominauxassert racine\_entiere(9) == 3assert racine\_entiere(16) == 4assert racine\_entiere(15) == 3\# Cas limitesassert racine\_entiere(0) == 0assert racine\_entiere(1) == 1\# Précondition violée (doit lever AssertionError)try:~~~~racine\_entiere(-1)~~~~assertFalse, "Aurait dû lever AssertionError"except AssertionError:~~~~pass\# comportement attendu 
+     SECTION 7 — SYNTHÈSE ET TABLEAU DE RÉFÉRENCE
+      
+\subsection*{7. Synthèse — Tableau de Référence}
+
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Notion} & \textbf{Définition} & \textbf{Comment prouver} & \textbf{Exemple clé} \\
+\midrule
+\textbf{Signature} & Types des paramètres et du retour & Notation $f : T_1 \to T_r$ & fact :  $\rightarrow$ \\
+\textbf{Précondition} & Propriété vraie AVANT l'appel & \texttt{assert}, \texttt{isinstance} & $n \geq 0$ \\
+\textbf{Postcondition} & Propriété vraie APRÈS l'appel & Expression logique sur le résultat & $\text{res} = n!$ \\
+\textbf{Correction partielle} & Si termine $\rightarrow$ résultat correct & Invariant de boucle & $I : s = \sum_{k=0}^{i-1}k$ \\
+\textbf{Terminaison} & L'algorithme s'arrête toujours & Variant décroissant dans espace bien fondé & $v = n - i$ \\
+\textbf{Correction totale} & Terminaison + Correction partielle & Variant + Invariant & pgcd, dichotomie \\
+\textbf{Récursivité} & Appel de la fonction par elle-même & Récurrence forte + variant récursif & fact, pgcd\_rec \\
+\bottomrule
+\end{tabular}
+\end{center}
+ 
+     FOOTER
+      cpgeacademy.org
+\section{Correction des algorithmes - Terminologie (text)) (copie)}
+ ============================================================
+     COURS 1-4 : Correction et Terminaison des Algorithmes
+     Compatible Moodle (styles 100\% inline, LaTeX MathJax)
+     ============================================================  HERO BANNER 
+\subsection*{Correction et Terminaison des Algorithme}
+ OBJECTIFS 
+\subsection*{Objectifs du cours}
+
+À l'issue de ce cours, vous serez capables de :
+
+\begin{itemize}
+  \item Établir formellement la \textbf{signature} d'une fonction Python et ses \textbf{préconditions / postconditions}
+  \item Définir rigoureusement la \textbf{terminaison} d'un algorithme
+  \item Utiliser la notion d'\textbf{espace bien fondé} pour justifier la terminaison
+  \item Distinguer \textbf{correction partielle} et \textbf{correction totale}
+  \item Prouver la terminaison à l'aide du \textbf{théorème du variant}
+  \item Construire et vérifier un \textbf{invariant de boucle} (initialisation, conservation, conclusion)
+  \item Prouver la correction d'un \textbf{programme récursif} par récurrence forte
+\end{itemize}
+ SECTION 1 : SPECIFICATION 
+\subsection*{1. Spécification d'une Fonction}
+
+\subsection*{1.1 Notion de signature}
+
+La \textbf{signature} d'une fonction décrit son \emph{interface contractuelle} : le nom, les types des paramètres et le type de la valeur retournée. En Python, cette information est exprimée grâce aux \textbf{annotations de type} introduites par la PEP 484 [3].
+Notation mathématique : \[ f : T_1 \times T_2 \times \cdots \times T_n \to T_r \] où $T_1, \ldots, T_n$ sont les types des paramètres et $T_r$ est le type du résultat.
+\textbf{Correspondance Python :} la syntaxe \texttt{param : type} et \texttt{-> type} traduit directement cette notation :
+\# Signature : maximum : int x int -> intdefmaximum(a : int, b : int) -> int :~~~~"""Retourne le plus grand de a et b."""~~~~if a >= b : return a~~~~return b
+\subsection*{1.2 Préconditions}
+
+Une \textbf{précondition} est une propriété logique que doivent vérifier les arguments \emph{avant} l'appel de la fonction. Si la précondition n'est pas satisfaite, le comportement de la fonction est \emph{indéfini}. En Python, les préconditions s'expriment avec \texttt{assert} et \texttt{isinstance} :
+defracine\_entiere(n : int) -> int :~~~~"""Retourne la partie entiere de la racine carree de n."""~~~~\# Preconditions :~~~~assert isinstance(n, int), "n doit etre un entier"~~~~assert n >= 0, "n doit etre positif ou nul"~~~~r = 0~~~~while (r + 1) ** 2 <= n :~~~~~~~~r += 1~~~~return rPrecondition formelle de racine\_entiere : \[ \text{Pre}(n) : \quad n \in \mathbb{Z} \;\wedge\; n \geq 0 \] Le domaine effectif est $\mathbb{N}$, et la signature precise est : $\text{racine\_entiere} : \mathbb{N} \to \mathbb{N}$.
+\subsection*{1.3 Postconditions}
+
+Une \textbf{postcondition} est une propriété que doit vérifier le résultat retourné \emph{après} l'appel, en supposant que la précondition était satisfaite.
+Postcondition de racine\_entiere : \[ \text{Post}(n,\, r) : \quad r^2 \leq n \;<\; (r+1)^2 \;\wedge\; r \in \mathbb{N} \] Autrement dit : $r = \lfloor \sqrt{n} \rfloor$.
+\subsection*{1.4 Tableau — Exemples de signatures}
+
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Fonction Python} & \textbf{Signature mathematique} & \textbf{Precondition} & \textbf{Postcondition} \\
+\midrule
+factorielle(n) & $\mathbb{N} \to \mathbb{N}$ & $n \geq 0$ & $\text{res} = n!$ \\
+division(a, b) & $\mathbb{Z} \times \mathbb{Z}^* \to \mathbb{Z}$ & $b \neq 0$ & $\text{res} = \lfloor a/b \rfloor$ \\
+recherche(T, x) & $\text{list} \times \mathbb{Z} \to \mathbb{B}$ & $T$ trie croissant & $\text{res} \Leftrightarrow x \in T$ \\
+pgcd(a, b) & $\mathbb{N}^* \times \mathbb{N}^* \to \mathbb{N}^*$ & $a > 0 \;\wedge\; b > 0$ & $\text{res} = \gcd(a,b)$ \\
+racine\_entiere(n) & $\mathbb{N} \to \mathbb{N}$ & $n \geq 0$ & $\text{res}^2 \leq n < (\text{res}+1)^2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+ SECTION 2 : TERMINAISON 
+\subsection*{2. Terminaison d'un Algorithme}
+
+\subsection*{2.1 Definition}
+Definition — TerminaisonOn dit qu'un algorithme termine pour une entree $x$ satisfaisant la precondition $\text{Pre}(x)$ si son execution produit un resultat en un nombre fini d'etapes de calcul.Un algorithme $A$ est dit terminant (par rapport a $\text{Pre}$) si : \[ \forall x \text{ tel que } \text{Pre}(x) \text{ est vraie}, \quad \text{l'execution de } A(x) \text{ produit un resultat en un nombre fini d'etapes.} \]
+Cette définition s'applique à \emph{toutes} les entrées satisfaisant la précondition — il ne suffit pas qu'un algorithme termine pour quelques cas particuliers. En Python, les situations de non-terminaison typiques sont :
+Exemples de non-terminaison :
+\begin{itemize}
+  \item \texttt{while True: pass} — boucle infinie inconditionnelle.
+  \item \texttt{def f(n): return f(n)} — recursion sans cas de base.
+  \item Un \texttt{while} dont la variable de controle n'est jamais modifiee dans le corps.
+  \item Un algorithme correct sur les valeurs positives mais divergeant pour les valeurs negatives (precondition non verifiee).
+\end{itemize}
+
+\subsection*{2.2 Espaces bien fondes}
+
+La notion d'espace bien fonde est l'outil mathematique central pour prouver la terminaison [1, 6].
+Definition — Espace bien fondeUn ensemble ordonne $(E, <)$ est dit bien fonde si toute suite strictement decroissante d'elements de $E$ est finie.Autrement dit : pour toute suite $(a_0, a_1, a_2, \ldots)$ avec \[ a_0 > a_1 > a_2 > \cdots \] la suite est necessairement finie — il existe un rang $N$ a partir duquel la suite s'arrete.
+Cette formulation est directement operationnelle : si a chaque etape d'un algorithme une quantite prend des valeurs \emph{strictement decroissantes} dans un espace bien fonde, alors ces valeurs forment une suite finie, donc l'algorithme s'arrete.
+Exemples d'espaces bien fondes :
+\begin{itemize}
+  \item $(\mathbb{N}, <)$ : les entiers naturels. Toute suite strictement decroissante d'entiers naturels est finie — elle atteint 0 et s'arrete.
+  \item Tout ensemble fini muni d'un ordre strict.
+  \item $(\mathbb{N}^k, <_{\text{lex}})$ : les tuples d'entiers naturels munis de l'ordre lexicographique.
+\end{itemize}
+Contre-exemples (non bien fondes) :
+\begin{itemize}
+  \item $(\mathbb{Z}, <)$ : la suite $0, -1, -2, -3, \ldots$ est strictement decroissante et \emph{infinie}.
+  \item $(\mathbb{Q}^+, <)$ : la suite $1, \tfrac{1}{2}, \tfrac{1}{4}, \tfrac{1}{8}, \ldots$ est strictement decroissante et infinie.
+\end{itemize}
+Lien avec le principe de bon ordre : L'espace $(\mathbb{N}, <)$ est bien fonde parce que tout sous-ensemble non vide de $\mathbb{N}$ admet un plus petit element. Une suite decroissante dans $\mathbb{N}$ ne peut donc pas etre infinie — elle serait minoreee par ce plus petit element, contradiction. C'est ce meme principe qui fonde la preuve par recurrence [4]. SECTION 3 : CORRECTION PARTIELLE / TOTALE 
+\subsection*{3. Correction Partielle et Correction Totale}
+
+\subsection*{3.1 Definitions}
+
+\textbf{Correction partielle}
+\par 
+\par Un algorithme $A$ est \emph{partiellement correct} par rapport a $(\text{Pre}, \text{Post})$ si :
+\par 
+\par \emph{Pour toute entree verifiant Pre, \textbf{si} l'algorithme termine, alors le resultat satisfait Post.}
+\par 
+\par \[ \text{Pre}(x) \;\wedge\; A(x){\downarrow} \;\Rightarrow\; \text{Post}(x,\, A(x)) \] ou $A(x){\downarrow}$ signifie « $A$ termine sur l'entree $x$ ».
+
+~
+
+\textbf{Correction totale}
+\par 
+\par Un algorithme $A$ est \emph{totalement correct} par rapport a $(\text{Pre}, \text{Post})$ si :
+\par 
+\par \emph{Pour toute entree verifiant Pre, l'algorithme \textbf{termine} et le resultat satisfait Post.}
+\par 
+\par \[ \text{Pre}(x) \;\Rightarrow\; A(x){\downarrow} \;\wedge\; \text{Post}(x,\, A(x)) \] 
+\par \[ \boxed{\text{Correction totale} = \text{Correction partielle} + \text{Terminaison}} \]
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+Remarque : Un algorithme peut etre partiellement correct sans etre totalement correct s'il ne termine pas pour certaines entrees valides. La correction partielle seule est donc insuffisante pour garantir l'utilite d'un algorithme.
+\subsection*{3.2 Strategie de preuve}
+
+On separe systematiquement les deux preuves [2] :
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Etape} & \textbf{Objectif} & \textbf{Outil} \\
+\midrule
+\textbf{1. Terminaison} & L'algorithme s'arrete pour toute entree valide & Variant dans un espace bien fonde \\
+\textbf{2. Correction partielle} & Si termine $\rightarrow$ resultat correct & Invariant de boucle (ou recurrence) \\
+\textbf{Conclusion} & Correction totale etablie & Etapes 1 + 2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{3.3 Exemple — Maximum de deux entiers}
+defmaximum(a : int, b : int) -> int :~~~~assert isinstance(a, int) and isinstance(b, int)~~~~if a >= b : return a~~~~else : return bSpecification :— Signature : $\text{maximum} : \mathbb{Z} \times \mathbb{Z} \to \mathbb{Z}$— Pre : $a \in \mathbb{Z} \wedge b \in \mathbb{Z}$ ~ (verifie par isinstance)— Post : $r \geq a \;\wedge\; r \geq b \;\wedge\; (r = a \vee r = b)$1. Terminaison : aucune boucle ni recursion. La fonction se termine toujours apres une instruction conditionnelle. \checkmark{}2. Correction partielle :— Cas $a \geq b$ : on retourne $a$. Alors $a \geq b$ et $a \geq a$, avec $r = a$. Post verifiee. \checkmark{}— Cas $a < b$ : on retourne $b$. Alors $b > a$ et $b \geq b$, avec $r = b$. Post verifiee. \checkmark{}Conclusion : correction totale. \checkmark{} SECTION 4 : THEOREME DU VARIANT 
+\subsection*{4. Theoreme du Variant — Preuve de Terminaison}
+
+\subsection*{4.1 Enonce du theoreme}
+Theoreme du Variant [1, 2]Soit la boucle while B: Corps. Soit $(E, <)$ un espace bien fonde.S'il existe une fonction $v$ — appelee variant ou fonction de terminaison — telle que :
+\begin{enumerate}
+  \item $v$ prend ses valeurs dans $E$ : pour tout etat $\sigma$ pendant l'execution, $v(\sigma) \in E$,
+  \item $v$ est \textbf{strictement decroissante} a chaque iteration : si $B$ est vraie et l'etat passe de $\sigma$ a $\sigma'$, alors $v(\sigma') < v(\sigma)$,
+\end{enumerate}
+
+Alors la suite $v(\sigma_0) > v(\sigma_1) > v(\sigma_2) > \cdots$ est une suite strictement decroissante dans $E$.Comme $E$ est bien fonde, toute suite strictement decroissante dans $E$ est finie.Donc la boucle termine en un nombre fini d'iterations.Cas pratique courant : on choisit $E = \mathbb{N}$. Le variant est un entier naturel qui decroit strictement a chaque tour. Comme toute suite decroissante d'entiers naturels est finie, la boucle termine.
+\subsection*{4.2 Methode — Comment trouver un variant ?}
+
+Le variant doit capturer l'idee de « travail restant ». Heuristiques pratiques :
+
+\begin{itemize}
+  \item \texttt{while i <= n} : essayer $v = n - i + 1$.
+  \item Boucle sur un intervalle $[g, d]$ : essayer $v = d - g + 1$.
+  \item Recursion sur $n$ : essayer $v = n$.
+  \item Algorithme d'Euclide : essayer $v = b$ (second argument).
+\end{itemize}
+
+\subsection*{4.3 Exemples de preuves de terminaison}
+ Exemple 1 
+\subsubsection*{Exemple 1 — Somme $\displaystyle\sum_{k=0}^{n} k$}
+s, i = 0, 0while i <= n :~~~~s += i~~~~i += 1Variant : $v = n - i + 1 \in \mathbb{N}$— Avant la boucle : $v = n + 1 \geq 1$. \checkmark{}— A chaque iteration : $i$ augmente de 1, donc $v$ diminue de 1.— La suite $(n+1, n, n-1, \ldots, 1, 0)$ est strictement decroissante dans $\mathbb{N}$, donc finie. \checkmark{}— Conclusion : la boucle termine apres exactement $n+1$ iterations. Exemple 2 
+\subsubsection*{Exemple 2 — Division euclidienne par soustractions}
+defquotient(a : int, b : int) -> int :~~~~assert a >= 0and b > 0~~~~r, q = a, 0~~~~while r >= b :~~~~~~~~r -= b~~~~~~~~q += 1~~~~return qVariant : $v = r \in \mathbb{N}$— Apres chaque iteration : $r' = r - b < r$ car $b > 0$. La suite des valeurs de $r$ est strictement decroissante dans $\mathbb{N}$. \checkmark{}— Toute telle suite est finie $\rightarrow$ la boucle termine. \checkmark{}— Conclusion : terminaison apres $\lfloor a/b \rfloor$ iterations. Exemple 3 
+\subsubsection*{Exemple 3 — Algorithme d'Euclide (PGCD)}
+defpgcd(a : int, b : int) -> int :~~~~assert a > 0and b > 0~~~~while b != 0 :~~~~~~~~a, b = b, a \% b~~~~return aVariant : $v = b \in \mathbb{N}$— Apres chaque iteration : le nouveau $b' = a \bmod b$. Or $0 \leq a \bmod b < b$, donc $b' < b$. La suite des valeurs de $b$ est strictement decroissante dans $\mathbb{N}$. \checkmark{}— Toute telle suite est finie $\rightarrow$ la boucle termine. \checkmark{}— La complexite est $O(\log \min(a,b))$ (theoreme de Lame [4]). Exemple 4 
+\subsubsection*{Exemple 4 — Recherche dichotomique}
+defdicho(T : list, x : int) -> bool :~~~~assert isinstance(T, list) \# Pre : T trie croissant~~~~g, d = 0, len(T) - 1~~~~while g <= d :~~~~~~~~m = (g + d) // 2~~~~~~~~if T[m] == x : returnTrue~~~~~~~~elif T[m] < x : g = m + 1~~~~~~~~else : d = m - 1~~~~returnFalseVariant : $v = d - g + 1 \in \mathbb{N}$ (taille de l'intervalle de recherche)— Cas $T[m] < x$ : $g' = m+1$, donc $v' = d - m \leq \lfloor v/2 \rfloor < v$. \checkmark{}— Cas $T[m] > x$ : $d' = m-1$, donc $v' = m - g \leq \lfloor v/2 \rfloor < v$. \checkmark{}— La suite des valeurs de $v$ est strictement decroissante dans $\mathbb{N}$, donc finie. \checkmark{}— Conclusion : terminaison en $O(\log_2 n)$ iterations. SECTION 5 : INVARIANTS 
+\subsection*{5. Invariants de Boucle — Correction Partielle}
+
+\subsection*{5.1 Definition et methode}
+Definition — Invariant de boucleUn invariant de boucle est une propriete logique $I$ portant sur les variables du programme, telle que :
+\begin{enumerate}
+  \item \textbf{Initialisation :} $I$ est vraie juste avant la premiere iteration.
+  \item \textbf{Conservation :} si $I$ est vraie au debut d'une iteration et que la condition $B$ est vraie, alors $I$ reste vraie apres le corps de la boucle.
+  \item \textbf{Conclusion :} quand la boucle s'arrete ($B$ fausse), la conjonction $I \wedge \neg B$ permet de deduire la postcondition Post.
+\end{enumerate}
+
+\subsection*{5.2 Exemple 1 — Somme des $n$ premiers entiers}
+s, i = 0, 0while i <= n :~~~~s += i~~~~i += 1Invariant : $\displaystyle I : s = \sum_{k=0}^{i-1} k = \frac{i(i-1)}{2}$1. Initialisation : avant la boucle, $s = 0$ et $i = 0$. \[\frac{0 \times (-1)}{2} = 0 = s \quad \checkmark\] 2. Conservation : supposons $I$ vraie et $i \leq n$. Apres l'iteration, $s' = s + i$ et $i' = i + 1$. \[s' = \frac{i(i-1)}{2} + i = \frac{i^2+i}{2} = \frac{i'(i'-1)}{2} \quad \checkmark\] 3. Conclusion : quand la boucle s'arrete, $i = n+1$ (car $i \leq n$ devient fausse). \[s = \frac{(n+1)n}{2} = \sum_{k=0}^{n} k \quad \checkmark\] La postcondition $s = \displaystyle\sum_{k=0}^{n} k$ est verifiee.
+\subsection*{5.3 Exemple 2 — Division euclidienne}
+r, q = a, 0while r >= b :~~~~r -= b~~~~q += 1Invariant : $I : a = q \cdot b + r \;\wedge\; r \geq 0$1. Initialisation : $q = 0, r = a$ $\rightarrow$ $0 \cdot b + a = a$ \checkmark{} et $r = a \geq 0$ (precondition). \checkmark{}2. Conservation : supposons $I$ vraie et $r \geq b$. Apres : $r' = r - b$, $q' = q + 1$. \[q'b + r' = (q+1)b + (r-b) = qb + r = a \quad \checkmark\] Et $r' = r - b \geq 0$ car $r \geq b$. \checkmark{}3. Conclusion : quand la boucle s'arrete, $r < b$ et $I$ est vraie. Donc : \[a = qb + r \text{ avec } 0 \leq r < b\] C'est la definition de la division euclidienne : $q = \lfloor a/b \rfloor$. \checkmark{}
+\subsection*{5.4 Exemple 3 — Recherche dichotomique}
+Invariant : $I : (x \in T) \Rightarrow (x \in T[g \mathbin{..} d])$(si $x$ est dans le tableau, il se trouve necessairement dans la tranche courante)1. Initialisation : $g = 0, d = n-1$ $\rightarrow$ la tranche est le tableau entier. \checkmark{}2. Conservation : soit $m = \lfloor(g+d)/2\rfloor$. Le tableau est trie.— Si $T[m] < x$ : tout element de $T[0..m]$ est $\leq T[m] < x$, donc $x \notin T[0..m]$. On pose $g' = m+1$. \checkmark{}— Si $T[m] > x$ : symetriquement, $d' = m-1$. \checkmark{}— Si $T[m] = x$ : retour immediat avec True. \checkmark{}3. Conclusion : quand $g > d$, l'intervalle est vide. Par l'invariant, $x \notin T$ $\rightarrow$ retourner False. \checkmark{} SECTION 6 : RECURSIVITE 
+\subsection*{6. Correction des Programmes Recursifs}
+
+\subsection*{6.1 Terminaison et variant recursif}
+
+Pour un programme recursif, on definit un \textbf{variant de recursion} : une quantite a valeurs dans un espace bien fonde $(E, <)$ qui decroit strictement a chaque appel recursif. La suite des valeurs formant une suite strictement decroissante dans $E$, elle est \textbf{finie} par definition de l'espace bien fonde — la recursion se termine donc necessairement.
+
+\subsection*{6.2 Correction par recurrence forte}
+Principe de recurrence forte [2]Pour prouver $\forall n \in \mathbb{N},\; P(n)$ :
+\begin{enumerate}
+  \item \textbf{Base :} prouver $P$ pour tous les cas de base (ex. $n = 0$ ou $n = 1$).
+  \item \textbf{Heredite :} supposer $P(k)$ vraie pour tout $k < n$ (hypothese de recurrence forte), puis prouver $P(n)$ en utilisant cette hypothese.
+\end{enumerate}
+
+\subsection*{6.3 Exemple 1 — Factorielle recursive}
+deffact(n : int) -> int :~~~~assert isinstance(n, int) and n >= 0~~~~if n == 0 : return1~~~~return n * fact(n - 1)Terminaison : Variant $v = n \in \mathbb{N}$. L'appel recursif utilise $n-1 < n$. La suite $(n, n-1, \ldots, 1, 0)$ est strictement decroissante dans $\mathbb{N}$, donc finie. \checkmark{}Correction partielle (recurrence forte sur $n$) :— Base $(n=0)$ : fact(0) retourne 1 = $0!$. \checkmark{}— Heredite : supposons que fact(k) retourne $k!$ pour tout $k < n$. En particulier, fact(n-1) retourne $(n-1)!$. Donc : \[\text{fact}(n) = n \times (n-1)! = n! \quad \checkmark\]
+\subsection*{6.4 Exemple 2 — PGCD recursif}
+defpgcd\_rec(a : int, b : int) -> int :~~~~assert a > 0and b >= 0~~~~if b == 0 : return a~~~~return pgcd\_rec(b, a \% b)Terminaison : Variant $v = b \in \mathbb{N}$. A chaque appel, le nouveau second argument est $a \bmod b < b$. La suite des valeurs est strictement decroissante dans $\mathbb{N}$, donc finie. \checkmark{}Correction partielle (recurrence sur $b$) :— Base $(b=0)$ : retourne $a = \gcd(a, 0)$. \checkmark{}— Heredite : supposons que pgcd\_rec(b, a \% b) retourne $\gcd(b,\, a \bmod b)$.La propriete fondamentale de l'algorithme d'Euclide donne : \[\gcd(a, b) = \gcd(b,\; a \bmod b)\] Donc pgcd\_rec(a, b) retourne $\gcd(a, b)$. \checkmark{}
+\subsection*{6.5 Exemple 3 — Suite de Fibonacci}
+deffib(n : int) -> int :~~~~assert isinstance(n, int) and n >= 0~~~~if n <= 1 : return n~~~~return fib(n - 1) + fib(n - 2)Terminaison : Variant $v = n \in \mathbb{N}$. Les deux appels utilisent $n-1 < n$ et $n-2 < n$. Leurs suites de valeurs sont strictement decroissantes dans $\mathbb{N}$, donc finies. \checkmark{}Correction partielle (recurrence forte sur $n$) :— Bases :fib(0) retourne 0 = $F_0$ \checkmark{} ; fib(1) retourne 1 = $F_1$. \checkmark{}— Heredite $(n \geq 2)$ : par hypothese forte, fib(n-1) retourne $F_{n-1}$ et fib(n-2) retourne $F_{n-2}$. Donc : \[\text{fib}(n) = F_{n-1} + F_{n-2} = F_n \quad \checkmark\] Note : cet algorithme est correct mais de complexite $O(\varphi^n)$ ou $\varphi = \frac{1+\sqrt{5}}{2} \approx 1{,}618$. La version iterative ou memoïsee est preferee en pratique [5]. SECTION 7 : JEUX DE TESTS 
+\subsection*{7. Jeux de Tests}
+
+\subsection*{7.1 Strategie}
+
+\begin{itemize}
+  \item \textbf{Cas nominaux} : entrees typiques dans le domaine de definition.
+  \item \textbf{Cas limites} : valeurs aux bords du domaine ($0, 1$, valeurs maximales).
+  \item \textbf{Cas degéneres} : tableau vide, un seul element, doublons.
+  \item \textbf{Precondition violee} : verifier que les \texttt{assert} declenchent bien une \texttt{AssertionError}.
+\end{itemize}
+
+\subsection*{7.2 Exemple — Tests pour \texttt{racine\_entiere}}
+\# Cas nominauxassert racine\_entiere(9) == 3\# carre parfaitassert racine\_entiere(16) == 4\# carre parfaitassert racine\_entiere(15) == 3\# floor(sqrt(15)) = 3\# Cas limitesassert racine\_entiere(0) == 0assert racine\_entiere(1) == 1\# Precondition violee (doit lever AssertionError)try:~~~~racine\_entiere(-1)~~~~assertFalse, "Aurait du lever AssertionError"except AssertionError: pass\# OKtry:~~~~racine\_entiere(2.5)~~~~assertFalse, "Aurait du lever AssertionError"except AssertionError: pass\# OK SECTION 8 : SYNTHESE 
+\subsection*{8. Synthese — Tableau de Reference}
+
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Notion} & \textbf{Definition cle} & \textbf{Outil de preuve} & \textbf{Exemple} \\
+\midrule
+\textbf{Signature} & Types des param. et du retour & Annotations Python & $\text{fact}:\mathbb{N}\to\mathbb{N}$ \\
+\textbf{Precondition} & Propriete vraie AVANT l'appel & \texttt{assert}, \texttt{isinstance} & $n \geq 0$ \\
+\textbf{Postcondition} & Propriete vraie APRES l'appel & Expression logique sur res & $\text{res} = n!$ \\
+\textbf{Terminaison} & Arret en un nb fini d'etapes & Variant dans $(\mathbb{N},<)$ & $v = n - i$ \\
+\textbf{Espace bien fonde} & Toute suite decroissante est finie & Principe de bon ordre & $(\mathbb{N}, <)$ \\
+\textbf{Correction partielle} & Si termine $\rightarrow$ resultat correct & Invariant de boucle (3 etapes) & $I: s = \sum_{k=0}^{i-1}k$ \\
+\textbf{Correction totale} & Terminaison + Correction partielle & Variant + Invariant & pgcd, dichotomie \\
+\textbf{Recursivite} & Appel de la fonction par elle-meme & Recurrence forte + variant recursif & fact, pgcd\_rec \\
+\bottomrule
+\end{tabular}
+\end{center}
+ SECTION 9 : REFERENCES 
+\subsection*{References Bibliographiques}
+
+\begin{enumerate}
+  \item \textbf{Aho, A. V., Hopcroft, J. E., \& Ullman, J. D.} (1974).
+\par \emph{The Design and Analysis of Computer Algorithms.}
+\par Addison-Wesley. — Reference fondatrice sur la correction et la complexite des algorithmes.
+  \item \textbf{Cormen, T. H., Leiserson, C. E., Rivest, R. L., \& Stein, C.} (2022).
+\par \emph{Introduction to Algorithms} (4e ed.).
+\par MIT Press. — Invariants de boucle, variants et preuves de correction (chapitres 2 et 31).
+  \item \textbf{Van Rossum, G., Lehtosalo, J., \& Langa, L.} (2014).
+\par \emph{PEP 484 — Type Hints.}
+\par Python Enhancement Proposals. Disponible sur : https://peps.python.org/pep-0484/ — Specification officielle des annotations de type Python.
+  \item \textbf{Knuth, D. E.} (1997).
+\par \emph{The Art of Computer Programming, Vol. 2 : Seminumerical Algorithms} (3e ed.).
+\par Addison-Wesley. — Algorithme d'Euclide et theoreme de Lame (section 4.5.2).
+  \item \textbf{Dasgupta, S., Papadimitriou, C., \& Vazirani, U.} (2006).
+\par \emph{Algorithms.}
+\par McGraw-Hill. — Introduction accessible aux preuves de terminaison et de correction, avec exemples Python-compatibles.
+  \item \textbf{Winskel, G.} (1993).
+\par \emph{The Formal Semantics of Programming Languages.}
+\par MIT Press. — Traitement rigoureux des espaces bien fondes, des variants et de l'ordre partiel (chapitre 2).
+  \item \textbf{Python Software Foundation.} (2024).
+\par \emph{Built-in Functions — assert statement.}
+\par Documentation officielle Python 3. Disponible sur : https://docs.python.org/3/reference/simple\_stmts.html\#assert
+\end{enumerate}
+ FOOTER 
+\section{Correction et Terminaison : La Terminologie}
+
+Avant d'aborder la preuve rigoureuse d'un algorithme, il est essentiel de définir les concepts fondamentaux qui structurent sa conception et son analyse. Cette première partie traite de la \textbf{signature}, de la \textbf{spécification} et des notions de \textbf{correction}.
+
+\subsection*{1. Signature d'une fonction}
+
+Établir la signature d'une fonction ou d'un algorithme revient à définir son identité technique. Elle comprend :
+
+\begin{itemize}
+  \item Le \textbf{nom} de la fonction.
+  \item La liste des \textbf{arguments} (paramètres formels) avec leurs \textbf{types} respectifs.
+  \item Le \textbf{type} de la valeur renvoyée par la fonction.
+\end{itemize}
+
+\textbf{Exemple :} Pour une fonction calculant le PGCD de deux entiers, la signature s'écrit : \texttt{pgcd(a: int, b: int) -> int}.
+
+\subsection*{2. Spécification d'un algorithme}
+
+La spécification est un contrat entre le concepteur et l'utilisateur. Elle précise:
+
+\begin{itemize}
+  \item La \textbf{signature} de la fonction.
+  \item Les \textbf{pré-conditions} : les propriétés que les arguments doivent impérativement vérifier pour que l'algorithme fonctionne correctement (données acceptables).
+  \item Les \textbf{post-conditions} : les propriétés vérifiées par la valeur de sortie (résultat attendu).
+\end{itemize}
+
+\textbf{\emph{} Exemple de spécification (PGCD) :}
+
+\begin{itemize}
+  \item \textbf{Signature :} \texttt{pgcd(a: int, b: int) -> int}.
+  \item \textbf{Pré-condition :} $(a, b \in \mathbb{N})$ tel que $(a \ge b \wedge b > 0) \vee (b \ge a \wedge a > 0)$.
+  \item \textbf{Post-condition :} La valeur renvoyée est le PGCD de $a$ et $b$.
+\end{itemize}
+
+\subsection*{3. Notions de Correction et de Terminaison}
+
+Un algorithme est jugé sur sa capacité à fournir une réponse exacte dans un délai raisonnable.
+
+\textbf{Concept}
+
+\textbf{Définition}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\textbf{Terminaison}
+
+On dira qu'un algorithme $\mathcal{A}$ termine sur un ensemble d'entrées $E$ si, pour toute donnée $x \in E$, la suite des états de la machine lors de l'exécution de $\mathcal{A}(x)$ est \textbf{finie}.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\textbf{Correction Partielle}
+
+On dit qu'un programme (ou un algorithme) P est~\textbf{partiellement correct} par rapport à une pré-condition $\phi$ (entrée) et une post-condition $\psi$ (sortie) si :
+
+Pour toute donnée d'entrée satisfaisant la pré-condition $\phi$, \textbf{si} l'exécution de P~ se termine, alors l'état final de la mémoire satisfait la post-condition $\psi$.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\textbf{Correction Totale}
+
+C'est la conjonction de la \textbf{Terminaison} et de la \textbf{Correction Partielle}.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{4. Implémentation des pré-conditions en Python}
+
+Pour s'assurer du respect des pré-conditions lors de l'exécution, on utilise principalement l'instruction \texttt{assert}:
+
+\begin{itemize}
+  \item \texttt{assert isinstance(variable, type)} : Vérifie le type de la donnée.
+  \item \texttt{assert type(variable) == type} : Alternative pour la vérification de type.
+  \item \texttt{assert condition\_logique} : Vérifie une propriété mathématique (ex: \texttt{n > 0}).
+\end{itemize}
+
+\section{Correction des algorithmes - Terminaison des fonctions iteratives (Védio)}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://player.vimeo.com/video/1009219580}
+\end{videobox}
+
+\section{Correction des algorithmes - Terminaison des fonctions iteratives (copie)}
+
+La \textbf{terminaison} garantit qu'un algorithme produit un résultat en temps fini.
+
+Pour les structures de contrôle simples (\texttt{if}, \texttt{for}), la terminaison est souvent triviale.
+
+Le défi majeur réside dans la boucle~\texttt{while}, dont le nombre d'itérations n'est pas connu à l'avance.
+
+\subsection*{1. Les Ensembles Bien Fondés}
+
+Pour prouver qu'une boucle s'arrête, nous utilisons la notion mathématique d'\textbf{ensemble bien fondé}.
+
+Un ensemble muni d'une relation d'ordre est dit \textbf{bien fondé} s'il ne contient aucune suite infinie strictement décroissante.
+
+Autrement dit, toute descente finit par atteindre un élément minimal.
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Type} & \textbf{Exemples d'ensembles} \\
+\midrule
+\textbf{Bien fondés} & $(\mathbb{N}, <)$ : On ne peut pas descendre en dessous de ( 0 ).
+$(\mathbb{N}^2, <_{lex})$ : L'ordre lexicographique sur les couples d'entiers. \\
+\textbf{Non bien fondés} & $(\mathbb{Z}, <)$ : On peut descendre indéfiniment vers $-\infty$.
+$(\mathbb{R}^+, <)$ : Entre deux nombres, il y en a toujours un autre $ex: ( 1, 0.5, 0.25, \dots )$. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{2. Le Variant de Boucle}
+
+Un \textbf{variant de boucle} est une quantité (souvent une expression mathématique faisant intervenir les variables de la boucle) qui possède deux propriétés cruciales :
+
+\begin{itemize}
+  \item Elle appartient à un ensemble bien fondé (généralement $\mathbb{N} )$.
+  \item Elle \textbf{décroît strictement} à chaque itération de la boucle.
+\end{itemize}
+Exemple (Algorithme du PGCD) :
+\begin{lstlisting}
+while v != 0: # Boucle avec v > 0 
+        u, v = v, u % v # Le reste u % v est strictement inférieur à v 
+      
+\end{lstlisting}
+
+Ici, la valeur \texttt{v} est un variant de boucle dans $(\mathbb{N}, <)$. Comme elle diminue strictement et reste positive, elle atteindra forcément $0$.
+
+\subsection*{3. Théorèmes de Terminaison}
+
+L'utilisation des variants permet d'énoncer les règles fondamentales de la preuve de terminaison :
+
+\textbf{Théorème 1 :} Si une boucle admet un variant de boucle (dans un ensemble bien fondé), alors le nombre de passages dans cette boucle est \textbf{fini}.
+
+\textbf{Théorème 2 :} Si, dans une fonction itérative, \textbf{chaque boucle} possède un variant, alors l'algorithme complet se termine.
+
+\textbf{Attention :} Si un algorithme ne respecte pas ces critères, il peut entrer dans une boucle infinie. C'est le cas célèbre de la suite de \textbf{Syracuse}, pour laquelle la terminaison n'a toujours pas été prouvée mathématiquement pour tout $n$.
+
+\section{Démonstration des Théorèmes (facultatives)}
+ ============================================================
+     COLLER CE BLOC DANS L'ÉDITEUR MOODLE (mode HTML / source)
+     Tous les styles sont inline — aucune feuille CSS externe
+     ============================================================  HEADER 
+\subsection*{La Terminaison des Fonctions Itératives}
+ INTRO  ===== SECTION 3 ===== 
+\subsection*{~Théorèmes de Terminaison}
+ Théorème 1 Théorème 1 : Si une boucle admet un variant de boucle (dans un ensemble bien fondé), alors le nombre de passages dans cette boucle est fini. ===== DÉMONSTRATION ===== 
+\subsection*{Démonstration du Théorème 1}
+
+Méthode : raisonnement par l'absurde ~\ensuremath{\cdot}~ Principe de descente infinie
+ Hypothèses 
+H
+
+\textbf{Hypothèses.} Soit $(E, \prec)$ un ensemble bien fondé et $v$ un variant de boucle à valeurs dans $E$. On note $v_k$ la valeur du variant après le $k$-ième passage dans la boucle.
+Par définition du variant, à chaque passage :
+\[v_{k+1} \prec v_k \quad \text{pour tout } k \geq 0\]
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+ Étape 1 
+1
+
+\textbf{Supposons par l'absurde} que la boucle s'exécute un nombre \emph{infini} de fois.
+On obtient alors une suite infinie de valeurs :
+\[v_0 \succ v_1 \succ v_2 \succ \cdots \succ v_k \succ \cdots\]
+Cette suite est \textbf{strictement décroissante} dans $E$ et est supposée infinie.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+ Étape 2 
+2
+
+\textbf{Application de la définition de bien fondé.}
+Par hypothèse, $(E, \prec)$ est un ensemble bien fondé. Or la définition même d'un ensemble bien fondé stipule que :
+\[\text{Toute suite strictement décroissante dans } E \text{ est finie.}\]
+La suite $(v_k)_{k \geq 0}$ ne peut donc pas être infinie.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+ Étape 3 
+3
+
+\textbf{Contradiction.} On aboutit à :
+\[(v_k) \text{ est à la fois infinie (par hypothèse) et finie (par bien fondé).}\]
+C'est impossible.  Contradiction
+L'hypothèse d'un nombre infini de passages est donc \textbf{réfutée}.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+ Conclusion 
+\textbf{Conclusion.} Toute boucle admettant un variant à valeurs dans un ensemble bien fondé $(E, \prec)$ s'exécute un nombre \textbf{fini} de fois. Le Théorème 1 est démontré.
+ Note 
+Note Ce résultat est une instance du \emph{principe de descente infinie} attribué à Fermat, reformulé dans le cadre des ordres bien fondés (Noether, ordres de terminaison en réécriture).
+ Théorème 2  ============================================================
+     COLLER CE BLOC DANS L'ÉDITEUR MOODLE (mode HTML / source)
+     Tous les styles sont inline — aucune feuille CSS externe
+     ============================================================  HEADER 
+\subsection*{~}
+
+\subsection*{Démonstration du Théorème 2}
+
+Terminaison d'une fonction itérative à variants multiples
+ ÉNONCÉ Théorème 2 : Si, dans une fonction itérative, chaque boucle possède un variant de boucle (dans un ensemble bien fondé), alors l'algorithme complet se termine. MÉTHODE Méthode : La preuve procède par décomposition structurelle de l'algorithme. On montre que chaque boucle termine individuellement (via le Théorème 1), puis on conclut sur l'ensemble de l'algorithme par une borne globale finie. DIVIDER 
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+ ===== DÉMONSTRATION ===== 
+\subsection*{Preuve formelle}
+
+Décomposition structurelle ~\ensuremath{\cdot}~ Application itérée du Théorème 1
+ HYPOTHÈSES 
+H
+
+\textbf{Hypothèses.}
+Soit un algorithme itératif $\mathcal{A}$ contenant $n \in \mathbb{N}$ boucles $\mathcal{B}_1, \mathcal{B}_2, \dots, \mathcal{B}_n$.
+Pour chaque boucle $\mathcal{B}_i$, on dispose d'un variant $v_i$ tel que :
+
+$v_i$ prend ses valeurs dans un ensemble bien fondé $(E_i,\, \prec_i)$,
+$v_i$ \textbf{décroît strictement} à chaque passage dans $\mathcal{B}_i$.
+
+\textbf{Objectif :} montrer que $\mathcal{A}$ produit un résultat en un nombre fini d'opérations.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+ ÉTAPE 1 
+1
+
+\textbf{Chaque boucle termine individuellement (Théorème 1).}
+Soit $\mathcal{B}_i$ une boucle quelconque de $\mathcal{A}$. Par hypothèse, elle admet le variant $v_i$ à valeurs dans l'ensemble bien fondé $(E_i, \prec_i)$.
+D'après le \textbf{Théorème 1}, toute boucle admettant un tel variant s'exécute un nombre fini de fois. Notons $N_i \in \mathbb{N}$ ce nombre de passages :
+\[\forall\, i \in \{1, \dots, n\},\quad \mathcal{B}_i \;\text{ s'exécute exactement }\; N_i \;<\; +\infty \;\text{ fois.}\]
+Ce résultat s'applique à \emph{chacune} des $n$ boucles de $\mathcal{A}$.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+ ÉTAPE 2 
+2
+
+\textbf{Les instructions hors boucles terminent trivialement.}
+En dehors des boucles, l'algorithme $\mathcal{A}$ ne contient que des \textbf{instructions élémentaires} : affectations, tests conditionnels (\texttt{if}), appels à des sous-routines supposées terminantes.
+Chacune de ces instructions s'exécute en un nombre fini et borné d'opérations. Notons $C_0 \in \mathbb{N}$ leur coût total cumulé.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+ ÉTAPE 3 
+3
+
+\textbf{Borne globale finie sur l'exécution de $\mathcal{A}$.}
+Notons $C_i \in \mathbb{N}$ le coût d'un seul passage dans la boucle $\mathcal{B}_i$ (en nombre d'opérations élémentaires). Le coût total de l'algorithme $\mathcal{A}$ est majoré par :
+\[T_{\mathcal{A}} \;\leq\; C_0 \;+\; \sum_{i=1}^{n} N_i \cdot C_i\]
+Chaque terme de cette somme est fini : $C_0 < +\infty$, et pour tout $i$, $N_i < +\infty$ (étape 1) et $C_i < +\infty$. La somme d'un nombre fini de termes finis est donc elle-même \textbf{finie} :
+\[T_{\mathcal{A}} \;\leq\; C_0 + \sum_{i=1}^{n} N_i \cdot C_i \;<\; +\infty\]
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+ ÉTAPE 4 : CONTRADICTION / CLÔTURE 
+4
+
+\textbf{L'algorithme $\mathcal{A}$ se termine.}
+Puisque $T_{\mathcal{A}} < +\infty$, l'algorithme effectue un nombre borné d'opérations élémentaires. Il ne peut donc \emph{pas} boucler indéfiniment : après au plus $T_{\mathcal{A}}$ opérations, $\mathcal{A}$ atteint son instruction finale et produit un résultat.
+Ceci vaut pour \textbf{toute} entrée vérifiant les hypothèses du théorème.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+ CONCLUSION 
+\textbf{Conclusion.} Sous l'hypothèse que chaque boucle $\mathcal{B}_i$ de $\mathcal{A}$ admet un variant dans un ensemble bien fondé, le coût total $T_{\mathcal{A}}$ est fini. L'algorithme \textbf{se termine} pour toute entrée. Le Théorème 2 est démontré.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+ NOTE 
+Note Le Théorème 2 est une \emph{conséquence directe} du Théorème 1 appliqué à chaque boucle. La suite de \textbf{Syracuse} illustre les limites : sans variant prouvable, la terminaison reste un problème ouvert — l'un des plus célèbres en mathématiques.
+ FIN DU BLOC À COLLER DANS MOODLE 
+\section{Correction des algorithmes - Terminaison des fonctions récursives}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://player.vimeo.com/video/1006624472}
+\end{videobox}
+
+\section{Correction des algorithmes - Correction partielle}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://player.vimeo.com/video/1006620284}
+\end{videobox}
+
+\section{Correction des algorithmes - Correction totale (etude de cas)}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://player.vimeo.com/video/1009223724}
+\end{videobox}
+
+\section*{Ressources et activit\'es associ\'ees}
+\begin{itemize}
+  \item Livre - Correction et Terminaison cours complet
+  \item Ressource - TD Terminaison et Correction
+  \item H5P interactif - La ccorrection et terminaison
+  \item Quiz - Test 2
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>Exercices 13. Algorithmes de recherches - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="https://elhadiq.github.io/sup/exercices/13-algorithmes-de-recherches.html" rel="canonical"/><meta content="Algorithmes de recherches — Partie III - Algorithmique · Chapitre 13 · Fiche d'exercices. 8 exercices corriges · difficulte croissante." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="Exercices 13. Algorithmes de recherches - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Algorithmes de recherches — Partie III - Algorithmique · Chapitre 13 · Fiche d'exercices. 8 exercices corriges · difficulte croissante." property="og:description"/><meta content="https://elhadiq.github.io/sup/exercices/13-algorithmes-de-recherches.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Fiche d'exercices</div><span class="course-code">Programme officiel</span></div></header>
+<section class="lesson-hero"><div class="container"><div class="lesson-label">Partie III - Algorithmique · Chapitre 13 · Fiche d'exercices</div><h1>Algorithmes de recherches</h1><div class="lesson-sub">8 exercices corriges · difficulte croissante</div></div></section>
+<main class="lesson-content">
+<p>Toute fonction dichotomique demandee devra etre accompagnee de son variant, de son invariant,
+et testee contre une version naive sur des donnees aleatoires.</p>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 1</span><strong>Derouler la dichotomie</strong><span class="diff d1">Application</span></div>
+<p>Soit <code>t = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]</code> (10 elements, triee).</p>
+<ol>
+<li>Derouler la recherche dichotomique de 23 : donner \((g, d, m)\) a chaque etape.</li>
+<li>Meme chose pour 4 (absent).</li>
+<li>Combien de comparaisons au maximum pour cette liste ? Justifier.</li>
+<li>Quelles valeurs sont trouvees en une seule comparaison ? En deux ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1. Recherche de 23.</strong></p>
+<table>
+<thead><tr><th>Etape</th><th>g</th><th>d</th><th>m</th><th>t[m]</th><th>Decision</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>0</td><td>9</td><td>4</td><td>16</td><td>16 &lt; 23 : g = 5</td></tr>
+<tr><td>2</td><td>5</td><td>9</td><td>7</td><td>56</td><td>56 &gt; 23 : d = 6</td></tr>
+<tr><td>3</td><td>5</td><td>6</td><td>5</td><td>23</td><td><strong>trouve</strong></td></tr>
+</tbody></table>
+<p>3 comparaisons, contre 6 pour une recherche sequentielle.</p>
+<p><strong>2. Recherche de 4.</strong></p>
+<table>
+<thead><tr><th>Etape</th><th>g</th><th>d</th><th>m</th><th>t[m]</th><th>Decision</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>0</td><td>9</td><td>4</td><td>16</td><td>16 &gt; 4 : d = 3</td></tr>
+<tr><td>2</td><td>0</td><td>3</td><td>1</td><td>5</td><td>5 &gt; 4 : d = 0</td></tr>
+<tr><td>3</td><td>0</td><td>0</td><td>0</td><td>2</td><td>2 &lt; 4 : g = 1</td></tr>
+<tr><td>4</td><td>1</td><td>0</td><td>—</td><td>—</td>
+<td>g &gt; d : <strong>absent</strong>, on renvoie \(-1\)</td></tr>
+</tbody></table>
+<p><strong>3.</strong> Au plus \(\lfloor\log_2 10\rfloor + 1 = 4\) comparaisons. L'arbre de
+decision de la dichotomie sur 10 elements a une hauteur de 3, donc au plus 4 noeuds sur un
+chemin.</p>
+<p><strong>4.</strong> Une seule comparaison : \(t[4] = 16\), l'element median. Deux
+comparaisons : \(t[1] = 5\) et \(t[7] = 56\), les medians des deux moities. Trois :
+\(t[0], t[2], t[5], t[8]\). Quatre : \(t[3], t[6], t[9]\). On reconnait les niveaux de l'arbre de
+decision.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 2</span><strong>Implementer et valider la dichotomie</strong><span class="diff d2">Entrainement</span></div>
+<ol>
+<li>Ecrire <code>dichotomie(t, v)</code> renvoyant l'indice ou \(-1\).</li>
+<li>La tester exhaustivement contre la recherche sequentielle sur des listes triees
+aleatoires, valeurs presentes et absentes.</li>
+<li>Ecrire une version qui compte les comparaisons ; verifier experimentalement la borne
+\(\lfloor\log_2 n\rfloor + 1\).</li>
+<li>Que se passe-t-il si l'on applique la dichotomie a une liste non triee ? Donner un
+contre-exemple explicite.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">import random
+from math import log2, floor
+
+def dichotomie(t, v):
+    """Indice de v dans la liste triee t, ou -1."""
+    g, d = 0, len(t) - 1
+    while g &lt;= d:
+        m = (g + d) // 2
+        if t[m] == v:
+            return m
+        if t[m] &lt; v:
+            g = m + 1
+        else:
+            d = m - 1
+    return -1
+
+def dichotomie_comptee(t, v):
+    g, d, n = 0, len(t) - 1, 0
+    while g &lt;= d:
+        m = (g + d) // 2
+        n += 1
+        if t[m] == v:
+            return m, n
+        if t[m] &lt; v:
+            g = m + 1
+        else:
+            d = m - 1
+    return -1, n
+
+# 2. validation exhaustive
+for _ in range(500):
+    n = random.randint(0, 30)
+    t = sorted(random.sample(range(100), n))
+    for v in range(100):
+        i = dichotomie(t, v)
+        if v in t:
+            assert i &gt;= 0 and t[i] == v
+        else:
+            assert i == -1
+print("dichotomie validee")
+
+# 3. borne sur le nombre de comparaisons
+for n in (10, 100, 1000, 10**5):
+    t = list(range(0, 2*n, 2))
+    pire = max(dichotomie_comptee(t, v)[1] for v in range(0, 2*n))
+    print(f"n = {n:&gt;7} : pire cas = {pire}, borne = {floor(log2(n)) + 1}")</code></pre>
+<pre><code>n =      10 : pire cas = 4, borne = 4
+n =     100 : pire cas = 7, borne = 7
+n =    1000 : pire cas = 10, borne = 10
+n =  100000 : pire cas = 17, borne = 17</code></pre>
+<p><strong>4.</strong> Sur une liste non triee, l'invariant « si \(v\) est present, il est dans
+\(t[g..d]\) » est faux : rien ne garantit que les elements a gauche de \(m\) soient inferieurs a
+\(t[m]\).</p>
+<pre><code class="language-python">t = [5, 1, 9, 3, 7]        # non triee
+print(dichotomie(t, 1))    # -1 : pourtant 1 est present a l'indice 1 !
+# etape 1 : m = 2, t[2] = 9 &gt; 1 donc d = 1
+# etape 2 : m = 0, t[0] = 5 &gt; 1 donc d = -1
+# g &gt; d : la fonction conclut a tort que 1 est absent</code></pre>
+<p>L'algorithme ne <em>detecte pas</em> l'erreur : il renvoie une reponse fausse silencieusement.
+C'est pourquoi la precondition doit etre documentee, et eventuellement verifiee par un
+<code>assert</code> en phase de mise au point (au prix d'un cout \(\Theta(n)\), qui annule
+l'interet de la dichotomie — donc a retirer en production).</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 3</span><strong>Premiere et derniere occurrence</strong><span class="diff d2">Entrainement</span></div>
+<p>Recherche de bornes dans une liste triee avec doublons.</p>
+<ol>
+<li>Ecrire <code>premiere_occurrence(t, v)</code> et <code>derniere_occurrence(t, v)</code>, en
+\(\Theta(\log n)\).</li>
+<li>En deduire <code>compte(t, v)</code> en \(\Theta(\log n)\).</li>
+<li>Ecrire <code>position_insertion(t, v)</code> : l'indice ou inserer \(v\) sans rompre le
+tri.</li>
+<li>Comparer avec le module <code>bisect</code>.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">import bisect, random
+
+def premiere_occurrence(t, v):
+    """Plus petit indice i tel que t[i] == v, ou -1. Theta(log n)."""
+    g, d, res = 0, len(t) - 1, -1
+    while g &lt;= d:
+        m = (g + d) // 2
+        if t[m] == v:
+            res = m                # candidat trouve, mais on continue A GAUCHE
+            d = m - 1
+        elif t[m] &lt; v:
+            g = m + 1
+        else:
+            d = m - 1
+    return res
+
+def derniere_occurrence(t, v):
+    """Plus grand indice i tel que t[i] == v, ou -1."""
+    g, d, res = 0, len(t) - 1, -1
+    while g &lt;= d:
+        m = (g + d) // 2
+        if t[m] == v:
+            res = m
+            g = m + 1              # on continue A DROITE
+        elif t[m] &lt; v:
+            g = m + 1
+        else:
+            d = m - 1
+    return res
+
+def compte(t, v):
+    """Nombre d'occurrences de v. Theta(log n)."""
+    p = premiere_occurrence(t, v)
+    if p == -1:
+        return 0
+    return derniere_occurrence(t, v) - p + 1
+
+def position_insertion(t, v):
+    """Indice ou inserer v en preservant le tri (a gauche des egaux)."""
+    g, d = 0, len(t)
+    while g &lt; d:
+        m = (g + d) // 2
+        if t[m] &lt; v:
+            g = m + 1
+        else:
+            d = m
+    return g
+
+t = [1, 3, 3, 3, 3, 7, 9, 9]
+assert premiere_occurrence(t, 3) == 1
+assert derniere_occurrence(t, 3) == 4
+assert compte(t, 3) == 4 and compte(t, 5) == 0
+assert position_insertion(t, 5) == 5
+
+for _ in range(500):
+    u = sorted(random.choices(range(10), k=random.randint(0, 25)))
+    for v in range(11):
+        assert compte(u, v) == u.count(v)
+        assert position_insertion(u, v) == bisect.bisect_left(u, v)
+print("recherche de bornes validee")</code></pre>
+<p>L'astuce commune est de <strong>ne pas s'arreter</strong> a la premiere occurrence trouvee :
+on memorise le candidat dans <code>res</code> et l'on poursuit la dichotomie du cote voulu. Le
+nombre de tours reste \(\Theta(\log n)\).</p>
+<p><strong>4.</strong> Le module standard offre :</p>
+<ul>
+<li><code>bisect.bisect_left(t, v)</code> : premier indice \(i\) avec \(t[i] \ge v\) — identique a
+<code>position_insertion</code> ;</li>
+<li><code>bisect.bisect_right(t, v)</code> : premier indice avec \(t[i] &gt; v\) ;</li>
+<li><code>bisect.insort(t, v)</code> : insere en preservant le tri (\(\Theta(\log n)\) pour la
+recherche, mais \(\Theta(n)\) pour le decalage).</li>
+</ul>
+<pre><code class="language-python">n = bisect.bisect_right(t, 3) - bisect.bisect_left(t, 3)     # 4 occurrences</code></pre>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 4</span><strong>Racines entieres exactes</strong><span class="diff d3">Approfondissement</span></div>
+<p>Dichotomie sur une propriete monotone.</p>
+<ol>
+<li>Ecrire <code>racine_entiere(n)</code> : plus grand \(k\) tel que \(k^2 \le n\), sans
+<code>sqrt</code>.</li>
+<li>Ecrire <code>racine_pieme(n, p)</code>.</li>
+<li>Ecrire <code>log_entier(n, b)</code> : plus grand \(k\) tel que \(b^k \le n\).</li>
+<li>Pourquoi ne peut-on pas se contenter de <code>int(n ** 0.5)</code> pour la question 1 ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def racine_entiere(n):
+    """Plus grand k tel que k*k &lt;= n, pour n &gt;= 0. Theta(log n), exact."""
+    if n &lt; 2:
+        return n
+    g, d = 0, n
+    while g &lt; d:
+        m = (g + d + 1) // 2         # arrondi SUPERIEUR : evite la boucle infinie
+        if m * m &lt;= n:
+            g = m
+        else:
+            d = m - 1
+    return g
+
+def racine_pieme(n, p):
+    """Plus grand k tel que k**p &lt;= n, pour n &gt;= 0 et p &gt;= 1."""
+    if n &lt; 2 or p == 1:
+        return n
+    g, d = 0, n
+    while g &lt; d:
+        m = (g + d + 1) // 2
+        if m ** p &lt;= n:
+            g = m
+        else:
+            d = m - 1
+    return g
+
+def log_entier(n, b):
+    """Plus grand k tel que b**k &lt;= n. Precondition : n &gt;= 1, b &gt;= 2."""
+    k, p = 0, 1
+    while p * b &lt;= n:
+        p *= b; k += 1
+    return k
+
+for n in range(0, 20000):
+    r = racine_entiere(n)
+    assert r*r &lt;= n &lt; (r+1)*(r+1)
+assert racine_pieme(1000, 3) == 10
+assert racine_pieme(999, 3) == 9
+assert log_entier(1023, 2) == 9 and log_entier(1024, 2) == 10
+print("racines entieres validees")</code></pre>
+<div class="box warn"><span class="box-title">Le piege de l'arrondi</span>
+<p>Ici on cherche le <em>dernier vrai</em> et non le <em>premier vrai</em> : la mise a jour est
+<code>g = m</code> (et non <code>m+1</code>). Avec <code>m = (g+d)//2</code> et \(d = g+1\), on
+aurait \(m = g\) puis \(g = m = g\) : <strong>boucle infinie</strong>. L'arrondi superieur
+<code>(g+d+1)//2</code> corrige ce cas.</p>
+<p>Regle : arrondi <em>inferieur</em> quand on ecrit <code>g = m+1</code> ; arrondi
+<em>superieur</em> quand on ecrit <code>g = m</code>.</p></div>
+<p><strong>4.</strong> <code>int(n ** 0.5)</code> passe par un flottant sur 53 bits de mantisse.
+Pour \(n\) grand, l'arrondi peut donner un resultat faux :</p>
+<pre><code class="language-python">n = 10**18
+print(int(n ** 0.5))            # 1000000000
+n = (10**9 + 1)**2 - 1
+print(int(n ** 0.5))            # 1000000001  : FAUX, la vraie reponse est 1000000000
+print(racine_entiere(n))        # 1000000000  : correct
+
+import math
+print(math.isqrt(n))            # 1000000000  : la fonction exacte de la bibliotheque</code></pre>
+<p>La dichotomie ne manipule que des entiers : elle est <strong>exacte quelle que soit la
+taille</strong> de \(n\). C'est la raison d'etre de <code>math.isqrt</code>, ajoutee a Python
+3.8.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 5</span><strong>Recherche dans une liste triee tournee</strong><span class="diff d4">Concours</span></div>
+<p>Une liste triee a ete <strong>tournee</strong> d'un nombre inconnu de crans :
+<code>[7, 9, 12, 1, 3, 5]</code> provient de <code>[1, 3, 5, 7, 9, 12]</code>.</p>
+<ol>
+<li>Ecrire <code>indice_rotation(t)</code> trouvant l'indice du minimum en
+\(\Theta(\log n)\).</li>
+<li>En deduire <code>recherche_tournee(t, v)</code> en \(\Theta(\log n)\).</li>
+<li>Justifier que la dichotomie s'applique malgre l'absence de tri global.</li>
+<li>Que se passe-t-il en presence de doublons ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">import random
+
+def indice_rotation(t):
+    """Indice du minimum d'une liste triee puis tournee (sans doublon). Theta(log n)."""
+    g, d = 0, len(t) - 1
+    while g &lt; d:
+        m = (g + d) // 2
+        if t[m] &gt; t[d]:
+            g = m + 1          # le minimum est strictement a droite de m
+        else:
+            d = m              # m peut etre le minimum
+    return g
+
+def recherche_tournee(t, v):
+    """Indice de v dans une liste triee tournee, ou -1. Theta(log n), un seul parcours."""
+    g, d = 0, len(t) - 1
+    while g &lt;= d:
+        m = (g + d) // 2
+        if t[m] == v:
+            return m
+        if t[g] &lt;= t[m]:                       # la moitie GAUCHE est triee
+            if t[g] &lt;= v &lt; t[m]:
+                d = m - 1
+            else:
+                g = m + 1
+        else:                                  # la moitie DROITE est triee
+            if t[m] &lt; v &lt;= t[d]:
+                g = m + 1
+            else:
+                d = m - 1
+    return -1
+
+for _ in range(1000):
+    n = random.randint(1, 20)
+    base = sorted(random.sample(range(100), n))
+    k = random.randrange(n)
+    t = base[k:] + base[:k]
+    assert t[indice_rotation(t)] == base[0]
+    for v in range(100):
+        i = recherche_tournee(t, v)
+        assert (i == -1) if v not in t else (t[i] == v)
+print("recherche dans une liste tournee validee")</code></pre>
+<p><strong>3. Justification.</strong> Bien que la liste ne soit pas globalement triee, elle est la
+concatenation de <strong>deux</strong> parties triees. En comparant \(t[g]\) et \(t[m]\), on
+determine laquelle des deux moities \([g,m]\) et \([m,d]\) est entierement triee :</p>
+<ul>
+<li>si \(t[g] \le t[m]\), la moitie gauche ne contient pas le point de rupture, donc elle est
+triee ; on peut y decider par un simple encadrement si \(v\) s'y trouve ;</li>
+<li>sinon, c'est la moitie droite qui est triee.</li>
+</ul>
+<p>Dans les deux cas on elimine une moitie : l'invariant « si \(v\) est present, il est dans
+\(t[g..d]\) » est preserve, et le variant \(d-g+1\) decroit strictement. La complexite reste
+\(\Theta(\log n)\).</p>
+<p><strong>4. Avec des doublons</strong>, la methode echoue : sur
+<code>[2, 2, 2, 1, 2]</code> et <code>[2, 1, 2, 2, 2]</code>, on a \(t[g] = t[m] = t[d] = 2\) dans
+les deux cas, sans pouvoir decider quelle moitie est triee. On est alors reduit a decrementer
+\(d\) d'un cran, ce qui donne \(\Theta(n)\) dans le pire cas (liste constante sauf un
+element). C'est une borne inferieure : aucun algorithme ne peut faire mieux, puisqu'il faut
+potentiellement examiner tous les elements egaux.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 6</span><strong>Dichotomie sur les reels</strong><span class="diff d3">Approfondissement</span></div>
+<p>Dichotomie sur les reels.</p>
+<ol>
+<li>Ecrire <code>zero(f, a, b, eps)</code> par dichotomie. Quelle hypothese sur \(f\) ?</li>
+<li>Combien d'iterations pour une precision \(\varepsilon\) ?</li>
+<li>Appliquer a \(\cos x = x\), a \(x^3 - 2 = 0\), a \(\ln x = 1\).</li>
+<li>Que se passe-t-il si \(f(a)\) et \(f(b)\) ont le meme signe ? Si \(f\) est discontinue ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">from math import cos, log, sqrt, ceil, log2
+
+def zero(f, a, b, eps=1e-12):
+    """Zero de f dans [a, b]. Precondition : f continue et f(a)*f(b) &lt; 0."""
+    fa, fb = f(a), f(b)
+    if fa == 0:
+        return a
+    if fb == 0:
+        return b
+    if fa * fb &gt; 0:
+        raise ValueError("f(a) et f(b) doivent etre de signes opposes")
+    n = 0
+    while b - a &gt; eps:
+        m = (a + b) / 2
+        fm = f(m)
+        if fm == 0:
+            return m
+        if fa * fm &lt; 0:
+            b = m
+        else:
+            a, fa = m, fm
+        n += 1
+    return (a + b) / 2
+
+r1 = zero(lambda x: cos(x) - x, 0, 1)
+r2 = zero(lambda x: x**3 - 2, 0, 2)
+r3 = zero(lambda x: log(x) - 1, 1, 4)
+print(r1, r2, r3)
+assert abs(cos(r1) - r1) &lt; 1e-10
+assert abs(r2 - 2**(1/3)) &lt; 1e-10
+assert abs(r3 - 2.718281828459045) &lt; 1e-10</code></pre>
+<p><strong>1.</strong> Hypotheses : \(f\) <strong>continue</strong> sur \([a,b]\) et
+\(f(a)f(b) &lt; 0\). Le theoreme des valeurs intermediaires garantit alors l'existence d'un zero
+dans \(]a,b[\), et l'invariant « \(f(a)f(b) &lt; 0\), donc \([a,b]\) contient un zero » est
+preserve a chaque etape.</p>
+<p><strong>2.</strong> La longueur de l'intervalle est divisee par 2 a chaque tour :
+\(b_n - a_n = \frac{b_0-a_0}{2^n}\). Pour atteindre \(\varepsilon\), il faut
+\[ n \ge \log_2\!\left(\frac{b_0-a_0}{\varepsilon}\right). \]
+Pour \(b_0-a_0 = 1\) et \(\varepsilon = 10^{-12}\) : \(n \ge 40\). La convergence est
+<strong>lineaire</strong> : chaque iteration gagne exactement un bit de precision, soit environ
+0,3 decimale.</p>
+<pre><code class="language-python">for eps in (1e-3, 1e-6, 1e-12):
+    print(eps, ceil(log2(1/eps)))     # 10, 20, 40 iterations</code></pre>
+<p><strong>4.</strong> Si \(f(a)\) et \(f(b)\) sont de meme signe, on leve une exception : il peut
+y avoir zero, deux, ou un nombre pair de racines, et la dichotomie ne saurait laquelle
+poursuivre. Sur \(f(x) = x^2 - 1\) et \([-2, 2]\), \(f(-2) = f(2) = 3 &gt; 0\) alors qu'il y a
+deux racines.</p>
+<p>Si \(f\) est <strong>discontinue</strong>, la methode converge toujours, mais vers un point de
+discontinuite avec changement de signe, et non vers un zero. Par exemple \(f(x) = 1/x\) sur
+\([-1, 1]\) verifie \(f(-1)f(1) &lt; 0\) : la dichotomie converge vers 0, ou \(f\) n'est meme pas
+definie. La continuite est donc essentielle, et il faut toujours verifier a posteriori que
+\(|f(r)|\) est effectivement petit.</p>
+<div class="box tip"><span class="box-title">Robustesse</span>
+<p>La dichotomie est <strong>lente mais infaillible</strong> : elle converge toujours sous ses
+hypotheses. La methode de Newton (chapitre 21) converge quadratiquement, mais peut diverger. Les
+solveurs professionnels combinent les deux (methode de Brent).</p></div>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 7</span><strong>Dichotomie sur le resultat</strong><span class="diff d3">Approfondissement</span></div>
+<p><strong>Dichotomie sur le resultat.</strong> On dispose de \(n\) barres de bois de longueurs
+entieres \(\ell_i\). On veut en decouper \(k\) morceaux de meme longueur entiere \(L\), la plus
+grande possible.</p>
+<ol>
+<li>Ecrire <code>morceaux(longueurs, L)</code> : nombre de morceaux de longueur \(L\)
+obtenables.</li>
+<li>Montrer que cette fonction est decroissante en \(L\).</li>
+<li>En deduire <code>longueur_max(longueurs, k)</code> par dichotomie.</li>
+<li>Complexite ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def morceaux(longueurs, L):
+    """Nombre de morceaux de longueur L decoupables. Theta(n)."""
+    if L &lt;= 0:
+        return float("inf")
+    return sum(l // L for l in longueurs)
+
+def longueur_max(longueurs, k):
+    """Plus grande longueur L telle qu'on obtienne au moins k morceaux. 0 si impossible."""
+    g, d = 1, max(longueurs)
+    reponse = 0
+    while g &lt;= d:
+        m = (g + d) // 2
+        if morceaux(longueurs, m) &gt;= k:
+            reponse = m              # m convient, essayons plus grand
+            g = m + 1
+        else:
+            d = m - 1                # m est trop grand
+    return reponse
+
+barres = [802, 743, 457, 539]
+assert longueur_max(barres, 11) == 200
+assert morceaux(barres, 200) == 4 + 3 + 2 + 2      # 11 morceaux
+assert morceaux(barres, 201) == 10                 # un de moins : 200 est optimal
+
+import random
+def naif(longueurs, k):
+    for L in range(max(longueurs), 0, -1):
+        if morceaux(longueurs, L) &gt;= k:
+            return L
+    return 0
+for _ in range(200):
+    b = [random.randint(1, 200) for _ in range(random.randint(1, 8))]
+    k = random.randint(1, 20)
+    assert longueur_max(b, k) == naif(b, k)
+print("dichotomie sur le resultat validee")</code></pre>
+<p><strong>2. Decroissance.</strong> Pour \(L \le L'\) et tout \(i\), on a
+\(\lfloor \ell_i/L' \rfloor \le \lfloor \ell_i/L \rfloor\) (la fonction \(x \mapsto
+\lfloor \ell/x\rfloor\) est decroissante sur \(\mathbb{N}^*\)). En sommant,
+\(\texttt{morceaux}(\ell, L') \le \texttt{morceaux}(\ell, L)\).</p>
+<p>Par consequent le predicat « \(\texttt{morceaux}(\ell, L) \ge k\) » est <strong>vrai puis
+faux</strong> quand \(L\) croit : il est monotone, donc dichotomisable. On cherche le
+<em>dernier vrai</em>, d'ou la memorisation dans <code>reponse</code>.</p>
+<p><strong>4. Complexite.</strong> \(\Theta(\log(\max \ell_i))\) iterations, chacune coutant
+\(\Theta(n)\) : total \(\Theta(n\log(\max \ell_i))\). Ici \(4 \times 10 = 40\) operations, contre
+\(802 \times 4 = 3208\) pour la recherche lineaire descendante. Sur des longueurs de l'ordre de
+\(10^9\), le gain est decisif : 30 iterations au lieu d'un milliard.</p>
+<div class="box tip"><span class="box-title">Le schema general</span>
+<p>« Dichotomie sur le resultat » s'applique des que : (i) l'ensemble des reponses candidates est
+un intervalle d'entiers, (ii) on sait <em>verifier</em> une candidate en temps raisonnable, et
+(iii) la verification est monotone. On transforme ainsi un probleme d'optimisation en une suite
+de problemes de decision, bien plus simples.</p></div>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 8</span><strong>Mediane de deux listes triees</strong><span class="diff d4">Concours</span></div>
+<p><em>Type concours.</em> On cherche la mediane de l'union de deux listes triees \(A\) et \(B\),
+de longueurs \(m\) et \(n\).</p>
+<ol>
+<li>Solution par fusion : complexite ?</li>
+<li>Proposer un algorithme en \(\Theta(\log(\min(m,n)))\) par dichotomie sur la coupure.</li>
+<li>Enoncer et prouver l'invariant.</li>
+<li>Verifier exhaustivement sur de petites listes.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1.</strong> Fusionner les deux listes jusqu'a la position mediane :
+\(\Theta(m+n)\) en temps, \(\Theta(1)\) en memoire si l'on ne stocke pas la fusion. Correct, mais
+on peut faire bien mieux.</p>
+<p><strong>2. Idee.</strong> Une <em>coupure</em> partage l'union en une partie gauche et une
+partie droite de tailles fixees. Si l'on prend \(i\) elements de \(A\) et \(j = k - i\) elements
+de \(B\) (avec \(k = \lceil (m+n)/2 \rceil\)), la coupure est <strong>valide</strong> lorsque</p>
+<p>\[ A[i-1] \le B[j] \quad\text{et}\quad B[j-1] \le A[i], \]
+avec les conventions \(A[-1] = -\infty\) et \(A[m] = +\infty\). La mediane se lit alors aux
+frontieres. Il reste a trouver le bon \(i\) : par dichotomie, car la condition est monotone en
+\(i\).</p>
+<pre><code class="language-python">import random
+from math import inf
+
+def mediane_deux_listes(A, B):
+    """Mediane de l'union de deux listes triees. Theta(log(min(m, n)))."""
+    if len(A) &gt; len(B):
+        A, B = B, A                      # on dichotomise sur la PLUS COURTE
+    m, n = len(A), len(B)
+    if m + n == 0:
+        raise ValueError("listes vides")
+    k = (m + n + 1) // 2                 # taille de la partie gauche
+    g, d = 0, m
+    while g &lt;= d:
+        i = (g + d) // 2                 # elements pris dans A
+        j = k - i                        # elements pris dans B
+        Ag = A[i-1] if i &gt; 0 else -inf
+        Ad = A[i]   if i &lt; m else  inf
+        Bg = B[j-1] if j &gt; 0 else -inf
+        Bd = B[j]   if j &lt; n else  inf
+        if Ag &lt;= Bd and Bg &lt;= Ad:        # coupure valide
+            maxg = max(Ag, Bg)
+            if (m + n) % 2 == 1:
+                return float(maxg)
+            return (maxg + min(Ad, Bd)) / 2
+        if Ag &gt; Bd:
+            d = i - 1                    # on a pris trop d'elements dans A
+        else:
+            g = i + 1                    # pas assez
+
+    raise RuntimeError("les listes ne sont pas triees")
+
+# 4. verification exhaustive
+def mediane_naive(t):
+    u = sorted(t); n = len(u)
+    return float(u[n//2]) if n % 2 else (u[n//2 - 1] + u[n//2]) / 2
+
+for _ in range(3000):
+    A = sorted(random.choices(range(20), k=random.randint(0, 7)))
+    B = sorted(random.choices(range(20), k=random.randint(0, 7)))
+    if A or B:
+        assert mediane_deux_listes(A, B) == mediane_naive(A + B)
+print("mediane de deux listes triees validee")</code></pre>
+<p><strong>3. Invariant et correction.</strong> L'invariant est : <em>s'il existe une coupure
+valide, alors elle correspond a un \(i \in [g, d]\)</em>.</p>
+<ul>
+<li><em>Initialisation</em> : \([g,d] = [0,m]\) contient toutes les valeurs possibles de \(i\).</li>
+<li><em>Conservation</em> : supposons \(A[i-1] &gt; B[j]\). Pour tout \(i' \ge i\), on a
+\(A[i'-1] \ge A[i-1] &gt; B[j] \ge B[k-i'-1+1]\)... plus simplement : augmenter \(i\) augmente
+\(A[i-1]\) (croissance de \(A\)) et diminue \(j\), donc diminue \(B[j]\). La condition
+\(A[i-1] \le B[j]\) ne peut donc que s'aggraver : aucun \(i' \ge i\) ne convient, et
+<code>d = i - 1</code> preserve l'invariant. Le cas symetrique est analogue.</li>
+<li><em>Terminaison</em> : le variant \(d-g+1\) decroit strictement.</li>
+<li><em>Conclusion</em> : une coupure valide existe toujours (la coupure « vraie », celle du tri
+fusionne, en est une), donc la boucle sort par le <code>return</code>. La mediane vaut
+\(\max(A[i-1], B[j-1])\) si le total est impair — c'est le plus grand element de la moitie
+gauche, qui contient \(\lceil (m+n)/2\rceil\) elements — et la moyenne avec
+\(\min(A[i], B[j])\) sinon.</li>
+</ul>
+<p><strong>Complexite.</strong> La dichotomie porte sur \(i \in [0, m]\) avec
+\(m = \min(|A|,|B|)\), et chaque tour coute \(\Theta(1)\) : total
+\(\Theta(\log(\min(m,n)))\). Pour deux listes d'un milliard d'elements, c'est 30 operations
+contre \(2\cdot10^9\) pour la fusion.</p>
+<div class="box tip"><span class="box-title">Generalisation</span>
+<p>Le meme schema donne le \(k\)-ieme element de l'union en \(\Theta(\log(\min(m,n)))\), et
+s'etend a \(p\) listes triees en \(\Theta(p\log(\max))\). C'est un classique des entretiens
+techniques et des sujets de concours.</p></div>
+</details></div>
+<div class="exo-banner"><div><strong>Retour au cours</strong><span>Chapitre 13 — Algorithmes de recherches</span></div><a href="../lecons/13-algorithmes-de-recherches.html">Relire le cours →</a></div>
+</main>
+<footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

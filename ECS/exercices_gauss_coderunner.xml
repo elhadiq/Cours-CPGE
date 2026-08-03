@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz><question type="coderunner"><name><text>Q1 — Échanger deux lignes</text></name><questiontext format="html"><text>&lt;div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:5px solid #c9a227;border-radius:8px;padding:20px 24px;margin-bottom:18px;"&gt;&lt;p style="color:#92400e;font-family:Georgia,serif;font-size:13px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;margin:0 0 10px 0;"&gt;Q1 — Échanger deux lignes&lt;/p&gt;&lt;p style="color:#1e293b;font-family:Georgia,serif;font-size:15px;line-height:1.8;margin:0;"&gt;Première opération élémentaire du pivot de Gauss : l'échange de deux lignes (L&lt;sub&gt;i&lt;/sub&gt; &amp;harr; L&lt;sub&gt;j&lt;/sub&gt;), qui ne change pas l'ensemble des solutions.&lt;/p&gt;&lt;/div&gt;&lt;p style="font-family:Georgia,serif;font-size:15px;color:#1e293b;line-height:1.8;"&gt;Écrire une fonction &lt;strong&gt;&lt;code&gt;echanger(A, i, j)&lt;/code&gt;&lt;/strong&gt; qui renvoie une &lt;em&gt;copie&lt;/em&gt; de la matrice &lt;code&gt;A&lt;/code&gt; dans laquelle les lignes d'indices &lt;code&gt;i&lt;/code&gt; et &lt;code&gt;j&lt;/code&gt; ont été permutées.&lt;/p&gt;&lt;div style="background:#fdf4ff;border:1px solid #e9d5ff;border-left:5px solid #9333ea;border-radius:8px;padding:14px 20px;margin:14px 0;"&gt;&lt;pre style="color:#3b0764;font-family:'Courier New',monospace;font-size:14px;margin:0;background:none;border:none;"&gt;A = [[1, 2],
+     [3, 4]]
+echanger(A, 0, 1) → [[3.0, 4.0],
+                     [1.0, 2.0]]&lt;/pre&gt;&lt;/div&gt;&lt;p style="font-family:Georgia,serif;font-size:13px;color:#64748b;line-height:1.6;margin-top:12px;"&gt;La bibliothèque &lt;code&gt;numpy&lt;/code&gt; (alias &lt;code&gt;np&lt;/code&gt;) est disponible. Pensez à travailler sur une &lt;strong&gt;copie&lt;/strong&gt; en flottants pour ne pas modifier la matrice d'origine.&lt;/p&gt;</text></questiontext><generalfeedback format="html"><text /></generalfeedback><defaultgrade>2.0000000</defaultgrade><penalty>0.0000000</penalty><hidden>0</hidden><idnumber /><coderunnertype>python3</coderunnertype><prototypetype>0</prototypetype><allornothing>0</allornothing><penaltyregime>0</penaltyregime><precheck>0</precheck><hidecheck>0</hidecheck><showsource>0</showsource><answerboxlines>18</answerboxlines><answerboxcolumns>100</answerboxcolumns><answerpreload>import numpy as np
+
+def echanger(A, i, j):
+    # Retourner une copie de A où les lignes i et j sont échangées
+    M = A.astype(float).copy()
+    # ... à compléter ...
+    return M
+</answerpreload><globalextra /><useace /><resultcolumns /><template /><iscombinatortemplate /><allowmultiplestdins /><answer>import numpy as np
+
+def echanger(A, i, j):
+    M = A.astype(float).copy()
+    M[[i, j]] = M[[j, i]]
+    return M
+</answer><validateonsave>1</validateonsave><testsplitterre /><language /><acelang /><sandbox /><grader /><cputimelimitsecs /><memlimitmb /><sandboxparams /><templateparams /><hoisttemplateparams>1</hoisttemplateparams><extractcodefromjson>1</extractcodefromjson><templateparamslang>None</templateparamslang><templateparamsevalpertry>0</templateparamsevalpertry><templateparamsevald>{}</templateparamsevald><twigall>0</twigall><uiplugin /><uiparameters /><attachments>0</attachments><attachmentsrequired>0</attachmentsrequired><maxfilesize>10240</maxfilesize><filenamesregex /><filenamesexplain /><displayfeedback>1</displayfeedback><giveupallowed>0</giveupallowed><prototypeextra /><testcases><testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+A = np.array([[1,2],[3,4]])
+print(echanger(A,0,1).tolist())
+</text></testcode><stdin><text /></stdin><expected><text>[[3.0, 4.0], [1.0, 2.0]]
+</text></expected><extra><text /></extra><display><text>SHOW</text></display></testcase><testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+A = np.array([[1,2,3],[4,5,6],[7,8,9]])
+print(echanger(A,0,2).tolist())
+</text></testcode><stdin><text /></stdin><expected><text>[[7.0, 8.0, 9.0], [4.0, 5.0, 6.0], [1.0, 2.0, 3.0]]
+</text></expected><extra><text /></extra><display><text>SHOW</text></display></testcase><testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+A = np.array([[5,5],[5,5]])
+print(echanger(A,0,0).tolist())
+</text></testcode><stdin><text /></stdin><expected><text>[[5.0, 5.0], [5.0, 5.0]]
+</text></expected><extra><text /></extra><display><text>SHOW</text></display></testcase><testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+A = np.array([[1,0,0],[0,1,0],[0,0,1]])
+print(echanger(A,1,2).tolist())
+</text></testcode><stdin><text /></stdin><expected><text>[[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, 1.0, 0.0]]
+</text></expected><extra><text /></extra><display><text>HIDE</text></display></testcase></testcases></question><question type="coderunner"><name><text>Q2 — Combinaison de lignes</text></name><questiontext format="html"><text>&lt;div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:5px solid #c9a227;border-radius:8px;padding:20px 24px;margin-bottom:18px;"&gt;&lt;p style="color:#92400e;font-family:Georgia,serif;font-size:13px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;margin:0 0 10px 0;"&gt;Q2 — Combinaison de lignes (transvection)&lt;/p&gt;&lt;p style="color:#1e293b;font-family:Georgia,serif;font-size:15px;line-height:1.8;margin:0;"&gt;Deuxième opération élémentaire : ajouter à une ligne un multiple d'une autre. C'est le cœur de l'élimination de Gauss : on annule un coefficient en faisant L&lt;sub&gt;i&lt;/sub&gt; &amp;larr; L&lt;sub&gt;i&lt;/sub&gt; &amp;minus; c&amp;middot;L&lt;sub&gt;j&lt;/sub&gt;.&lt;/p&gt;&lt;/div&gt;&lt;p style="font-family:Georgia,serif;font-size:15px;color:#1e293b;line-height:1.8;"&gt;Écrire une fonction &lt;strong&gt;&lt;code&gt;transvection(A, i, j, c)&lt;/code&gt;&lt;/strong&gt; qui renvoie une copie de &lt;code&gt;A&lt;/code&gt; après l'opération &lt;code&gt;L_i &amp;larr; L_i - c*L_j&lt;/code&gt;.&lt;/p&gt;&lt;div style="background:#fdf4ff;border:1px solid #e9d5ff;border-left:5px solid #9333ea;border-radius:8px;padding:14px 20px;margin:14px 0;"&gt;&lt;pre style="color:#3b0764;font-family:'Courier New',monospace;font-size:14px;margin:0;background:none;border:none;"&gt;A = [[2, 4],
+     [1, 3]]
+transvection(A, 0, 1, 2) → [[0.0, -2.0],
+                            [1.0,  3.0]]&lt;/pre&gt;&lt;/div&gt;&lt;p style="font-family:Georgia,serif;font-size:13px;color:#64748b;line-height:1.6;margin-top:12px;"&gt;La bibliothèque &lt;code&gt;numpy&lt;/code&gt; (alias &lt;code&gt;np&lt;/code&gt;) est disponible. Pensez à travailler sur une &lt;strong&gt;copie&lt;/strong&gt; en flottants pour ne pas modifier la matrice d'origine.&lt;/p&gt;</text></questiontext><generalfeedback format="html"><text /></generalfeedback><defaultgrade>2.0000000</defaultgrade><penalty>0.0000000</penalty><hidden>0</hidden><idnumber /><coderunnertype>python3</coderunnertype><prototypetype>0</prototypetype><allornothing>0</allornothing><penaltyregime>0</penaltyregime><precheck>0</precheck><hidecheck>0</hidecheck><showsource>0</showsource><answerboxlines>18</answerboxlines><answerboxcolumns>100</answerboxcolumns><answerpreload>import numpy as np
+
+def transvection(A, i, j, c):
+    # Effectuer L_i &lt;- L_i - c * L_j et retourner la matrice
+    M = A.astype(float).copy()
+    # ... à compléter ...
+    return M
+</answerpreload><globalextra /><useace /><resultcolumns /><template /><iscombinatortemplate /><allowmultiplestdins /><answer>import numpy as np
+
+def transvection(A, i, j, c):
+    M = A.astype(float).copy()
+    M[i] = M[i] - c * M[j]
+    return M
+</answer><validateonsave>1</validateonsave><testsplitterre /><language /><acelang /><sandbox /><grader /><cputimelimitsecs /><memlimitmb /><sandboxparams /><templateparams /><hoisttemplateparams>1</hoisttemplateparams><extractcodefromjson>1</extractcodefromjson><templateparamslang>None</templateparamslang><templateparamsevalpertry>0</templateparamsevalpertry><templateparamsevald>{}</templateparamsevald><twigall>0</twigall><uiplugin /><uiparameters /><attachments>0</attachments><attachmentsrequired>0</attachmentsrequired><maxfilesize>10240</maxfilesize><filenamesregex /><filenamesexplain /><displayfeedback>1</displayfeedback><giveupallowed>0</giveupallowed><prototypeextra /><testcases><testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+A = np.array([[2,4],[1,3]])
+print(transvection(A,0,1,2).tolist())
+</text></testcode><stdin><text /></stdin><expected><text>[[0.0, -2.0], [1.0, 3.0]]
+</text></expected><extra><text /></extra><display><text>SHOW</text></display></testcase><testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+A = np.array([[4,2,1],[2,1,3],[0,1,1]])
+print(transvection(A,1,0,0.5).tolist())
+</text></testcode><stdin><text /></stdin><expected><text>[[4.0, 2.0, 1.0], [0.0, 0.0, 2.5], [0.0, 1.0, 1.0]]
+</text></expected><extra><text /></extra><display><text>SHOW</text></display></testcase><testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+A = np.array([[3,6,9],[1,1,1]])
+print(transvection(A,0,1,3).tolist())
+</text></testcode><stdin><text /></stdin><expected><text>[[0.0, 3.0, 6.0], [1.0, 1.0, 1.0]]
+</text></expected><extra><text /></extra><display><text>SHOW</text></display></testcase><testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+A = np.array([[1,2],[3,4]])
+print(transvection(A,1,0,3).tolist())
+</text></testcode><stdin><text /></stdin><expected><text>[[1.0, 2.0], [0.0, -2.0]]
+</text></expected><extra><text /></extra><display><text>HIDE</text></display></testcase></testcases></question><question type="coderunner"><name><text>Q3 — Recherche du pivot partiel</text></name><questiontext format="html"><text>&lt;div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:5px solid #c9a227;border-radius:8px;padding:20px 24px;margin-bottom:18px;"&gt;&lt;p style="color:#92400e;font-family:Georgia,serif;font-size:13px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;margin:0 0 10px 0;"&gt;Q3 — Recherche du pivot partiel&lt;/p&gt;&lt;p style="color:#1e293b;font-family:Georgia,serif;font-size:15px;line-height:1.8;margin:0;"&gt;Pour éviter les divisions par un pivot nul ou trop petit, la stratégie du &lt;strong&gt;pivot partiel&lt;/strong&gt; choisit, dans la colonne &lt;code&gt;k&lt;/code&gt; et parmi les lignes d'indice &amp;ge; &lt;code&gt;k&lt;/code&gt;, celle dont le coefficient est le plus grand en valeur absolue.&lt;/p&gt;&lt;/div&gt;&lt;p style="font-family:Georgia,serif;font-size:15px;color:#1e293b;line-height:1.8;"&gt;Écrire une fonction &lt;strong&gt;&lt;code&gt;indice_pivot(A, k)&lt;/code&gt;&lt;/strong&gt; qui renvoie l'indice (un entier) de la ligne du pivot pour l'étape &lt;code&gt;k&lt;/code&gt;.&lt;/p&gt;&lt;div style="background:#fdf4ff;border:1px solid #e9d5ff;border-left:5px solid #9333ea;border-radius:8px;padding:14px 20px;margin:14px 0;"&gt;&lt;pre style="color:#3b0764;font-family:'Courier New',monospace;font-size:14px;margin:0;background:none;border:none;"&gt;A = [[1, 0],
+     [3, 4]]
+indice_pivot(A, 0) → 1   (car |3| &gt; |1|)&lt;/pre&gt;&lt;/div&gt;&lt;p style="font-family:Georgia,serif;font-size:13px;color:#64748b;line-height:1.6;margin-top:12px;"&gt;La bibliothèque &lt;code&gt;numpy&lt;/code&gt; (alias &lt;code&gt;np&lt;/code&gt;) est disponible. Pensez à travailler sur une &lt;strong&gt;copie&lt;/strong&gt; en flottants pour ne pas modifier la matrice d'origine.&lt;/p&gt;</text></questiontext><generalfeedback format="html"><text /></generalfeedback><defaultgrade>2.0000000</defaultgrade><penalty>0.0000000</penalty><hidden>0</hidden><idnumber /><coderunnertype>python3</coderunnertype><prototypetype>0</prototypetype><allornothing>0</allornothing><penaltyregime>0</penaltyregime><precheck>0</precheck><hidecheck>0</hidecheck><showsource>0</showsource><answerboxlines>18</answerboxlines><answerboxcolumns>100</answerboxcolumns><answerpreload>import numpy as np
+
+def indice_pivot(A, k):
+    # Renvoyer l'indice de ligne (&gt;= k) du plus grand |A[i,k]| : pivot partiel
+    # ... à compléter ...
+    return k
+</answerpreload><globalextra /><useace /><resultcolumns /><template /><iscombinatortemplate /><allowmultiplestdins /><answer>import numpy as np
+
+def indice_pivot(A, k):
+    colonne = np.abs(A[k:, k])
+    return int(np.argmax(colonne)) + k
+</answer><validateonsave>1</validateonsave><testsplitterre /><language /><acelang /><sandbox /><grader /><cputimelimitsecs /><memlimitmb /><sandboxparams /><templateparams /><hoisttemplateparams>1</hoisttemplateparams><extractcodefromjson>1</extractcodefromjson><templateparamslang>None</templateparamslang><templateparamsevalpertry>0</templateparamsevalpertry><templateparamsevald>{}</templateparamsevald><twigall>0</twigall><uiplugin /><uiparameters /><attachments>0</attachments><attachmentsrequired>0</attachmentsrequired><maxfilesize>10240</maxfilesize><filenamesregex /><filenamesexplain /><displayfeedback>1</displayfeedback><giveupallowed>0</giveupallowed><prototypeextra /><testcases><testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+A = np.array([[1.,0.],[3.,4.]])
+print(indice_pivot(A,0))
+</text></testcode><stdin><text /></stdin><expected><text>1
+</text></expected><extra><text /></extra><display><text>SHOW</text></display></testcase><testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+A = np.array([[2.,1.,0.],[ -5.,1.,1.],[3.,2.,1.]])
+print(indice_pivot(A,0))
+</text></testcode><stdin><text /></stdin><expected><text>1
+</text></expected><extra><text /></extra><display><text>SHOW</text></display></testcase><testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+A = np.array([[2.,1.,0.],[0.,1.,1.],[0.,7.,1.]])
+print(indice_pivot(A,1))
+</text></testcode><stdin><text /></stdin><expected><text>2
+</text></expected><extra><text /></extra><display><text>SHOW</text></display></testcase><testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+A = np.array([[9.,1.],[2.,3.]])
+print(indice_pivot(A,0))
+</text></testcode><stdin><text /></stdin><expected><text>0
+</text></expected><extra><text /></extra><display><text>HIDE</text></display></testcase></testcases></question><question type="coderunner"><name><text>Q4 — Triangularisation</text></name><questiontext format="html"><text>&lt;div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:5px solid #c9a227;border-radius:8px;padding:20px 24px;margin-bottom:18px;"&gt;&lt;p style="color:#92400e;font-family:Georgia,serif;font-size:13px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;margin:0 0 10px 0;"&gt;Q4 — Triangularisation (phase de descente)&lt;/p&gt;&lt;p style="color:#1e293b;font-family:Georgia,serif;font-size:15px;line-height:1.8;margin:0;"&gt;Phase 1 de l'algorithme de Gauss : par des transvections, on annule tous les coefficients situés &lt;em&gt;sous&lt;/em&gt; la diagonale pour obtenir un système triangulaire supérieur équivalent. On suppose ici qu'aucun pivot n'est nul.&lt;/p&gt;&lt;/div&gt;&lt;p style="font-family:Georgia,serif;font-size:15px;color:#1e293b;line-height:1.8;"&gt;Écrire une fonction &lt;strong&gt;&lt;code&gt;triangulariser(A, B)&lt;/code&gt;&lt;/strong&gt; qui renvoie le couple &lt;code&gt;(U, C)&lt;/code&gt; où &lt;code&gt;U&lt;/code&gt; est triangulaire supérieure et le système &lt;code&gt;U X = C&lt;/code&gt; a les mêmes solutions que &lt;code&gt;A X = B&lt;/code&gt;.&lt;/p&gt;&lt;div style="background:#fdf4ff;border:1px solid #e9d5ff;border-left:5px solid #9333ea;border-radius:8px;padding:14px 20px;margin:14px 0;"&gt;&lt;pre style="color:#3b0764;font-family:'Courier New',monospace;font-size:14px;margin:0;background:none;border:none;"&gt;A = [[2, 1],
+     [4, 3]] , B = [3, 7]
+→ U = [[2.0, 1.0],
+       [0.0, 1.0]] , C = [3.0, 1.0]&lt;/pre&gt;&lt;/div&gt;&lt;p style="font-family:Georgia,serif;font-size:13px;color:#64748b;line-height:1.6;margin-top:12px;"&gt;La bibliothèque &lt;code&gt;numpy&lt;/code&gt; (alias &lt;code&gt;np&lt;/code&gt;) est disponible. Pensez à travailler sur une &lt;strong&gt;copie&lt;/strong&gt; en flottants pour ne pas modifier la matrice d'origine.&lt;/p&gt;</text></questiontext><generalfeedback format="html"><text /></generalfeedback><defaultgrade>2.0000000</defaultgrade><penalty>0.0000000</penalty><hidden>0</hidden><idnumber /><coderunnertype>python3</coderunnertype><prototypetype>0</prototypetype><allornothing>0</allornothing><penaltyregime>0</penaltyregime><precheck>0</precheck><hidecheck>0</hidecheck><showsource>0</showsource><answerboxlines>18</answerboxlines><answerboxcolumns>100</answerboxcolumns><answerpreload>import numpy as np
+
+def triangulariser(A, B):
+    # Transformer (A | B) en systeme triangulaire superieur (U | C)
+    U = A.astype(float).copy()
+    C = B.astype(float).copy()
+    n = len(C)
+    # ... à compléter ...
+    return U, C
+</answerpreload><globalextra /><useace /><resultcolumns /><template /><iscombinatortemplate /><allowmultiplestdins /><answer>import numpy as np
+
+def triangulariser(A, B):
+    U = A.astype(float).copy()
+    C = B.astype(float).copy()
+    n = len(C)
+    for k in range(n):
+        for i in range(k + 1, n):
+            c = U[i, k] / U[k, k]
+            U[i, k:] = U[i, k:] - c * U[k, k:]
+            C[i] = C[i] - c * C[k]
+    return U, C
+</answer><validateonsave>1</validateonsave><testsplitterre /><language /><acelang /><sandbox /><grader /><cputimelimitsecs /><memlimitmb /><sandboxparams /><templateparams /><hoisttemplateparams>1</hoisttemplateparams><extractcodefromjson>1</extractcodefromjson><templateparamslang>None</templateparamslang><templateparamsevalpertry>0</templateparamsevalpertry><templateparamsevald>{}</templateparamsevald><twigall>0</twigall><uiplugin /><uiparameters /><attachments>0</attachments><attachmentsrequired>0</attachmentsrequired><maxfilesize>10240</maxfilesize><filenamesregex /><filenamesexplain /><displayfeedback>1</displayfeedback><giveupallowed>0</giveupallowed><prototypeextra /><testcases><testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+A=np.array([[2,1],[4,3]]); B=np.array([3,7])
+U,C=triangulariser(A,B)
+print(np.round(U,4).tolist())
+print(np.round(C,4).tolist())
+</text></testcode><stdin><text /></stdin><expected><text>[[2.0, 1.0], [0.0, 1.0]]
+[3.0, 1.0]
+</text></expected><extra><text /></extra><display><text>SHOW</text></display></testcase><testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+A=np.array([[2,1,-1],[-3,-1,2],[-2,1,2]]); B=np.array([8,-11,-3])
+U,C=triangulariser(A,B)
+print(np.round(U,4).tolist())
+print(np.round(C,4).tolist())
+</text></testcode><stdin><text /></stdin><expected><text>[[2.0, 1.0, -1.0], [0.0, 0.5, 0.5], [0.0, 0.0, -1.0]]
+[8.0, 1.0, 1.0]
+</text></expected><extra><text /></extra><display><text>SHOW</text></display></testcase><testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+A=np.array([[1,1,1],[2,5,1],[-3,1,5]]); B=np.array([6,15,14])
+U,C=triangulariser(A,B)
+print(np.round(C,4).tolist())
+</text></testcode><stdin><text /></stdin><expected><text>[6.0, 3.0, 28.0]
+</text></expected><extra><text /></extra><display><text>HIDE</text></display></testcase></testcases></question><question type="coderunner"><name><text>Q5 — Remontée</text></name><questiontext format="html"><text>&lt;div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:5px solid #c9a227;border-radius:8px;padding:20px 24px;margin-bottom:18px;"&gt;&lt;p style="color:#92400e;font-family:Georgia,serif;font-size:13px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;margin:0 0 10px 0;"&gt;Q5 — Remontée (substitution arrière)&lt;/p&gt;&lt;p style="color:#1e293b;font-family:Georgia,serif;font-size:15px;line-height:1.8;margin:0;"&gt;Phase 2 de l'algorithme de Gauss : une fois le système triangulaire &lt;code&gt;U X = C&lt;/code&gt; obtenu, on calcule les inconnues de la dernière à la première grâce à la formule x&lt;sub&gt;i&lt;/sub&gt; = (C&lt;sub&gt;i&lt;/sub&gt; &amp;minus; &amp;Sigma; U&lt;sub&gt;ij&lt;/sub&gt; x&lt;sub&gt;j&lt;/sub&gt;) / U&lt;sub&gt;ii&lt;/sub&gt;.&lt;/p&gt;&lt;/div&gt;&lt;p style="font-family:Georgia,serif;font-size:15px;color:#1e293b;line-height:1.8;"&gt;Écrire une fonction &lt;strong&gt;&lt;code&gt;remontee(U, C)&lt;/code&gt;&lt;/strong&gt; qui renvoie le vecteur solution &lt;code&gt;X&lt;/code&gt; du système triangulaire supérieur &lt;code&gt;U X = C&lt;/code&gt;.&lt;/p&gt;&lt;div style="background:#fdf4ff;border:1px solid #e9d5ff;border-left:5px solid #9333ea;border-radius:8px;padding:14px 20px;margin:14px 0;"&gt;&lt;pre style="color:#3b0764;font-family:'Courier New',monospace;font-size:14px;margin:0;background:none;border:none;"&gt;U = [[2, 1],
+     [0, 1]] , C = [3, 1]
+remontee(U, C) → [1.0, 1.0]&lt;/pre&gt;&lt;/div&gt;&lt;p style="font-family:Georgia,serif;font-size:13px;color:#64748b;line-height:1.6;margin-top:12px;"&gt;La bibliothèque &lt;code&gt;numpy&lt;/code&gt; (alias &lt;code&gt;np&lt;/code&gt;) est disponible. Pensez à travailler sur une &lt;strong&gt;copie&lt;/strong&gt; en flottants pour ne pas modifier la matrice d'origine.&lt;/p&gt;</text></questiontext><generalfeedback format="html"><text /></generalfeedback><defaultgrade>2.0000000</defaultgrade><penalty>0.0000000</penalty><hidden>0</hidden><idnumber /><coderunnertype>python3</coderunnertype><prototypetype>0</prototypetype><allornothing>0</allornothing><penaltyregime>0</penaltyregime><precheck>0</precheck><hidecheck>0</hidecheck><showsource>0</showsource><answerboxlines>18</answerboxlines><answerboxcolumns>100</answerboxcolumns><answerpreload>import numpy as np
+
+def remontee(U, C):
+    # U triangulaire superieure : resoudre U X = C par substitution arriere
+    n = len(C)
+    X = np.zeros(n)
+    # ... à compléter (parcourir les lignes de bas en haut) ...
+    return X
+</answerpreload><globalextra /><useace /><resultcolumns /><template /><iscombinatortemplate /><allowmultiplestdins /><answer>import numpy as np
+
+def remontee(U, C):
+    n = len(C)
+    X = np.zeros(n)
+    for i in range(n - 1, -1, -1):
+        X[i] = (C[i] - np.dot(U[i, i + 1:], X[i + 1:])) / U[i, i]
+    return X
+</answer><validateonsave>1</validateonsave><testsplitterre /><language /><acelang /><sandbox /><grader /><cputimelimitsecs /><memlimitmb /><sandboxparams /><templateparams /><hoisttemplateparams>1</hoisttemplateparams><extractcodefromjson>1</extractcodefromjson><templateparamslang>None</templateparamslang><templateparamsevalpertry>0</templateparamsevalpertry><templateparamsevald>{}</templateparamsevald><twigall>0</twigall><uiplugin /><uiparameters /><attachments>0</attachments><attachmentsrequired>0</attachmentsrequired><maxfilesize>10240</maxfilesize><filenamesregex /><filenamesexplain /><displayfeedback>1</displayfeedback><giveupallowed>0</giveupallowed><prototypeextra /><testcases><testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+U=np.array([[2.,1.],[0.,1.]]); C=np.array([3.,1.])
+print(np.round(remontee(U,C),4).tolist())
+</text></testcode><stdin><text /></stdin><expected><text>[1.0, 1.0]
+</text></expected><extra><text /></extra><display><text>SHOW</text></display></testcase><testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+U=np.array([[2.,1.,-1.],[0.,0.5,0.5],[0.,0.,-1.]]); C=np.array([8.,1.,1.])
+print(np.round(remontee(U,C),4).tolist())
+</text></testcode><stdin><text /></stdin><expected><text>[2.0, 3.0, -1.0]
+</text></expected><extra><text /></extra><display><text>SHOW</text></display></testcase><testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+U=np.array([[3.,-1.,2.],[0.,2.,1.],[0.,0.,4.]]); C=np.array([5.,4.,8.])
+print(np.round(remontee(U,C),4).tolist())
+</text></testcode><stdin><text /></stdin><expected><text>[0.6667, 1.0, 2.0]
+</text></expected><extra><text /></extra><display><text>HIDE</text></display></testcase></testcases></question><question type="coderunner"><name><text>Q6 — Algorithme de Gauss complet</text></name><questiontext format="html"><text>&lt;div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:5px solid #c9a227;border-radius:8px;padding:20px 24px;margin-bottom:18px;"&gt;&lt;p style="color:#92400e;font-family:Georgia,serif;font-size:13px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;margin:0 0 10px 0;"&gt;Q6 — Algorithme de Gauss complet&lt;/p&gt;&lt;p style="color:#1e293b;font-family:Georgia,serif;font-size:15px;line-height:1.8;margin:0;"&gt;Synthèse : on combine la triangularisation (avec pivot partiel) et la remontée pour résoudre directement &lt;code&gt;A X = B&lt;/code&gt;. Le résultat doit coïncider avec &lt;code&gt;numpy.linalg.solve&lt;/code&gt;.&lt;/p&gt;&lt;/div&gt;&lt;p style="font-family:Georgia,serif;font-size:15px;color:#1e293b;line-height:1.8;"&gt;Écrire une fonction &lt;strong&gt;&lt;code&gt;gauss(A, B)&lt;/code&gt;&lt;/strong&gt; qui renvoie le vecteur solution &lt;code&gt;X&lt;/code&gt; du système &lt;code&gt;A X = B&lt;/code&gt; (matrice carrée inversible).&lt;/p&gt;&lt;div style="background:#fdf4ff;border:1px solid #e9d5ff;border-left:5px solid #9333ea;border-radius:8px;padding:14px 20px;margin:14px 0;"&gt;&lt;pre style="color:#3b0764;font-family:'Courier New',monospace;font-size:14px;margin:0;background:none;border:none;"&gt;A = [[2, 1, -1],
+     [-3, -1, 2],
+     [-2, 1, 2]] , B = [8, -11, -3]
+gauss(A, B) → [2.0, 3.0, -1.0]&lt;/pre&gt;&lt;/div&gt;&lt;p style="font-family:Georgia,serif;font-size:13px;color:#64748b;line-height:1.6;margin-top:12px;"&gt;La bibliothèque &lt;code&gt;numpy&lt;/code&gt; (alias &lt;code&gt;np&lt;/code&gt;) est disponible. Pensez à travailler sur une &lt;strong&gt;copie&lt;/strong&gt; en flottants pour ne pas modifier la matrice d'origine.&lt;/p&gt;</text></questiontext><generalfeedback format="html"><text /></generalfeedback><defaultgrade>2.0000000</defaultgrade><penalty>0.0000000</penalty><hidden>0</hidden><idnumber /><coderunnertype>python3</coderunnertype><prototypetype>0</prototypetype><allornothing>0</allornothing><penaltyregime>0</penaltyregime><precheck>0</precheck><hidecheck>0</hidecheck><showsource>0</showsource><answerboxlines>18</answerboxlines><answerboxcolumns>100</answerboxcolumns><answerpreload>import numpy as np
+
+def gauss(A, B):
+    # Resoudre A X = B par l'algorithme de Gauss (avec pivot partiel conseille)
+    U = A.astype(float).copy()
+    C = B.astype(float).copy()
+    n = len(C)
+    # ... triangularisation puis remontée ...
+    X = np.zeros(n)
+    return X
+</answerpreload><globalextra /><useace /><resultcolumns /><template /><iscombinatortemplate /><allowmultiplestdins /><answer>import numpy as np
+
+def gauss(A, B):
+    U = A.astype(float).copy()
+    C = B.astype(float).copy()
+    n = len(C)
+    # Triangularisation avec pivot partiel
+    for k in range(n):
+        p = int(np.argmax(np.abs(U[k:, k]))) + k
+        if p != k:
+            U[[k, p]] = U[[p, k]]
+            C[[k, p]] = C[[p, k]]
+        for i in range(k + 1, n):
+            c = U[i, k] / U[k, k]
+            U[i, k:] = U[i, k:] - c * U[k, k:]
+            C[i] = C[i] - c * C[k]
+    # Remontée
+    X = np.zeros(n)
+    for i in range(n - 1, -1, -1):
+        X[i] = (C[i] - np.dot(U[i, i + 1:], X[i + 1:])) / U[i, i]
+    return X
+</answer><validateonsave>1</validateonsave><testsplitterre /><language /><acelang /><sandbox /><grader /><cputimelimitsecs /><memlimitmb /><sandboxparams /><templateparams /><hoisttemplateparams>1</hoisttemplateparams><extractcodefromjson>1</extractcodefromjson><templateparamslang>None</templateparamslang><templateparamsevalpertry>0</templateparamsevalpertry><templateparamsevald>{}</templateparamsevald><twigall>0</twigall><uiplugin /><uiparameters /><attachments>0</attachments><attachmentsrequired>0</attachmentsrequired><maxfilesize>10240</maxfilesize><filenamesregex /><filenamesexplain /><displayfeedback>1</displayfeedback><giveupallowed>0</giveupallowed><prototypeextra /><testcases><testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+A=np.array([[2,1,-1],[-3,-1,2],[-2,1,2]]); B=np.array([8,-11,-3])
+print(np.round(gauss(A,B),4).tolist())
+</text></testcode><stdin><text /></stdin><expected><text>[2.0, 3.0, -1.0]
+</text></expected><extra><text /></extra><display><text>SHOW</text></display></testcase><testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+A=np.array([[1,1,1],[2,5,1],[-3,1,5]]); B=np.array([6,15,14])
+print(np.round(gauss(A,B),4).tolist())
+</text></testcode><stdin><text /></stdin><expected><text>[1.0, 2.0, 3.0]
+</text></expected><extra><text /></extra><display><text>SHOW</text></display></testcase><testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+A=np.array([[0.,2.,1.],[1.,0.,3.],[2.,1.,0.]]); B=np.array([5.,7.,5.])
+print(np.round(gauss(A,B),4).tolist())
+</text></testcode><stdin><text /></stdin><expected><text>[1.6923, 1.6154, 1.7692]
+</text></expected><extra><text /></extra><display><text>SHOW</text></display></testcase><testcase testtype="0" useasexample="0" hiderestiffail="0" mark="1.0000000"><testcode><text>import numpy as np
+A=np.array([[1,1,1,1],[1,2,3,4],[1,4,9,16],[1,8,27,64]]); B=np.array([4,10,30,100])
+print(np.round(gauss(A,B),4).tolist())
+</text></testcode><stdin><text /></stdin><expected><text>[1.0, 1.0, 1.0, 1.0]
+</text></expected><extra><text /></extra><display><text>HIDE</text></display></testcase></testcases></question></quiz>

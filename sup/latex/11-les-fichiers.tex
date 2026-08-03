@@ -1,0 +1,198 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{textcomp}
+\definecolor{primary}{HTML}{026573}
+\definecolor{primdark}{HTML}{014A55}
+\definecolor{codebg}{HTML}{F1F5F6}
+\definecolor{rulegray}{HTML}{C9D4D6}
+\definecolor{calloutbg}{HTML}{F0F7F8}
+\hypersetup{colorlinks=true, linkcolor=primdark, urlcolor=primary}
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{primdark}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{primary},
+  language=Python,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single, framerule=0pt,
+  rulecolor=\color{codebg},
+  xleftmargin=8pt, xrightmargin=8pt,
+  aboveskip=10pt, belowskip=10pt,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1 {à}{{\`a}}1 {â}{{\^a}}1
+           {î}{{\^\i}}1 {ï}{{\"\i}}1 {ô}{{\^o}}1 {ö}{{\"o}}1 {ù}{{\`u}}1 {û}{{\^u}}1
+           {ü}{{\"u}}1 {ç}{{\c c}}1 {É}{{\'E}}1 {È}{{\`E}}1 {À}{{\`A}}1 {Ç}{{\c C}}1
+           {°}{{$^\circ$}}1 {’}{{'}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+           {–}{{--}}1 {—}{{---}}1 {×}{{$\times$}}1 {π}{{$\pi$}}1,
+}
+\newtcolorbox{remarquebox}{colback=calloutbg, colframe=primary,
+  boxrule=0pt, leftrule=3pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt}
+\newtcolorbox{videobox}{colback=white, colframe=primary, title=Vid\'eo,
+  boxrule=0.6pt, arc=3pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  coltitle=white, colbacktitle=primary, fonttitle=\bfseries}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{primdark} Informatique MPSI/PCSI --- Chapitre 11}
+\fancyhead[R]{\small\color{primdark} Les fichiers}
+\fancyfoot[C]{\small\thepage}
+\fancyfoot[L]{\scriptsize Pr. Zouhair El Hadiq}
+\fancyfoot[R]{\scriptsize \'Edition 2025--2026}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}
+{\color{primary}\rule{\linewidth}{1.2pt}}\\[10pt]
+{\large\scshape Informatique MPSI / PCSI}\\[4pt]
+{\small Partie II --- Structures de données}\\[14pt]
+{\Huge\bfseries\color{primdark} Chapitre 11}\\[8pt]
+{\LARGE\bfseries Les fichiers}\\[12pt]
+{\small Pr. Zouhair El Hadiq \quad---\quad Programme officiel AP1 \quad---\quad \'Edition 2025--2026}\\[6pt]
+{\color{primary}\rule{\linewidth}{1.2pt}}
+\end{center}
+\vspace{8pt}
+\tableofcontents
+\vspace{12pt}
+
+\section{Les fichiers}
+
+\subsection*{1. Pourquoi utiliser des fichiers ?}
+
+En informatique, la mémoire vive (RAM) est \textbf{volatile}.~Cela signifie que dès que vous fermez votre programme ou éteignez votre ordinateur, toutes les variables et données disparaissent.
+
+Les fichiers permettent de stocker des informations de manière \textbf{permanente} sur un support physique (Disque dur).
+
+\textbf{Le saviez-vous ?} Les fichiers sont omniprésents. Chaque page web, chaque musique ou chaque document texte que vous utilisez quotidiennement est un fichier, bien au-delà du simple cadre de la programmation.
+
+\subsection*{2. Typologie des fichiers}
+
+On distingue deux grandes familles de fichiers :
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Type} & \textbf{Exemples} \\
+\midrule
+\textbf{Human Readable} (Lisibles par l'homme) & \texttt{.txt}, \texttt{.py} (scripts), \texttt{.c} (source), \texttt{.csv}. \\
+\textbf{Non-Human Readable} (Fichiers binaires) & \texttt{.docx}, \texttt{.exe}, vidéos (\texttt{.mp4}), audios (\texttt{.mp3}), images compressées (\texttt{.jpg}). \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Note :} Dans ce cours, nous limitons notre étude à la manipulation des \textbf{fichiers texte (Human Readable)}.
+
+\subsection*{3. L'ouverture avec \texttt{open()}}
+
+Pour interagir avec un fichier, Python doit d'abord l'ouvrir.
+
+La syntaxe est :~\texttt{f = open("nom\_du\_fichier", "mode")}.
+
+\subsection*{4. Analyse des modes d'ouverture}
+
+\textbf{\emph{} Les modes principaux :}
+
+\begin{itemize}
+  \item \textbf{Mode \texttt{'r'} (Read) :}
+
+\begin{itemize}
+  \item Si le fichier existe : Il s'ouvre en lecture seule.
+  \item Si le fichier n'existe pas : Python génère une erreur (\texttt{FileNotFoundError}).
+\end{itemize}
+  \item \textbf{Mode \texttt{'w'} (Write) :}
+
+\begin{itemize}
+  \item Si le fichier existe : Son contenu est \textbf{immédiatement supprimé} (écrasement).
+  \item Si le fichier n'existe pas : Python \textbf{crée} un nouveau fichier vide.
+\end{itemize}
+  \item \textbf{Mode \texttt{'a'} (Append) :}
+
+\begin{itemize}
+  \item Si le fichier existe : On écrit à la suite du contenu actuel.
+  \item Si le fichier n'existe pas : Python \textbf{crée} un nouveau fichier.
+\end{itemize}
+\end{itemize}
+
+\subsection*{5. Fermeture et Sécurité}
+
+Un fichier ouvert consomme des ressources système. Il est impératif de le fermer avec \texttt{f.close()}.
+
+L'étape de \textbf{Fermeture} (\texttt{close}) est celle qui vide les tampons (buffers) et s'assure que les données sont physiquement inscrites sur le support de stockage.
+
+Sans cette étape, vous risquez de perdre les dernières modifications apportées à votre fichier.é
+LA MEILLEURE PRATIQUE : WITH OPEN
+L'instruction \texttt{with} garantit que le fichier est fermé automatiquement, même si une erreur survient pendant le traitement.
+
+\begin{lstlisting}
+with open("test.txt", "w") as f:
+    f.write("Stockage sécurisé")
+# Ici, le fichier est déjà fermé !
+\end{lstlisting}
+
+\subsection*{6. Méthodes de Lecture et d'Écriture}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Méthode} & \textbf{Type de retour} & \textbf{Description / Utilisation} \\
+\midrule
+\texttt{read()} & Chaîne (\textbf{str}) & Lit \textbf{tout} le contenu du fichier d'un seul coup. Idéal pour les petits fichiers. \\
+\texttt{readlines()} & Liste (\textbf{list}) & Lit toutes les lignes et les renvoie sous forme d'une liste de chaînes (chaque élément est une ligne). \\
+\texttt{write(chaine)} & Entier (\textbf{int}) & Écrit la chaîne de caractères dans le fichier. Renvoie le nombre de caractères écrits. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{7. Exemples pratiques de manipulation}
+
+\subsubsection*{A. Écriture et Création}
+
+\begin{lstlisting}
+# Création d'un fichier et écriture de deux lignes
+f = open("mon_cours.txt", "w")
+f.write("Bienvenue en CPGE Academy.\n")
+f.write("L'informatique est passionnante.\n")
+f.close() # Fermeture cruciale pour valider l'écriture
+\end{lstlisting}
+
+\subsubsection*{B. Lecture complète du contenu}
+
+\begin{lstlisting}
+# Lecture du fichier créé précédemment
+with open("mon_cours.txt", "r") as f:
+    texte = f.read()
+    print(texte)
+# Pas besoin de f.close() avec "with"
+\end{lstlisting}
+
+\subsubsection*{C. Lecture ligne par ligne (Recherche)}
+
+\begin{lstlisting}
+# Parcourir le fichier pour trouver une info spécifique
+with open("mon_cours.txt", "r") as f:
+    lignes = f.readlines() # Transforme le fichier en liste
+    for i in range(len(lignes)):
+        print("Ligne \( i+1 \) :", lignes[i]
+\end{lstlisting}
+
+\textbf{\emph{} Note sur les caractères spéciaux :}
+
+N'oubliez pas le \texttt{\textbackslash{}n} à la fin de vos chaînes dans \texttt{write()}, sinon tout votre texte sera collé sur une seule ligne. La méthode \texttt{strip()} en lecture permet de retirer ces sauts de ligne invisibles lors de l'affichage.
+
+\end{document}

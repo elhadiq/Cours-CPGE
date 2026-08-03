@@ -1,0 +1,367 @@
+\chapter{Chaînes de caractères}
+
+\section{Chaines de caractères - Introduction}
+
+\subsection*{Les Chaînes de Caractères (\texttt{str}) en Python}
+
+Comprendre la \textbf{définition}, l'accès, les \textbf{manipulations} et le \textbf{formatage} du texte.
+
+\subsection*{1. Création et Immuabilité}
+
+Une \textbf{chaîne de caractères} est une \textbf{séquence de caractères} utilisée pour stocker du texte. Elle est définie entre guillemets simples ou doubles.
+
+\begin{itemize}
+  \item \textbf{Guillemets simples :} \texttt{'texte'}
+  \item \textbf{Guillemets doubles :} \texttt{"texte"}
+  \item \textbf{Triples guillemets :} Pour le texte multiligne (ex. : \texttt{"""ligne 1
+          ligne 2"""}).
+\end{itemize}
+
+\subsubsection*{Point Clé : Immuabilité}
+
+Les chaînes sont \textbf{immuables} : une fois créées, elles ne peuvent pas être modifiées. Toute opération de "modification" crée en réalité une \textbf{nouvelle chaîne} en mémoire.
+
+\begin{lstlisting}
+mot = "Python"
+# mot[0] = 'J'  # CECI PROVOQUE une erreur (TypeError)
+
+# Pour simuler la modification, on crée une nouvelle chaîne :
+mot_corrigé = 'J' + mot[1:]
+print(mot_corrigé)  # Sortie : Jython
+            
+\end{lstlisting}
+
+\subsection*{2. Accès et Tranchage (Slicing)}
+
+\subsubsection*{Indexation}
+
+L'accès aux caractères se fait via des indices :
+
+\begin{itemize}
+  \item \textbf{Indices positifs :} Débutent à \textbf{0} pour le premier caractère.
+  \item \textbf{Indices négatifs :} Débutent à \textbf{-1} pour le dernier caractère.
+\end{itemize}
+
+\begin{lstlisting}
+mot = "PYTHON"
+print(mot[0])   # Sortie : P
+print(mot[-1])  # Sortie : N
+            
+\end{lstlisting}
+
+\subsubsection*{Tranchage (Slicing)}
+
+Syntaxe : \texttt{[début:fin:pas]}. La position de \texttt{fin} est \textbf{exclue}.
+
+\begin{lstlisting}
+chaine = "PROGRAMMATION"
+print(chaine[0:5])    # Sortie : PROGR (indices 0 à 4)
+print(chaine[5:])     # Sortie : AMMATION (de 5 à la fin)
+print(chaine[::2])    # Sortie : PRGMAI (avec un pas de 2)
+print(chaine[::-1])   # Sortie : NOITAMMARDORP (inverse la chaîne)
+            
+\end{lstlisting}
+
+\subsection*{3. Opérations de base et Méthodes}
+
+\subsubsection*{Opérations}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Opérateur} & \textbf{Nom} & \textbf{Exemple} \\
+\midrule
+\texttt{+} & Concaténation & \texttt{"Salut" + " Monde"} $\rightarrow$ \texttt{"Salut
+                Monde"} \\
+\texttt{*} & Répétition & \texttt{"Ha" * 3} $\rightarrow$ \texttt{"HaHaHa"} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection*{Méthodes Clés}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Méthode / Fonction} & \textbf{Description} & \textbf{Exemple} \\
+\midrule
+\texttt{.split(sep)} & Coupe la chaîne en une \textbf{liste} (le séparateur par défaut est l'espace). & \texttt{"a,b,c".split(',')} $\rightarrow$ \texttt{['a', 'b',
+                'c']} \\
+\texttt{.join(iterable)} & \textbf{Joint} les éléments d'une liste/tuple en une seule chaîne. & \texttt{"-".join(["1", "2"])} $\rightarrow$ \texttt{"1-2"} \\
+\texttt{len()} & (Fonction intégrée) Donne la \textbf{longueur} de la chaîne. & \texttt{len("Python")} $\rightarrow$ \texttt{6} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{4. Formatage de Chaînes}
+
+Le \textbf{formatage} permet d'insérer des variables dynamiquement dans le texte. Les \textbf{f-strings} sont la méthode moderne et recommandée.
+
+\subsubsection*{F-Strings~}
+
+Préfixez la chaîne par \textbf{\texttt{f}} et insérez les variables ou expressions directement entre accolades \texttt{\{\}}.
+
+\begin{lstlisting}
+nom = "Alice"
+age = 30
+message = f"Bonjour, je m'appelle {nom} et j'ai {age} ans."
+print(message)
+# Sortie : Bonjour, je m'appelle Alice et j'ai 30 ans.
+            
+\end{lstlisting}
+
+\subsubsection*{La méthode \texttt{.format()} (Méthode classique)}
+
+Utilise des crochets \texttt{\{\}} comme substituts.
+
+\begin{lstlisting}
+pi = 3.14159
+# Formatage pour limiter à 2 décimales
+message = "La valeur de PI est {:.2f}".format(pi)
+print(message) # Sortie : La valeur de PI est 3.14
+            
+\end{lstlisting}
+
+\section{Opérations sur les chaines de caractères - Partie 2}
+
+\subsection*{Les Opérations sur les Chaînes de Caractères (\texttt{str}) en Python}
+
+Apprenez à \textbf{combiner}, \textbf{répéter} et \textbf{analyser} des chaînes de caractères grâce aux opérateurs et aux méthodes intégrées.
+
+\subsection*{1. Opérations de Base (Opérateurs)}
+
+Les chaînes de caractères peuvent être manipulées directement à l'aide d'opérateurs simples :
+
+\subsubsection*{A. Concaténation (Opérateur \texttt{+})}
+
+L'opérateur \texttt{+} permet de \textbf{joindre deux chaînes} pour en former une seule.
+
+\begin{lstlisting}
+salut = "Bonjour"
+nom = "Python"
+message = salut + ", " + nom + "!"
+print(message)  # Sortie : Bonjour, Python!
+            
+\end{lstlisting}
+
+\subsubsection*{B. Répétition (Opérateur \texttt{*})}
+
+L'opérateur \texttt{*} permet de \textbf{répéter une chaîne} un nombre de fois spécifié.
+
+\begin{lstlisting}
+mot = "Ha"
+rire = mot * 3
+print(rire)  # Sortie : HaHaHa
+            
+\end{lstlisting}
+
+\subsubsection*{C. Appartenance (Opérateur \texttt{in})}
+
+L'opérateur \texttt{in} vérifie si une \textbf{sous-chaîne} (ou un caractère) est présente dans une autre chaîne. Il retourne un \textbf{booléen} (\texttt{True} ou \texttt{False}).
+
+\begin{lstlisting}
+phrase = "Programmation Python"
+test1 = "Python" in phrase
+test2 = "Java" in phrase
+print(test1) # Sortie : True
+print(test2) # Sortie : False
+            
+\end{lstlisting}
+
+\subsection*{~}
+
+\subsection*{2. Méthodes de Transformation (Création d'une Nouvelle Chaîne)}
+
+Ces méthodes retournent une \textbf{nouvelle chaîne} car, rappelez-vous, les chaînes Python sont \textbf{immuables}.
+
+\subsubsection*{A. Modification de Casse}
+
+\begin{lstlisting}
+texte = "Exemple de Texte"
+print(texte.lower())  # Sortie : exemple de texte
+print(texte.upper())  # Sortie : EXEMPLE DE TEXTE
+print(texte.capitalize())  # Sortie : Exemple de texte (Première lettre en majuscule)
+                     
+\end{lstlisting}
+
+\begin{lstlisting}
+ 
+\end{lstlisting}
+
+\subsubsection*{B. Remplacement (\texttt{.replace()})}
+
+Remplace toutes les occurrences d'une sous-chaîne par une nouvelle sous-chaîne.
+
+\begin{lstlisting}
+phrase = "Le chat et le chien."
+nouvelle_phrase = phrase.replace("chat", "serpent")
+print(nouvelle_phrase) # Sortie : Le serpent et le chien.
+            
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{3. Méthodes de Recherche et d'Indexation}
+
+\subsubsection*{A. Trouver l'index (\texttt{.find()} et \texttt{.index()})}
+
+Ces deux méthodes trouvent le premier index de la sous-chaîne. La différence est que :
+
+\begin{itemize}
+  \item \texttt{.find()} retourne \textbf{-1} si la sous-chaîne n'est pas trouvée.
+  \item \texttt{.index()} lève une \textbf{erreur (ValueError)} si la sous-chaîne n'est pas trouvée.
+\end{itemize}
+
+\begin{lstlisting}
+texte = "Python est rapide."
+print(texte.find("rapide")) # Sortie : 11
+print(texte.find("lent")) # Sortie : -1
+            
+\end{lstlisting}
+
+\subsubsection*{B. Compter les occurrences (\texttt{.count()})}
+
+Compte le nombre de fois où une sous-chaîne apparaît.
+
+\begin{lstlisting}
+mots = "pomme, banane, pomme, orange"
+nombre_pommes = mots.count("pomme")
+print(nombre_pommes) # Sortie : 2
+            
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{4. Comparaison (Opérateurs \texttt{>}, \texttt{<}, \texttt{==}, etc.)}
+
+Python peut comparer deux chaînes de caractères dans l'**ordre alphabétique** (basé sur la valeur ASCII/Unicode des caractères), en utilisant les opérateurs de comparaison.
+
+\begin{lstlisting}
+A = "salut"
+B = "bonjour"
+    
+if A > B :
+    print("A est la plus grande")
+else :
+    print("B est la plus grande")
+    
+# Ce test affiche : A est la plus grande (car 's' > 'b')
+            
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\section{Opérations sur les chaines de caractères - Partie 3}
+
+\subsection*{Fonctions de Base sur les Chaînes de Caractères en Python}
+
+Les chaînes de caractères (ou \emph{strings}) sont des séquences immuables de caractères. Python fournit des outils fondamentaux pour manipuler et parcourir ces séquences.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Leçon de Code}
+
+\begin{lstlisting}
+S = "bonjour"
+
+# Calculer la longueur d'une chaine de caractères
+n = len(S)
+
+# Récupérer un caractère par son indice
+print(S[1]) # affiche le caractère : 'o'
+
+# Couper une chaine de caractères (Slicing)
+a = S[1:3] # la valeur de la variable a est : 'on'
+
+# Parcourir une chaine par indices
+for i in range(len(S)) :
+   print(S[i])
+
+# Parcourir la chaine par éléments (méthode préférée)
+for i in S :
+   print(i)
+        
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Détail des Concepts Fondamentaux}
+
+\subsubsection*{1. Détermination de la Longueur : \texttt{len()}}
+
+\begin{itemize}
+  \item La fonction intégrée \texttt{len()} est utilisée pour obtenir le nombre d'éléments dans une séquence.
+  \item \textbf{Résultat pour \texttt{S = "bonjour"} :} La fonction retourne la \textbf{longueur} de la chaîne, soit \textbf{7}.
+\end{itemize}
+
+\subsubsection*{2. Accès par Indice (Indexation)}
+
+Les chaînes sont indexées. L'indexation commence toujours à \textbf{0} pour le premier caractère.
+
+\begin{itemize}
+  \item \textbf{Indexation Positive :} \texttt{S[0]} retourne \textbf{'b'}.
+  \item \textbf{Indexation Négative :} Permet d'accéder aux caractères depuis la fin de la chaîne. \texttt{S[-1]} retourne le dernier caractère, soit \textbf{'r'}.
+\end{itemize}
+
+\subsubsection*{3. Couper une Chaîne (Slicing / Tranchage)}
+
+Le \emph{slicing} est la méthode utilisée pour extraire une sous-chaîne (ou tranche).
+
+\begin{itemize}
+  \item \textbf{Syntaxe de base :} \texttt{S[début:fin]}
+  \item \textbf{Règle clé :} Le tranchage inclut l'indice de \texttt{début}, mais \textbf{exclut} l'indice de \texttt{fin}.
+  \item \textbf{Exemple :} \texttt{a = S[1:3]} donne \texttt{'on'}.
+  \item \textbf{Omis d'indices :} \texttt{S[3:]} va de l'indice 3 jusqu'à la fin (\textbf{'jour'}).
+\end{itemize}
+
+\subsubsection*{4. Parcourir la Chaîne (Itération)}
+
+La méthode 2 est préférée en Python car elle est plus \textbf{lisible} et efficace.
+
+\begin{itemize}
+  \item \textbf{Méthode 1 : Par Indices} (\texttt{for i in range(len(S)):
+        print(S[i])})
+  \item \textbf{Méthode 2 : Par Éléments} (\texttt{for i in S:
+        print(i)}) - Fortement recommandée.
+\end{itemize}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Points Clés à Retenir}
+
+\begin{itemize}
+  \item Les chaînes sont \textbf{immuables} (on ne peut pas modifier un caractère en place).
+  \item L'indexation et le tranchage créent toujours une \textbf{nouvelle} chaîne.
+  \item Utilisez \texttt{len()} pour la longueur et l'opérateur \texttt{[]} pour l'indexation ou le tranchage.
+\end{itemize}
+
+\subsection*{Rappel : Immuabilité des Chaînes}
+
+Il est important de se souvenir qu'une chaîne de caractères est \textbf{immuable} :
+
+\begin{itemize}
+  \item On \textbf{ne peut pas remplacer un caractère} par un autre caractère directement (ex: \texttt{A[0] = 'j'} est impossible).
+  \item On \textbf{ne peut pas utiliser} les méthodes et les fonctions qui \textbf{modifient la chaîne de caractères}~en place, comme : \texttt{append}, \texttt{insert}, \texttt{remove}, \texttt{pop}, . . .
+\end{itemize}
+
+Toute opération de modification crée une \textbf{nouvelle chaîne} en mémoire.
+
+\section{Correction Chiffrement de César (Védio)}
+
+~
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://www.youtube.com/embed/XDclP30KiXA}
+\end{videobox}
+
+\section{Résumé (Védio) :  les chaines de charactères}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://www.youtube.com/embed/0xlZYl4z_Cg}
+\end{videobox}
+
+\section*{Ressources et activit\'es associ\'ees}
+\begin{itemize}
+  \item Quiz - TD Chaines de caractères: Le Chiffrement de César
+\end{itemize}

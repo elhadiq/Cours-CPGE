@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>Exercices 15. Correction et Terminaison - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="https://elhadiq.github.io/sup/exercices/15-correction-et-terminaison.html" rel="canonical"/><meta content="Correction et Terminaison — Partie III - Algorithmique · Chapitre 15 · Fiche d'exercices. 8 exercices corriges · difficulte croissante." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="Exercices 15. Correction et Terminaison - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Correction et Terminaison — Partie III - Algorithmique · Chapitre 15 · Fiche d'exercices. 8 exercices corriges · difficulte croissante." property="og:description"/><meta content="https://elhadiq.github.io/sup/exercices/15-correction-et-terminaison.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Fiche d'exercices</div><span class="course-code">Programme officiel</span></div></header>
+<section class="lesson-hero"><div class="container"><div class="lesson-label">Partie III - Algorithmique · Chapitre 15 · Fiche d'exercices</div><h1>Correction et Terminaison</h1><div class="lesson-sub">8 exercices corriges · difficulte croissante</div></div></section>
+<main class="lesson-content">
+<p>Ces exercices demandent des <strong>redactions</strong>. Un code juste sans preuve ne vaut
+qu'une partie des points dans un sujet de concours : l'enonce d'un invariant precis, suivi des
+trois etapes (initialisation, conservation, exploitation), est ce qui est evalue.</p>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 1</span><strong>Trouver un variant</strong><span class="diff d1">Application</span></div>
+<p>Pour chaque boucle, donner un variant et en deduire une majoration du nombre
+d'iterations.</p>
+<pre><code class="language-python">a) i = 0
+   while i &lt; n: i += 1
+
+b) i = n
+   while i &gt; 1: i //= 2
+
+c) g, d = 0, n - 1
+   while g &lt; d: g += 1; d -= 1
+
+d) i, j = 0, n - 1
+   while i &lt; j:
+       if t[i] &lt; t[j]: i += 1
+       else: j -= 1
+
+e) x = n
+   while x != 1:
+       x = x // 2 if x % 2 == 0 else 3*x + 1</code></pre>
+<details class="sol"><summary>Afficher le corrige</summary>
+<table>
+<thead><tr><th></th><th>Variant</th><th>Decroissance</th><th>Nombre d'iterations</th></tr></thead>
+<tbody>
+<tr><td>a</td><td>\(n - i\)</td><td>\(-1\) par tour</td><td>exactement \(n\)</td></tr>
+<tr><td>b</td><td>\(i\)</td><td>divise par 2</td>
+<td>\(\lfloor\log_2 n\rfloor\), soit \(\Theta(\log n)\)</td></tr>
+<tr><td>c</td><td>\(d - g\)</td><td>\(-2\) par tour</td><td>\(\lceil n/2 \rceil\)</td></tr>
+<tr><td>d</td><td>\(j - i\)</td><td>\(-1\) par tour (dans les deux branches)</td>
+<td>au plus \(n-1\)</td></tr>
+<tr><td>e</td><td><strong>aucun connu</strong></td><td>—</td>
+<td>conjecture de Collatz : indetermine</td></tr>
+</tbody></table>
+<p>Le cas (d) merite attention : la boucle comporte deux branches, et il faut verifier que le
+variant decroit dans <em>chacune</em>. Ici <code>i += 1</code> comme <code>j -= 1</code>
+diminuent \(j - i\) de 1 : c'est bien un variant.</p>
+<p>Le cas (b) illustre le lien direct entre variant et complexite : un variant divise par 2
+donne un nombre logarithmique d'iterations.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 2</span><strong>Preuve complete d'une somme</strong><span class="diff d2">Entrainement</span></div>
+<p>On considere :</p>
+<pre><code class="language-python">def somme_carres(n):
+    """Precondition : n &gt;= 0. Postcondition : renvoie la somme des k^2 pour k de 1 a n."""
+    s, k = 0, 1
+    while k &lt;= n:
+        s += k * k
+        k += 1
+    return s</code></pre>
+<ol>
+<li>Prouver la terminaison.</li>
+<li>Enoncer un invariant et prouver la correction totale.</li>
+<li>Verifier que \(s = \frac{n(n+1)(2n+1)}{6}\) a la sortie.</li>
+<li>Que devient la preuve si l'on remplace <code>k &lt;= n</code> par <code>k &lt; n</code> ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1. Terminaison.</strong> Variant \(V = n - k + 1\). C'est un entier, positif tant que
+la condition \(k \le n\) est vraie, et il decroit de 1 a chaque tour (<code>k += 1</code>). La
+boucle effectue donc exactement \(n\) iterations.</p>
+<p><strong>2. Invariant.</strong> \(P\) : « <em>\(s = \sum_{j=1}^{k-1} j^2\) et \(1 \le k \le
+n+1\)</em> ».</p>
+<ul>
+<li><em>Initialisation</em> : \(k = 1\) et \(s = 0 = \sum_{j=1}^{0} j^2\) (somme vide). Vrai.</li>
+<li><em>Conservation</em> : supposons \(P\) vraie et \(k \le n\). Apres le corps,
+\(s' = s + k^2 = \sum_{j=1}^{k-1} j^2 + k^2 = \sum_{j=1}^{k} j^2\) et \(k' = k+1\), donc
+\(s' = \sum_{j=1}^{k'-1} j^2\). De plus \(k' = k+1 \le n+1\). \(P\) est preservee.</li>
+<li><em>Exploitation</em> : a la sortie, \(k &gt; n\) et \(k \le n+1\), donc \(k = n+1\).
+L'invariant donne \(s = \sum_{j=1}^{n} j^2\), qui est la postcondition.</li>
+</ul>
+<p>La fonction est totalement correcte, en \(\Theta(n)\).</p>
+<p><strong>3.</strong> Par recurrence : la formule est vraie pour \(n=0\) (les deux membres sont
+nuls) et
+\[ \frac{n(n+1)(2n+1)}{6} + (n+1)^2 = \frac{(n+1)\bigl(n(2n+1) + 6(n+1)\bigr)}{6}
+  = \frac{(n+1)(2n^2+7n+6)}{6} = \frac{(n+1)(n+2)(2n+3)}{6}, \]
+qui est bien la formule au rang \(n+1\).</p>
+<pre><code class="language-python">for n in range(200):
+    assert somme_carres(n) == n*(n+1)*(2*n+1) // 6</code></pre>
+<p><strong>4.</strong> Avec <code>k &lt; n</code>, la boucle s'arrete des que \(k = n\) : le terme
+\(n^2\) n'est jamais ajoute. L'invariant reste vrai (il ne depend pas de la condition), mais
+l'exploitation change : a la sortie \(k = n\), donc \(s = \sum_{j=1}^{n-1} j^2\). La
+postcondition <strong>n'est plus verifiee</strong> : c'est l'erreur classique du « decalage de
+un » (<em>off-by-one</em>). C'est precisement l'etape d'exploitation qui la revele.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 3</span><strong>Correction du tri par selection</strong><span class="diff d3">Approfondissement</span></div>
+<p>Le tri par selection.</p>
+<pre><code class="language-python">def tri_selection(t):
+    n = len(t)
+    for i in range(n - 1):
+        imin = i
+        for j in range(i + 1, n):
+            if t[j] &lt; t[imin]:
+                imin = j
+        t[i], t[imin] = t[imin], t[i]</code></pre>
+<ol>
+<li>Enoncer l'invariant de la boucle interne et prouver qu'elle calcule bien l'indice du
+minimum.</li>
+<li>Enoncer l'invariant de la boucle externe.</li>
+<li>Rediger la preuve complete de correction totale.</li>
+<li>En deduire la complexite exacte en nombre de comparaisons.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1. Boucle interne.</strong> Invariant \(Q_j\) : « <em>\(t[\texttt{imin}] =
+\min(t[i..j-1])\) et \(i \le \texttt{imin} &lt; j\)</em> ».</p>
+<ul>
+<li><em>Initialisation</em> (\(j = i+1\)) : \(\texttt{imin} = i\) et
+\(t[i] = \min(t[i..i])\). Vrai.</li>
+<li><em>Conservation</em> : si \(t[j] &lt; t[\texttt{imin}]\), on pose \(\texttt{imin} = j\) et
+alors \(t[\texttt{imin}] = t[j] = \min(t[i..j])\) ; sinon \(t[\texttt{imin}] \le t[j]\) reste le
+minimum de \(t[i..j]\). Dans les deux cas \(Q_{j+1}\) est vraie.</li>
+<li><em>Exploitation</em> : a la sortie \(j = n\), donc \(t[\texttt{imin}] = \min(t[i..n-1])\).</li>
+</ul>
+<p>La boucle interne est un <code>for</code> sur un <code>range</code> fini : elle termine.</p>
+<p><strong>2. Boucle externe.</strong> Invariant \(P_i\) : « <em>\(t[0..i-1]\) est triee par
+ordre croissant, contient les \(i\) plus petits elements de la liste initiale, et \(t\) est une
+permutation de sa valeur initiale</em> ».</p>
+<p><strong>3. Preuve complete.</strong></p>
+<ul>
+<li><em>Initialisation</em> (\(i=0\)) : \(t[0..-1]\) est vide, donc triee et contenant les 0 plus
+petits elements ; \(t\) est inchangee, donc permutation d'elle-meme. \(P_0\) est vraie.</li>
+<li><em>Conservation</em> : supposons \(P_i\) vraie. La boucle interne place dans
+\(\texttt{imin}\) l'indice du minimum de \(t[i..n-1]\) (question 1). L'echange
+\(t[i] \leftrightarrow t[\texttt{imin}]\) place ce minimum en position \(i\) : c'est une
+transposition, donc \(t\) reste une permutation de sa valeur initiale.
+<br/>De plus, par \(P_i\), \(t[0..i-1]\) contient les \(i\) plus petits elements ; le minimum de
+ce qui reste est donc le \((i+1)\)-ieme plus petit, et il est superieur ou egal a tous les
+elements de \(t[0..i-1]\). Ainsi \(t[0..i]\) est triee et contient les \(i+1\) plus petits
+elements : \(P_{i+1}\) est vraie.</li>
+<li><em>Exploitation</em> : a la sortie, \(i = n-1\). \(P_{n-1}\) donne que \(t[0..n-2]\) est
+triee et contient les \(n-1\) plus petits elements ; le dernier element restant est donc le plus
+grand, et \(t\) tout entiere est triee. C'est la postcondition.</li>
+</ul>
+<p><em>Terminaison</em> : les deux boucles sont des <code>for</code> sur des <code>range</code>
+finis. L'algorithme est totalement correct.</p>
+<p><strong>4. Complexite.</strong> Pour chaque \(i\) de 0 a \(n-2\), la boucle interne effectue
+\(n-1-i\) comparaisons. Total :
+\[ \sum_{i=0}^{n-2}(n-1-i) = \sum_{k=1}^{n-1} k = \frac{n(n-1)}{2}. \]
+C'est <strong>exact et independant de l'entree</strong> : le tri par selection n'a ni meilleur ni
+pire cas en nombre de comparaisons. En revanche il effectue au plus \(n-1\) echanges.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 4</span><strong>Correction de la dichotomie</strong><span class="diff d3">Approfondissement</span></div>
+<p>Recherche dichotomique.</p>
+<pre><code class="language-python">def dichotomie(t, v):
+    g, d = 0, len(t) - 1
+    while g &lt;= d:
+        m = (g + d) // 2
+        if t[m] == v: return m
+        if t[m] &lt; v: g = m + 1
+        else: d = m - 1
+    return -1</code></pre>
+<ol>
+<li>Preciser la precondition et la postcondition.</li>
+<li>Prouver la terminaison, et majorer le nombre d'iterations.</li>
+<li>Prouver la correction. Ou intervient exactement l'hypothese « \(t\) est triee » ?</li>
+<li>Montrer qu'ecrire <code>g = m</code> au lieu de <code>g = m + 1</code> detruit la
+terminaison.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1. Specification.</strong></p>
+<ul>
+<li><em>Precondition</em> : \(t\) est une liste triee par ordre croissant.</li>
+<li><em>Postcondition</em> : la fonction renvoie un indice \(i\) tel que \(t[i] = v\) si \(v\)
+appartient a \(t\), et \(-1\) sinon.</li>
+</ul>
+<p><strong>2. Terminaison.</strong> Variant \(V = d - g + 1\) (taille de l'intervalle). C'est un
+entier, positif tant que \(g \le d\). Avec \(m = \lfloor (g+d)/2 \rfloor\), on a
+\(g \le m \le d\). Deux cas :</p>
+<ul>
+<li>\(g \leftarrow m+1\) : \(V' = d - m \le d - g &lt; V\) ;</li>
+<li>\(d \leftarrow m-1\) : \(V' = m - g \le d - g &lt; V\).</li>
+</ul>
+<p>Decroissance stricte dans les deux cas. De plus \(V' \le \lceil V/2 \rceil\) : le nombre
+d'iterations est \(\le \lfloor\log_2 n\rfloor + 1\).</p>
+<p><strong>3. Correction.</strong> Invariant \(P\) : « <em>si \(v\) figure dans \(t\), alors
+\(v\) figure dans \(t[g..d]\)</em> ».</p>
+<ul>
+<li><em>Initialisation</em> : \(t[0..n-1] = t\). Vrai.</li>
+<li><em>Conservation</em> : supposons \(t[m] &lt; v\). <strong>Comme \(t\) est triee</strong>,
+pour tout \(i \le m\) on a \(t[i] \le t[m] &lt; v\), donc \(t[i] \ne v\). Aucun indice de
+\([g, m]\) ne convient : si \(v\) est dans \(t[g..d]\), il est dans \(t[m+1..d]\), ce qui est
+exactement le nouvel intervalle. Le cas \(t[m] &gt; v\) est symetrique.</li>
+<li><em>Exploitation</em> : deux sorties possibles. Si \(t[m] = v\), on renvoie \(m\) : correct.
+Si \(g &gt; d\), l'intervalle est vide ; l'invariant dit que si \(v\) etait present, il serait
+dans un intervalle vide, ce qui est absurde : \(v\) est absent, et \(-1\) est correct.</li>
+</ul>
+<p><strong>L'hypothese de tri intervient uniquement dans la conservation</strong>, pour affirmer
+que tous les elements a gauche de \(m\) sont \(\le t[m]\). Sans elle, l'invariant n'est pas
+preserve et l'algorithme peut conclure a tort a l'absence (voir chapitre 13, exercice 2).</p>
+<p><strong>4.</strong> Avec <code>g = m</code>, prenons \(g = 0\) et \(d = 1\) avec
+\(t[0] &lt; v\). Alors \(m = \lfloor 1/2 \rfloor = 0\), et l'on pose \(g = m = 0\) : l'etat
+\((g,d) = (0,1)\) est inchange. Le variant \(d - g + 1 = 2\) ne decroit pas : la boucle est
+<strong>infinie</strong>. C'est le bug le plus frequent dans une dichotomie ecrite a la main, et
+il n'est visible que sur les intervalles de taille 2.</p>
+<pre><code class="language-python">def dichotomie_buguee(t, v, max_tours=20):
+    g, d, tours = 0, len(t) - 1, 0
+    while g &lt;= d and tours &lt; max_tours:
+        tours += 1
+        m = (g + d) // 2
+        if t[m] == v: return m, tours
+        if t[m] &lt; v: g = m          # BUG
+        else: d = m - 1
+    return -1, tours
+
+print(dichotomie_buguee([1, 3], 3))    # (-1, 20) : le garde-fou a du intervenir</code></pre>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 5</span><strong>Preuves par recurrence (recursivite)</strong><span class="diff d3">Approfondissement</span></div>
+<p>Preuve de fonctions recursives.</p>
+<ol>
+<li>Prouver la correction totale de la puissance rapide recursive.</li>
+<li>Prouver la correction totale du tri fusion.</li>
+<li>Prouver que <code>hanoi(n)</code> effectue \(2^n - 1\) deplacements et produit une solution
+valide.</li>
+<li>Que se passe-t-il si l'on oublie un cas de base ?</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1. Puissance rapide.</strong></p>
+<pre><code class="language-python">def puissance(x, n):
+    if n == 0: return 1
+    if n % 2 == 0:
+        y = puissance(x, n // 2)
+        return y * y
+    return x * puissance(x, n - 1)</code></pre>
+<p><em>Terminaison</em> : variant \(n \in \mathbb{N}\). Cas pair : l'appel porte sur \(n/2 &lt; n\)
+(car \(n \ge 2\)). Cas impair : sur \(n - 1 &lt; n\). Le cas de base \(n=0\) est atteint.</p>
+<p><em>Correction</em> : recurrence forte sur \(n\). Base : \(n=0\) renvoie \(1 = x^0\).
+Heredite : soit \(n \ge 1\) ; si \(n = 2p\), l'hypothese donne \(y = x^p\) et la fonction renvoie
+\(y^2 = x^{2p} = x^n\) ; si \(n\) est impair, elle renvoie \(x \cdot x^{n-1} = x^n\).</p>
+<p><strong>2. Tri fusion.</strong></p>
+<p><em>Terminaison</em> : variant \(\mathrm{len}(t)\). Pour \(\mathrm{len}(t) \ge 2\), on a
+\(m = \lfloor \mathrm{len}(t)/2 \rfloor\) avec \(1 \le m &lt; \mathrm{len}(t)\), donc les deux
+tranches sont strictement plus courtes et non vides. Le cas de base \(\mathrm{len}(t) \le 1\) est
+atteint.</p>
+<p><em>Correction</em> : recurrence forte sur \(\mathrm{len}(t)\). Base : une liste de 0 ou 1
+element est triee. Heredite : par hypothese, les deux appels renvoient des listes triees
+contenant respectivement les elements de \(t[:m]\) et \(t[m:]\) ; on a prouve (chapitre 12) que
+<code>fusion</code> renvoie une liste triee contenant exactement leurs elements reunis. C'est donc
+une permutation triee de \(t\).</p>
+<p><strong>3. Hanoi.</strong> <em>Terminaison</em> : variant \(n\), qui decroit de 1 a chaque
+appel ; base \(n = 0\).</p>
+<p><em>Nombre de deplacements</em> : \(T(n) = 2T(n-1) + 1\), \(T(0)=0\), d'ou \(T(n) = 2^n-1\)
+(voir chapitre 14).</p>
+<p><em>Validite</em> : par recurrence forte sur \(n\). On montre la propriete plus forte :
+« <em>l'appel <code>hanoi(n, a, c, b)</code> transfere les \(n\) plus petits disques de \(a\) vers
+\(c\), sans jamais poser un disque sur un plus petit, en supposant que \(a\), \(b\), \(c\) ne
+contiennent que des disques plus grands que ces \(n\)-la</em> ». Base \(n=0\) : rien a faire.
+Heredite : le premier appel transfere les \(n-1\) plus petits de \(a\) vers \(b\) (hypothese
+applicable car ils sont tous plus petits que le \(n\)-ieme, qui n'a pas bouge) ; le \(n\)-ieme
+disque va alors sur \(c\), qui ne contient que des disques plus grands ; le second appel ramene
+les \(n-1\) de \(b\) vers \(c\), au-dessus du \(n\)-ieme qui est plus grand. Aucune regle n'est
+violee.</p>
+<p><strong>4.</strong> Sans cas de base, la recursion est infinie : Python leve
+<code>RecursionError</code> apres 1000 appels. Plus subtil : un cas de base <em>incomplet</em>
+(par exemple <code>if n == 0</code> pour une fonction appelee avec \(n\) decroissant de 2 en 2
+depuis un impair) provoque la meme erreur, mais seulement pour certaines entrees — bug bien plus
+difficile a detecter. C'est pourquoi on ecrit <code>if n &lt;= 0</code> plutot que
+<code>if n == 0</code> chaque fois que c'est semantiquement acceptable.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 6</span><strong>Trouver le bon invariant</strong><span class="diff d3">Approfondissement</span></div>
+<p>Trouver le bon invariant.</p>
+<p>Pour chacune de ces fonctions, enoncer un invariant permettant de prouver la
+postcondition indiquee.</p>
+<pre><code class="language-python">a) def inverse(t):        # postcondition : t est renversee
+       g, d = 0, len(t) - 1
+       while g &lt; d:
+           t[g], t[d] = t[d], t[g]; g += 1; d -= 1
+
+b) def compte(t, v):      # postcondition : renvoie le nombre d'occurrences de v
+       c, i = 0, 0
+       while i &lt; len(t):
+           if t[i] == v: c += 1
+           i += 1
+       return c
+
+c) def horner(P, x):      # postcondition : renvoie P(x), P = [a0,...,an]
+       v = 0
+       for a in reversed(P):
+           v = v * x + a
+       return v
+
+d) def somme_max(t):      # postcondition : somme maximale d'un segment (Kadane)
+       m = M = t[0]
+       for j in range(1, len(t)):
+           m = t[j] + max(0, m)
+           M = max(M, m)
+       return M</code></pre>
+<details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>a) Renversement.</strong> Invariant : « <em>\(t[0..g-1]\) et \(t[d+1..n-1]\) sont deja
+echanges (ils contiennent respectivement la fin et le debut de la liste initiale, dans le bon
+ordre), et \(t[g..d]\) est inchangee ; de plus \(g + d = n - 1\)</em> ».</p>
+<p>A la sortie, \(g \ge d\), donc la zone centrale contient au plus un element (qui est son propre
+symetrique) : la liste entiere est renversee. Variant : \(d - g\), qui decroit de 2.</p>
+<p><strong>b) Comptage.</strong> Invariant : « <em>\(c = \mathrm{card}\{k &lt; i \mid t[k] = v\}\)
+et \(0 \le i \le n\)</em> ».</p>
+<ul>
+<li><em>Initialisation</em> : \(i = 0\), \(c = 0\), l'ensemble est vide. Vrai.</li>
+<li><em>Conservation</em> : le corps incremente \(c\) exactement lorsque \(t[i] = v\), c'est-a-dire
+lorsque l'ensemble gagne l'element \(i\).</li>
+<li><em>Exploitation</em> : \(i = n\), donc \(c\) compte toutes les occurrences.</li>
+</ul>
+<p><strong>c) Horner.</strong> Notons \(P = [a_0, \dots, a_n]\) et indexons les tours par
+\(k = n, n-1, \dots, 0\) (les coefficients sont parcourus a l'envers). Invariant apres traitement
+de \(a_k\) : « <em>\(v = \sum_{i=k}^{n} a_i x^{i-k}\)</em> ».</p>
+<ul>
+<li><em>Initialisation</em> : avant le premier tour, \(v = 0\), somme vide. Vrai (avec
+\(k = n+1\)).</li>
+<li><em>Conservation</em> : le tour calcule \(v' = vx + a_k\), soit
+\(v' = x\sum_{i=k+1}^{n} a_i x^{i-k-1} + a_k = \sum_{i=k+1}^{n} a_i x^{i-k} + a_k
+= \sum_{i=k}^{n} a_i x^{i-k}\). Preserve.</li>
+<li><em>Exploitation</em> : apres le dernier tour \(k = 0\), donc
+\(v = \sum_{i=0}^{n} a_i x^{i} = P(x)\).</li>
+</ul>
+<p>Le schema de Horner effectue \(n\) multiplications et \(n\) additions, ce qui est optimal.</p>
+<p><strong>d) Kadane.</strong> Invariant avant le tour \(j\) :
+« <em>\(m = \max_{i \le j-1} \sum_{k=i}^{j-1} t_k\) (meilleure somme d'un segment finissant en
+\(j-1\)) et \(M = \max_{i \le l \le j-1} \sum_{k=i}^{l} t_k\) (meilleure somme d'un segment
+inclus dans \([0, j-1]\))</em> ».</p>
+<ul>
+<li><em>Initialisation</em> : \(j = 1\), \(m = M = t_0\). Les deux maxima sur les segments inclus
+dans \([0,0]\) valent \(t_0\). Vrai.</li>
+<li><em>Conservation</em> : un segment finissant en \(j\) est soit \(\{j\}\) seul, soit un segment
+finissant en \(j-1\) prolonge. D'ou \(m' = t_j + \max(0, m)\), qui est bien le nouveau \(m\).
+Puis \(M' = \max(M, m')\) etend le maximum aux segments finissant en \(j\).</li>
+<li><em>Exploitation</em> : \(j = n\), donc \(M\) est le maximum sur tous les segments non
+vides.</li>
+</ul>
+<p>Complexite \(\Theta(n)\) en temps, \(\Theta(1)\) en espace : optimal.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 7</span><strong>Calculs de complexite</strong><span class="diff d2">Entrainement</span></div>
+<p>Complexite.</p>
+<ol>
+<li>Donner la complexite de chacun de ces fragments, en fonction de \(n\).</li>
+<pre><code class="language-python">a) for i in range(n):
+       for j in range(n): x += 1
+
+b) for i in range(n):
+       for j in range(i): x += 1
+
+c) i = n
+   while i &gt; 0: i //= 2
+
+d) for i in range(n):
+       j = n
+       while j &gt; 0: j //= 2
+
+e) for i in range(n):
+       for j in range(i, n):
+           for k in range(j, n): x += 1
+
+f) def f(n):
+       if n &lt;= 1: return 1
+       return f(n-1) + f(n-1)</code></pre>
+<li>Pour (b) et (e), donner le nombre exact d'executions.</li>
+<li>Classer ces complexites par ordre croissant.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<table>
+<thead><tr><th></th><th>Complexite</th><th>Justification</th></tr></thead>
+<tbody>
+<tr><td>a</td><td>\(\Theta(n^2)\)</td><td>\(n \times n\) executions</td></tr>
+<tr><td>b</td><td>\(\Theta(n^2)\)</td><td>\(\sum_{i=0}^{n-1} i = \frac{n(n-1)}{2}\)</td></tr>
+<tr><td>c</td><td>\(\Theta(\log n)\)</td><td>le variant est divise par 2</td></tr>
+<tr><td>d</td><td>\(\Theta(n\log n)\)</td><td>\(n\) fois une boucle logarithmique</td></tr>
+<tr><td>e</td><td>\(\Theta(n^3)\)</td><td>voir le calcul exact ci-dessous</td></tr>
+<tr><td>f</td><td>\(\Theta(2^n)\)</td><td>\(T(n) = 2T(n-1)+1\), donc \(T(n) = 2^n - 1\)</td></tr>
+</tbody></table>
+<p><strong>2. Calculs exacts.</strong></p>
+<p>Pour (b) : \(\displaystyle\sum_{i=0}^{n-1} i = \frac{n(n-1)}{2}\).</p>
+<p>Pour (e), le nombre d'executions est le nombre de triplets \((i,j,k)\) avec
+\(0 \le i \le j \le k \le n-1\), c'est-a-dire le nombre de combinaisons avec repetition de 3
+elements parmi \(n\) :
+\[ \binom{n+2}{3} = \frac{n(n+1)(n+2)}{6} = \Theta(n^3). \]</p>
+<pre><code class="language-python">def compte_e(n):
+    x = 0
+    for i in range(n):
+        for j in range(i, n):
+            for k in range(j, n):
+                x += 1
+    return x
+
+from math import comb
+for n in range(1, 30):
+    assert compte_e(n) == comb(n + 2, 3)
+print("formule verifiee")</code></pre>
+<p><strong>3. Classement croissant :</strong></p>
+<p>\[ \underbrace{\Theta(\log n)}_{(c)} \;&lt;\; \underbrace{\Theta(n\log n)}_{(d)}
+   \;&lt;\; \underbrace{\Theta(n^2)}_{(a),(b)} \;&lt;\; \underbrace{\Theta(n^3)}_{(e)}
+   \;&lt;\; \underbrace{\Theta(2^n)}_{(f)}. \]</p>
+<p>Noter que (a) et (b) sont dans la meme classe \(\Theta(n^2)\) bien que (b) fasse deux fois
+moins de travail : la notation \(\Theta\) ignore les constantes multiplicatives. C'est une
+information a ne pas negliger en pratique, mais qui ne change pas l'ordre de grandeur.</p>
+</details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 8</span><strong>Correction totale de quickselect</strong><span class="diff d4">Concours</span></div>
+<p><em>Type concours.</em> On considere l'algorithme de <strong>calcul de la mediane</strong> par
+partition (quickselect), et l'on veut prouver sa correction totale.</p>
+<pre><code class="language-python">def selection(t, k):
+    """Precondition : 0 &lt;= k &lt; len(t). Postcondition : renvoie sorted(t)[k]."""
+    u = t[:]
+    g, d = 0, len(u) - 1
+    while g &lt; d:
+        p = partition(u, g, d)
+        if k == p: return u[p]
+        if k &lt; p: d = p - 1
+        else: g = p + 1
+    return u[g]</code></pre>
+<ol>
+<li>Specifier precisement ce que doit garantir <code>partition</code>. L'ecrire et prouver sa
+correction par un invariant.</li>
+<li>Prouver la terminaison de <code>selection</code>.</li>
+<li>Enoncer et prouver l'invariant de <code>selection</code>.</li>
+<li>Analyser la complexite en moyenne.</li>
+</ol>
+<details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1. Specification de <code>partition</code>.</strong></p>
+<ul>
+<li><em>Precondition</em> : \(0 \le g \le d &lt; \mathrm{len}(u)\).</li>
+<li><em>Postcondition</em> : renvoie \(p \in [g, d]\) tel que, apres l'appel,
+\(u[i] \le u[p]\) pour tout \(i \in [g, p]\) et \(u[i] &gt; u[p]\) pour tout
+\(i \in [p+1, d]\) ; de plus \(u[g..d]\) est une permutation de sa valeur d'entree et
+\(u\) est inchangee hors de \([g,d]\).</li>
+</ul>
+<pre><code class="language-python">import random
+
+def partition(u, g, d):
+    """Schema de Lomuto avec pivot aleatoire."""
+    r = random.randint(g, d)
+    u[r], u[d] = u[d], u[r]
+    pivot = u[d]
+    i = g
+    for j in range(g, d):
+        if u[j] &lt;= pivot:
+            u[i], u[j] = u[j], u[i]
+            i += 1
+    u[i], u[d] = u[d], u[i]
+    return i</code></pre>
+<p><em>Invariant de la boucle</em> \(j\) : « <em>\(u[g..i-1] \le \text{pivot}\),
+\(u[i..j-1] &gt; \text{pivot}\), \(u[d] = \text{pivot}\), et \(u[g..d]\) est une permutation de
+sa valeur initiale</em> ».</p>
+<ul>
+<li><em>Initialisation</em> : \(i = j = g\), les deux zones sont vides. Vrai.</li>
+<li><em>Conservation</em> : si \(u[j] \le \text{pivot}\), on echange \(u[i]\) et \(u[j]\) : la
+valeur \(u[j]\) rejoint la zone des « \(\le\) » qui s'agrandit, et l'ancienne \(u[i]\) (qui etait
+\(&gt;\) pivot, ou est \(u[j]\) si \(i=j\)) rejoint la zone des « \(&gt;\) ». Sinon on ne fait
+rien et la zone des « \(&gt;\) » s'agrandit d'elle-meme. Dans les deux cas les echanges sont des
+transpositions, donc la permutation est preservee.</li>
+<li><em>Exploitation</em> : \(j = d\), donc \(u[g..i-1] \le \text{pivot} &lt; u[i..d-1]\).
+L'echange final place le pivot en position \(i\), ce qui etablit la postcondition avec
+\(p = i\).</li>
+</ul>
+<p>Complexite : \(\Theta(d - g)\) comparaisons.</p>
+<p><strong>2. Terminaison de <code>selection</code>.</strong> Variant \(V = d - g\), entier
+positif tant que \(g &lt; d\). Apres un tour, soit on renvoie, soit :</p>
+<ul>
+<li>\(d \leftarrow p - 1\) avec \(p \ge g\), donc \(V' = p-1-g \le d-1-g &lt; V\) ;</li>
+<li>\(g \leftarrow p + 1\) avec \(p \le d\), donc \(V' = d-p-1 \le d-g-1 &lt; V\).</li>
+</ul>
+<p>Decroissance stricte : la boucle termine.</p>
+<p><strong>3. Invariant.</strong> \(P\) : « <em>\(0 \le g \le k \le d &lt; \mathrm{len}(u)\), et
+le \(k\)-ieme plus petit element de \(u\) (tout entier) se trouve dans \(u[g..d]\) ; plus
+precisement, \(\mathrm{sorted}(u)[k] = \mathrm{sorted}(u[g..d])[k-g]\)</em> ».</p>
+<ul>
+<li><em>Initialisation</em> : \(g=0\), \(d=n-1\), la propriete est triviale.</li>
+<li><em>Conservation</em> : apres <code>partition</code>, on sait que \(u[p]\) est a sa place
+definitive dans le tri de \(u[g..d]\) : tous les elements a sa gauche lui sont inferieurs ou
+egaux, tous ceux a sa droite lui sont superieurs. Donc :
+<ul>
+<li>si \(k = p\), \(u[p]\) est le \(k\)-ieme plus petit : on renvoie, correct ;</li>
+<li>si \(k &lt; p\), le \(k\)-ieme plus petit est parmi \(u[g..p-1]\) (il y a exactement \(p-g\)
+elements \(\le u[p]\) a gauche), donc \(d \leftarrow p-1\) preserve \(P\) ;</li>
+<li>si \(k &gt; p\), symetriquement, \(g \leftarrow p+1\) preserve \(P\).</li>
+</ul></li>
+<li><em>Exploitation</em> : a la sortie de boucle \(g = d\), et \(P\) impose \(g \le k \le d\),
+donc \(k = g\) : l'unique element de l'intervalle est le \(k\)-ieme plus petit. On renvoie
+\(u[g]\) : correct.</li>
+</ul>
+<p><strong>4. Complexite en moyenne.</strong> Le pivot etant choisi uniformement, sa position
+\(p\) est uniforme sur \([g,d]\). Avec probabilite \(1/2\), le pivot tombe dans le
+« quartile central », auquel cas le sous-intervalle conserve a une taille \(\le 3m/4\) ou
+\(m = d-g+1\). L'esperance du cout verifie donc
+\[ T(m) \le T\!\left(\tfrac{3m}{4}\right) + \Theta(m), \]
+d'ou, en deroulant, \(T(m) = \Theta\!\bigl(m\sum_{i\ge0}(3/4)^i\bigr) = \Theta(m)\) : la
+serie geometrique converge et le cout est <strong>lineaire en moyenne</strong>.</p>
+<p>Au pire (pivots systematiquement extremaux), \(T(n) = n + (n-1) + \cdots = \Theta(n^2)\), mais
+avec un pivot aleatoire la probabilite d'un tel scenario est de l'ordre de \(1/n!\).</p>
+<p>Il existe un algorithme deterministe en \(\Theta(n)\) au pire (<em>mediane des medianes</em>,
+Blum-Floyd-Pratt-Rivest-Tarjan, 1973), fonde sur le choix d'un pivot garantissant une partition
+au moins 30/70 ; sa constante est toutefois si grande qu'il est rarement utilise en pratique.</p>
+</details></div>
+<div class="exo-banner"><div><strong>Retour au cours</strong><span>Chapitre 15 — Correction et Terminaison</span></div><a href="../lecons/15-correction-et-terminaison.html">Relire le cours →</a></div>
+</main>
+<footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

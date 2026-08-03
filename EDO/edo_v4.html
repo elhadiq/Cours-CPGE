@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comment construire les méthodes numériques pour les EDO</title>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; background: #f1f5f9; color: #1e293b; line-height: 1.7; margin: 0; padding: 0; }
+    .page { max-width: 920px; margin: 0 auto; background: #fff; padding: 32px 42px 60px; box-shadow: 0 0 24px rgba(0,0,0,.08); }
+    h2 { color: #3498db; font-size: 23px; border-bottom: 2px solid #3498db; padding-bottom: 6px; margin-top: 40px; }
+    h3 { color: #2c3e50; font-size: 18px; margin-top: 26px; }
+    .step { color: #1e40af; font-weight: bold; }
+    p { margin: 12px 0; }
+    code { background: #f3f4f6; padding: 2px 6px; border-radius: 3px; font-family: 'Courier New', monospace; }
+    .formula { text-align: center; font-size: 17px; margin: 14px 0; }
+    .box-def { background: #eaf4fb; border-left: 4px solid #3498db; padding: 14px 18px; border-radius: 4px; margin: 18px 0; }
+    .box-idea { background: #f5f3ff; border-left: 4px solid #8b5cf6; padding: 14px 18px; border-radius: 4px; margin: 18px 0; }
+    .box-key { background: #fff7e6; border-left: 4px solid #f59e0b; padding: 14px 18px; border-radius: 4px; margin: 18px 0; }
+    .boxed { background: #ecfdf5; border-left: 4px solid #10b981; padding: 12px 18px; border-radius: 4px; margin: 14px 0; text-align: center; font-size: 18px; }
+    table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 15px; }
+    th { background: #3498db; color: #fff; padding: 10px 12px; text-align: left; border: 1px solid #2980b9; }
+    td { padding: 8px 12px; border: 1px solid #cbd5e1; vertical-align: top; }
+    tr:nth-child(even) { background: #f8fafc; }
+    .hero { background: #0d1117; color: #fff; padding: 30px 34px; border-radius: 10px; margin-bottom: 8px; }
+    .hero .tag { margin: 0 0 6px; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #58a6ff; font-weight: bold; }
+    .hero h1 { margin: 0 0 10px; font-size: 27px; }
+    .hero p { margin: 0; font-size: 15px; color: #c9d1d9; }
+    .svgwrap { text-align: center; margin: 22px 0; }
+    .caption { text-align: center; font-size: 13px; color: #64748b; margin-top: 4px; }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <div class="hero">
+      <p class="tag">Informatique commune — CPGE</p>
+      <h1>Comment construire les méthodes numériques</h1>
+      <p>La genèse des schémas : de l'intégrale exacte à Euler, point milieu, Heun et RK4</p>
+    </div>
+
+    <div class="box-def">
+      <p style="margin:0 0 8px; font-weight:bold; color:#1e40af;">📋 Sommaire</p>
+      <ol style="margin:0; padding-left:22px;">
+        <li>Le point de départ unique : l'intégrale exacte</li>
+        <li>Idée maîtresse : approcher une intégrale = inventer une méthode</li>
+        <li>Rectangle gauche → Euler explicite &nbsp;|&nbsp; rectangle droit → Euler implicite</li>
+        <li>Le verrou : la valeur inconnue, et l'idée du <em>prédicteur</em></li>
+        <li>Point milieu (quadrature du milieu) et Heun (trapèze)</li>
+        <li>Vue unifiée : Runge-Kutta = combiner des pentes (tableau de Butcher)</li>
+        <li>RK4 (quadrature de Simpson)</li>
+        <li>Tableau récapitulatif : à chaque quadrature, sa méthode</li>
+      </ol>
+    </div>
+
+    <!-- ============ 1 ============ -->
+    <h2>1. Le point de départ unique : l'intégrale exacte</h2>
+    <p>On veut résoudre \( x' = f(x,t) \) avec \( x(t_0)=x_0 \). On découpe le temps en instants \( t_0 < t_1 < \dots < t_n \) et on cherche à passer de \( x(t_k) \) à \( x(t_{k+1}) \). Le théorème fondamental de l'analyse fournit une relation <strong>exacte</strong> (aucune approximation ici) :</p>
+    <div class="boxed">\[ x(t_{k+1}) - x(t_k) = \int_{t_k}^{t_{k+1}} x'(t)\,dt = \int_{t_k}^{t_{k+1}} f\bigl(x(t),t\bigr)\,dt \]</div>
+    <p>Tout le problème tient dans cette intégrale : on ne sait pas la calculer, car son intégrande dépend de la solution \( x(t) \) que l'on cherche justement. <strong>Toutes les méthodes du cours naissent d'une façon différente d'approcher cette même intégrale.</strong></p>
+
+    <!-- ============ 2 ============ -->
+    <h2>2. Idée maîtresse : approcher l'aire, c'est inventer une méthode</h2>
+    <p>L'intégrale \( \int_{t_k}^{t_{k+1}} g(t)\,dt \) (avec \( g(t)=f(x(t),t) \)) est l'<strong>aire</strong> sous la courbe de \( g \) sur le petit intervalle \( [t_k, t_{k+1}] \) de largeur \( h = h_k \). On la remplace par une <strong>formule de quadrature</strong> : aire d'un rectangle, d'un trapèze, etc. Chaque choix d'aire donne un schéma numérique.</p>
+
+    <div class="svgwrap">
+      <svg viewBox="0 0 760 200" width="100%" style="max-width:760px;" xmlns="http://www.w3.org/2000/svg">
+        <!-- helper: a curve g(t) over [tk,tk+1], 4 panels -->
+        <!-- Panel template positions -->
+        <g font-family="Arial" font-size="12" fill="#475569">
+          <!-- Panel 1: rectangle gauche -->
+          <g transform="translate(10,10)">
+            <path d="M0,120 L160,120" stroke="#94a3b8" stroke-width="1"/>
+            <path d="M10,90 Q80,30 150,55" stroke="#0d1117" stroke-width="2.5" fill="none"/>
+            <rect x="10" y="90" width="140" height="30" fill="#3498db" opacity="0.25"/>
+            <line x1="10" y1="120" x2="10" y2="90" stroke="#3498db" stroke-width="2"/>
+            <line x1="150" y1="120" x2="150" y2="90" stroke="#3498db" stroke-width="2" stroke-dasharray="3"/>
+            <circle cx="10" cy="90" r="4" fill="#3498db"/>
+            <text x="6" y="140">t_k</text><text x="140" y="140">t_{k+1}</text>
+            <text x="20" y="170" font-weight="bold" fill="#1e293b">Rectangle gauche</text>
+            <text x="38" y="186" fill="#3498db">→ Euler explicite</text>
+          </g>
+          <!-- Panel 2: rectangle droit -->
+          <g transform="translate(195,10)">
+            <path d="M0,120 L160,120" stroke="#94a3b8" stroke-width="1"/>
+            <path d="M10,90 Q80,30 150,55" stroke="#0d1117" stroke-width="2.5" fill="none"/>
+            <rect x="10" y="55" width="140" height="65" fill="#ef4444" opacity="0.2"/>
+            <line x1="150" y1="120" x2="150" y2="55" stroke="#ef4444" stroke-width="2"/>
+            <line x1="10" y1="120" x2="10" y2="55" stroke="#ef4444" stroke-width="2" stroke-dasharray="3"/>
+            <circle cx="150" cy="55" r="4" fill="#ef4444"/>
+            <text x="6" y="140">t_k</text><text x="140" y="140">t_{k+1}</text>
+            <text x="22" y="170" font-weight="bold" fill="#1e293b">Rectangle droit</text>
+            <text x="32" y="186" fill="#ef4444">→ Euler implicite</text>
+          </g>
+          <!-- Panel 3: point milieu -->
+          <g transform="translate(395,10)">
+            <path d="M0,120 L160,120" stroke="#94a3b8" stroke-width="1"/>
+            <path d="M10,90 Q80,30 150,55" stroke="#0d1117" stroke-width="2.5" fill="none"/>
+            <rect x="10" y="58" width="140" height="62" fill="#10b981" opacity="0.22"/>
+            <line x1="80" y1="120" x2="80" y2="48" stroke="#10b981" stroke-width="2" stroke-dasharray="3"/>
+            <circle cx="80" cy="58" r="4" fill="#10b981"/>
+            <text x="6" y="140">t_k</text><text x="140" y="140">t_{k+1}</text>
+            <text x="34" y="170" font-weight="bold" fill="#1e293b">Point milieu</text>
+            <text x="42" y="186" fill="#10b981">→ méthode RK2</text>
+          </g>
+          <!-- Panel 4: trapeze -->
+          <g transform="translate(580,10)">
+            <path d="M0,120 L170,120" stroke="#94a3b8" stroke-width="1"/>
+            <path d="M10,90 Q80,30 150,55" stroke="#0d1117" stroke-width="2.5" fill="none"/>
+            <polygon points="10,120 10,90 150,55 150,120" fill="#f59e0b" opacity="0.22"/>
+            <line x1="10" y1="90" x2="150" y2="55" stroke="#f59e0b" stroke-width="2"/>
+            <circle cx="10" cy="90" r="4" fill="#f59e0b"/><circle cx="150" cy="55" r="4" fill="#f59e0b"/>
+            <text x="6" y="140">t_k</text><text x="140" y="140">t_{k+1}</text>
+            <text x="48" y="170" font-weight="bold" fill="#1e293b">Trapèze</text>
+            <text x="48" y="186" fill="#f59e0b">→ Heun</text>
+          </g>
+        </g>
+      </svg>
+      <p class="caption">La même aire \( \int_{t_k}^{t_{k+1}} f\,dt \), approchée de quatre façons : chaque quadrature engendre une méthode.</p>
+    </div>
+
+    <!-- ============ 3 ============ -->
+    <h2>3. Les rectangles : les deux méthodes d'Euler</h2>
+
+    <h3>3.1 Rectangle gauche → Euler explicite</h3>
+    <p>L'approximation la plus simple : on suppose \( g \) <strong>constante</strong> sur \( [t_k, t_{k+1}] \), égale à sa valeur à <em>gauche</em>. L'aire devient celle d'un rectangle de hauteur \( g(t_k) \) :</p>
+    <p class="formula">\[ \int_{t_k}^{t_{k+1}} f\bigl(x(t),t\bigr)\,dt \;\approx\; h\, f\bigl(x(t_k),t_k\bigr). \]</p>
+    <p>En remplaçant la valeur exacte \( x(t_k) \) par son approximation \( x_k \), on obtient le schéma — on l'a « trouvé » :</p>
+    <div class="boxed">\[ \boxed{\;x_{k+1} = x_k + h\, f(x_k, t_k)\;} \qquad (\text{Euler explicite}) \]</div>
+    <p>Il est <strong>explicite</strong> : tout est connu à droite, le calcul est direct.</p>
+
+    <h3>3.2 Rectangle droit → Euler implicite</h3>
+    <p>Même idée, mais on prend la hauteur du rectangle à <em>droite</em>, en \( t_{k+1} \) :</p>
+    <p class="formula">\[ \int_{t_k}^{t_{k+1}} f\bigl(x(t),t\bigr)\,dt \;\approx\; h\, f\bigl(x(t_{k+1}),t_{k+1}\bigr) \;\Longrightarrow\; x_{k+1} = x_k + h\, f(x_{k+1}, t_{k+1}). \]</p>
+    <p>Cette fois \( x_{k+1} \) apparaît <strong>des deux côtés</strong> : le schéma est <strong>implicite</strong>, il faut résoudre une équation à chaque pas. On l'a quand même « trouvé » par le même principe — seul le côté du rectangle a changé.</p>
+
+    <div class="box-key">
+      <strong>📌 Ce qu'il faut voir.</strong> Euler explicite et implicite ne sont pas deux idées différentes : c'est <em>une seule idée</em> (rectangle) appliquée à gauche ou à droite. Le rectangle est une quadrature grossière → ces méthodes sont peu précises (dites « d'ordre 1 »).
+    </div>
+
+    <!-- ============ 4 ============ -->
+    <h2>4. Le verrou, et l'idée du prédicteur</h2>
+    <p>Pour gagner en précision, on aimerait des quadratures meilleures : prendre la hauteur <strong>au milieu</strong> de l'intervalle (rectangle du milieu), ou la moyenne des hauteurs aux deux bouts (trapèze). Ces formules sont nettement plus précises que le rectangle gauche.</p>
+    <p><strong>Mais il y a un verrou.</strong> Ces meilleures quadratures réclament la valeur de \( f \) en un point où l'on <em>ne connaît pas encore</em> la solution :</p>
+    <ul>
+      <li>le point milieu demande \( x(t_k + h/2) \) — inconnu ;</li>
+      <li>le trapèze demande \( x(t_{k+1}) \) — inconnu (c'est justement ce qu'on calcule).</li>
+    </ul>
+
+    <div class="box-idea">
+      <p style="margin:0;"><span class="step">💡 L'idée clé — prédicteur / correcteur.</span> On <strong>estime d'abord</strong> la valeur manquante avec un petit pas d'Euler bon marché (le « prédicteur »), puis on s'en sert dans la bonne quadrature (le « correcteur »). C'est ainsi qu'on construit toutes les méthodes de Runge-Kutta.</p>
+    </div>
+
+    <!-- ============ 5 ============ -->
+    <h2>5. Point milieu et Heun</h2>
+
+    <h3>5.1 Quadrature du milieu → méthode du point milieu</h3>
+    <p>La quadrature du <strong>rectangle du milieu</strong> s'écrit :</p>
+    <p class="formula">\[ \int_{t_k}^{t_{k+1}} f\,dt \;\approx\; h\, f\Bigl(x(t_k+\tfrac{h}{2}),\ t_k+\tfrac{h}{2}\Bigr). \]</p>
+    <p>On ne connaît pas \( x(t_k+\tfrac h2) \). <strong>Prédicteur :</strong> un demi-pas d'Euler l'estime, \( x_{\text{mil}} = x_k + \tfrac{h}{2} f(x_k,t_k) \). <strong>Correcteur :</strong> on injecte cette estimation dans la quadrature. On a construit le schéma :</p>
+    <div class="boxed">\[ \begin{aligned} x_{\text{mil}} &= x_k + \tfrac{h}{2}\, f(x_k, t_k) \quad (\text{prédicteur}) \\ x_{k+1} &= x_k + h\, f\bigl(x_{\text{mil}},\ t_k+\tfrac{h}{2}\bigr) \quad (\text{correcteur}) \end{aligned} \]</div>
+    <p>Soit, de façon compacte, \( \varphi(x,t,h) = f\!\left(x + \tfrac{h}{2}f(x,t),\ t+\tfrac{h}{2}\right) \). Une bien meilleure quadrature → une méthode plus précise (« ordre 2 »).</p>
+
+    <h3>5.2 Quadrature du trapèze → méthode de Heun</h3>
+    <p>La quadrature du <strong>trapèze</strong> prend la moyenne des hauteurs aux deux extrémités :</p>
+    <p class="formula">\[ \int_{t_k}^{t_{k+1}} f\,dt \;\approx\; \frac{h}{2}\Bigl(f(x(t_k),t_k) + f(x(t_{k+1}),t_{k+1})\Bigr). \]</p>
+    <p>Le verrou est \( x(t_{k+1}) \). <strong>Prédicteur :</strong> un pas d'Euler complet l'estime, \( \tilde{x}_{k+1} = x_k + h f(x_k,t_k) \). <strong>Correcteur :</strong> on l'utilise dans le trapèze :</p>
+    <div class="boxed">\[ \begin{aligned} k_1 &= f(x_k, t_k) \\ k_2 &= f\bigl(x_k + h\,k_1,\ t_k + h\bigr) \quad (\text{pente prédite à l'arrivée}) \\ x_{k+1} &= x_k + \tfrac{h}{2}\,(k_1 + k_2) \end{aligned} \]</div>
+    <p>On « moyenne » la pente de départ et la pente prédite à l'arrivée : c'est exactement l'esprit du trapèze. Méthode également plus précise (« ordre 2 »).</p>
+
+    <div class="box-key">
+      <strong>📌 Le motif récurrent.</strong> Choisir une meilleure quadrature → identifier la valeur manquante → la prédire par un schéma plus simple → corriger. Point milieu et Heun ne diffèrent que par la quadrature visée (milieu vs trapèze).
+    </div>
+
+    <!-- ============ 6 ============ -->
+    <h2>6. Vue unifiée : Runge-Kutta, combiner des pentes</h2>
+    <p>Tous les schémas ci-dessus suivent le même moule : on évalue \( f \) (donc des <strong>pentes</strong>) en quelques points, puis on combine ces pentes par une moyenne pondérée. C'est la définition d'une <strong>méthode de Runge-Kutta à \( s \) étages</strong> :</p>
+    <p class="formula" style="font-size:16px;">\[ k_i = f\!\left(x + h\sum_{j&lt;i} a_{ij} k_j,\ t + c_i h\right), \qquad x_{k+1} = x_k + h\sum_{i=1}^{s} b_i\, k_i. \]</p>
+    <p>Les coefficients \( a_{ij} \) (où prédire), \( c_i \) (à quel instant) et \( b_i \) (comment pondérer) <strong>se rangent dans un tableau de Butcher</strong>. « Trouver une méthode » revient à choisir ces coefficients pour que la combinaison de pentes reproduise au mieux l'intégrale exacte.</p>
+
+    <table>
+      <thead>
+        <tr><th>Méthode</th><th>Étages</th><th>Tableau de Butcher</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Euler</strong></td><td>1</td>
+          <td>\( \begin{array}{c|c} 0 & \\ \hline & 1 \end{array} \)</td>
+        </tr>
+        <tr>
+          <td><strong>Point milieu</strong></td><td>2</td>
+          <td>\( \begin{array}{c|cc} 0 & & \\ \tfrac12 & \tfrac12 & \\ \hline & 0 & 1 \end{array} \)</td>
+        </tr>
+        <tr>
+          <td><strong>Heun</strong></td><td>2</td>
+          <td>\( \begin{array}{c|cc} 0 & & \\ 1 & 1 & \\ \hline & \tfrac12 & \tfrac12 \end{array} \)</td>
+        </tr>
+        <tr>
+          <td><strong>RK4</strong></td><td>4</td>
+          <td>\( \begin{array}{c|cccc} 0 & & & & \\ \tfrac12 & \tfrac12 & & & \\ \tfrac12 & 0 & \tfrac12 & & \\ 1 & 0 & 0 & 1 & \\ \hline & \tfrac16 & \tfrac13 & \tfrac13 & \tfrac16 \end{array} \)</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>On lit dans ces tableaux toute la construction : le point milieu prédit à \( c_2=\tfrac12 \), Heun à \( c_2=1 \), et leurs poids \( b_i \) correspondent au milieu (\( 0,1 \)) ou au trapèze (\( \tfrac12,\tfrac12 \)).</p>
+
+    <!-- ============ 7 ============ -->
+    <h2>7. RK4 : la quadrature de Simpson</h2>
+    <p>RK4 se construit exactement comme le point milieu et Heun, mais en visant une quadrature bien plus précise : la <strong>formule de Simpson</strong>. Suivons la construction pas à pas.</p>
+
+    <h3>7.1 Le squelette : la formule de Simpson</h3>
+    <p>Appliquée à notre intégrale sur \( [t_k,\, t_k+h] \), avec \( g(t)=f(x(t),t) \), la quadrature de Simpson échantillonne en <strong>trois</strong> points — départ, milieu, arrivée — avec les poids \( (1, 4, 1)/6 \) :</p>
+    <div class="boxed">\[ \int_{t_k}^{t_k+h} f\,dt \;\approx\; \frac{h}{6}\Bigl[\, \underbrace{f(x(t_k),t_k)}_{\text{départ}} + 4\,\underbrace{f\bigl(x(t_k+\tfrac h2),t_k+\tfrac h2\bigr)}_{\text{milieu}} + \underbrace{f(x(t_k+h),t_k+h)}_{\text{arrivée}} \,\Bigr] \]</div>
+    <p>C'est une excellente approximation (elle intègre <em>exactement</em> les polynômes jusqu'au degré 3). Reste à fournir les <strong>pentes</strong> \( f \) en ces trois instants.</p>
+
+    <h3>7.2 Le verrou : on ne connaît pas \( x \) au milieu ni à l'arrivée</h3>
+    <p>La pente au départ est connue, mais celles du milieu et de l'arrivée exigent des valeurs de \( x \) qu'on n'a pas encore. On les <strong>prédit en cascade</strong>, chaque prédiction réutilisant la meilleure pente déjà calculée :</p>
+    <div class="boxed" style="text-align:left;">
+      <p style="margin:0; font-size:16px;">
+      \( k_1 = f(x_k,\, t_k) \) &nbsp; <span style="color:#64748b;">— pente au départ (connue)</span><br>
+      \( k_2 = f\!\left(x_k + \tfrac{h}{2}k_1,\ t_k+\tfrac{h}{2}\right) \) &nbsp; <span style="color:#64748b;">— milieu, prédit par un demi-pas avec \(k_1\)</span><br>
+      \( k_3 = f\!\left(x_k + \tfrac{h}{2}k_2,\ t_k+\tfrac{h}{2}\right) \) &nbsp; <span style="color:#64748b;">— milieu, ré-estimé avec la meilleure pente \(k_2\)</span><br>
+      \( k_4 = f\!\left(x_k + h\,k_3,\ t_k+h\right) \) &nbsp; <span style="color:#64748b;">— arrivée, prédite par un pas complet avec \(k_3\)</span>
+      </p>
+    </div>
+
+    <h3>7.3 L'astuce : le « 4 » de Simpson devient « 2 + 2 »</h3>
+    <p>Simpson pèse le milieu par \( 4/6 \). Mais RK4 dispose de <strong>deux</strong> estimations du milieu (\( k_2 \) prédite, \( k_3 \) corrigée) : on répartit le poids \( 4/6 \) sur ces deux pentes, soit \( 2/6 \) chacune :</p>
+    <div class="boxed">\[ x_{k+1} = x_k + \frac{h}{6}\,\bigl(\,k_1 + \underbrace{2k_2 + 2k_3}_{\text{le }4\text{ du milieu, scindé}} + k_4\,\bigr) \]</div>
+    <p>On retrouve donc les poids \( (1, 2, 2, 1)/6 = (1, 4, 1)/6 \) de Simpson. Utiliser deux pentes au milieu (au lieu d'une seule, comme la méthode du point milieu) est précisément ce qui fait gagner en précision : les erreurs des deux estimations se compensent, et la méthode atteint l'« ordre 4 » au lieu de l'ordre 2.</p>
+
+    <h3>7.4 La preuve concrète : RK4 <em>est</em> Simpson</h3>
+    <p>Cas révélateur : supposons que \( f \) ne dépende <strong>que de \( t \)</strong> (et pas de \( x \)). Résoudre \( x' = f(t) \) revient alors à calculer une simple intégrale. Il n'y a plus aucune valeur de \( x \) à prédire, donc les deux pentes du milieu deviennent <strong>identiques</strong> :</p>
+    <p class="formula">\[ k_1 = f(t_k),\quad k_2 = k_3 = f\bigl(t_k+\tfrac h2\bigr),\quad k_4 = f(t_k+h). \]</p>
+    <p>En remplaçant dans la formule de RK4 :</p>
+    <div class="boxed">\[ x_{k+1} - x_k = \frac{h}{6}\bigl(k_1 + 2k_2 + 2k_3 + k_4\bigr) = \frac{h}{6}\Bigl(f(t_k) + 4\,f\bigl(t_k+\tfrac h2\bigr) + f(t_k+h)\Bigr). \]</div>
+    <p>C'est <strong>mot pour mot la formule de Simpson</strong>. Autrement dit, RK4 n'est rien d'autre que Simpson, étendu au cas où l'intégrande dépend aussi de la solution \( x \) grâce à la cascade de prédictions.</p>
+
+    <div class="box-key">
+      <strong>📌 En une phrase.</strong> Simpson fournit le <em>squelette</em> (quels points échantillonner et avec quels poids \( 1,2,2,1 \)) ; la logique prédicteur-correcteur fournit la <em>chair</em> (comment estimer \( x \) aux points inconnus). Leur mariage donne RK4 — la méthode explicite la plus utilisée en pratique.
+    </div>
+
+    <!-- ============ 8 ============ -->
+    <h2>8. Récapitulatif : à chaque quadrature, sa méthode</h2>
+    <table>
+      <thead>
+        <tr><th>Approximation de l'aire \( \int f\,dt \)</th><th>Valeur(s) de \( f \) utilisée(s)</th><th>Verrou éventuel</th><th>Méthode obtenue</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Rectangle gauche</td><td>en \( t_k \)</td><td>—</td><td><strong>Euler explicite</strong></td></tr>
+        <tr><td>Rectangle droit</td><td>en \( t_{k+1} \)</td><td>\( x_{k+1} \) inconnu → implicite</td><td><strong>Euler implicite</strong></td></tr>
+        <tr><td>Rectangle du milieu</td><td>en \( t_k+\tfrac h2 \)</td><td>milieu prédit par demi-Euler</td><td><strong>Point milieu (RK2)</strong></td></tr>
+        <tr><td>Trapèze</td><td>moyenne en \( t_k \) et \( t_{k+1} \)</td><td>arrivée prédite par Euler</td><td><strong>Heun (RK2)</strong></td></tr>
+        <tr><td>Simpson</td><td>départ, milieu (×2), arrivée</td><td>prédictions en cascade (4 pentes)</td><td><strong>RK4</strong></td></tr>
+      </tbody>
+    </table>
+
+    <div class="box-def">
+      <p style="margin:0 0 6px; font-weight:bold; color:#1e40af;">🎯 La recette pour « trouver » une méthode</p>
+      <ol style="margin:6px 0 0; padding-left:20px;">
+        <li>Partir de la relation exacte \( x(t_{k+1}) - x(t_k) = \int_{t_k}^{t_{k+1}} f\,dt \).</li>
+        <li>Choisir une <strong>quadrature</strong> pour l'aire (rectangle, milieu, trapèze, Simpson…) : plus elle est fine, plus la méthode est précise.</li>
+        <li>Repérer les valeurs de \( x \) <strong>inconnues</strong> exigées par cette quadrature.</li>
+        <li>Les <strong>prédire</strong> par un schéma plus simple (demi-pas ou pas d'Euler), puis <strong>corriger</strong>.</li>
+        <li>Le résultat = une combinaison de pentes \( k_i \), résumée par un <strong>tableau de Butcher</strong>.</li>
+      </ol>
+    </div>
+
+  </div>
+</body>
+
+</html>

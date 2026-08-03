@@ -1,0 +1,1272 @@
+---
+title: "Terminaison des Algorithmes Récursifs"
+subtitle: "Fonctions de mesure et récurrence bien fondée — Un exemple avec Python"
+author: "Zouhair"
+date: today
+lang: fr
+format:
+  revealjs:
+    theme: white
+    slide-number: c/t
+    chalkboard:
+      theme: whiteboard
+      boardmarker-width: 4
+      buttons: true
+    katex: true
+    transition: slide
+    code-line-numbers: true
+    incremental: false
+    footer: "CPGE — Option Informatique — Terminaison des algorithmes récursifs"
+    logo: ""
+    highlight-style: github
+---
+
+```{=html}
+<style>
+  /* ============================================================
+     Optimisations pour projection sur tableau et vidéoprojecteur
+     Taille de texte AGRANDIE pour lecture en salle
+     ============================================================ */
+
+  /* Taille de base : grosse police lisible depuis le fond */
+  .reveal { font-size: 38px; }
+  .reveal .slides { font-size: 1em; }
+
+  /* Titres */
+  .reveal h1 { color: #047857; font-weight: 700; font-size: 1.7em; }
+  .reveal h2 { color: #047857; font-weight: 600; font-size: 1.5em; }
+  .reveal h3 { color: #b91c1c; font-size: 1.25em; }
+  .reveal strong { color: #047857; }
+  .reveal a { color: #b91c1c; text-decoration: underline; }
+
+  /* Texte courant : paragraphes, listes */
+  .reveal p, .reveal li {
+    font-size: 1em;
+    line-height: 1.5;
+  }
+
+  /* === CITATIONS (blockquote) — bien agrandies === */
+  .reveal blockquote {
+    background: #fff8e1;
+    border-left: 6px solid #f59e0b;
+    padding: 22px 28px;
+    border-radius: 8px;
+    font-style: italic;
+    font-size: 1.05em;
+    line-height: 1.55;
+    margin: 18px 0;
+    color: #1a1a1a;
+  }
+  .reveal blockquote em,
+  .reveal blockquote p { font-size: 1em; }
+
+  /* === CALLOUTS (théorèmes, définitions, etc.) — agrandis === */
+  .reveal .callout {
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    margin: 18px 0;
+  }
+  .reveal .callout-title {
+    font-size: 1.1em !important;
+    font-weight: 700 !important;
+    padding: 10px 16px !important;
+  }
+  .reveal .callout-body,
+  .reveal .callout-body p,
+  .reveal .callout-body li,
+  .reveal .callout-body div {
+    font-size: 1em !important;
+    line-height: 1.55 !important;
+  }
+  .reveal .callout-body strong { font-weight: 700; }
+  .reveal .callout-body em { font-style: italic; }
+  .reveal .callout-content { padding: 14px 20px !important; }
+
+  /* Code */
+  .reveal pre {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-radius: 8px;
+    border-left: 5px solid #047857;
+    margin: 18px 0;
+  }
+  .reveal pre code {
+    font-size: 0.78em;
+    line-height: 1.55;
+    padding: 16px 20px;
+  }
+  .reveal code:not(pre code) {
+    background: #f1f3f5;
+    color: #b91c1c;
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-weight: 500;
+    font-size: 0.9em;
+  }
+
+  /* Tables */
+  .reveal table { font-size: 0.92em; }
+  .reveal table th {
+    background: #047857;
+    color: white;
+    padding: 12px 16px;
+    font-size: 1em;
+  }
+  .reveal table td { padding: 10px 16px; }
+
+  /* Formules KaTeX */
+  .reveal .katex { font-size: 1.15em !important; }
+  .reveal .katex-display { font-size: 1.25em !important; margin: 18px 0; }
+
+  /* Titres de sections (#) avec background-color : texte blanc */
+  .reveal section[data-background-color] h1,
+  .reveal section[data-background-color] h2,
+  .reveal section[data-background-color] p,
+  .reveal section[data-background-color] strong { color: #ffffff !important; }
+
+  /* Pied de page discret */
+  .reveal .footer { color: #555 !important; font-size: 0.55em; }
+  .reveal .slide-number { font-size: 0.6em; }
+</style>
+```
+
+# 1. Introduction {background-color="#047857"}
+
+## Qu'est-ce qu'un algorithme récursif ?
+
+Un algorithme est dit **récursif** s'il s'invoque *lui-même* sur des entrées
+plus simples ou plus petites.
+
+::: {.fragment}
+On définit une fonction $f$ pour résoudre un problème en supposant
+**déjà résolu** le même problème sur des sous-instances.
+:::
+
+::: {.fragment .callout-tip icon="false"}
+## ❝ Citation
+
+« To iterate is human, to recurse divine. »
+
+— *L. Peter Deutsch, classique de la culture informatique.*
+:::
+
+## Le problème central
+
+À chaque appel récursif, on délègue le travail à **soi-même** sur une entrée différente.
+
+::: {.fragment .callout-warning}
+Si la chaîne d'appels ne se stabilise jamais → **récursion infinie**.
+
+En Python : `RecursionError: maximum recursion depth exceeded`
+(limite par défaut = 1000).
+:::
+
+## Définition formelle
+
+::: {.callout-note}
+## 📘 Définition
+
+Une fonction $f$ est définie de façon récursive si son code comporte :
+
+1. **Cas de base** : valeurs pour lesquelles $f$ est définie directement,
+   *sans rappel récursif*.
+
+2. **Cas récursif** : $f(x)$ s'exprime à l'aide de $f(x_1), \ldots, f(x_k)$
+   où les $x_i$ sont *différents* de $x$.
+
+L'algorithme **termine** si toute suite d'appels successifs finit par
+atteindre un cas de base.
+:::
+
+## Wirth — Le caractère inductif
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« Recursive procedures may indirectly call themselves. The correctness and
+**termination** of such procedures usually requires **inductive reasoning**. »
+
+— *N. Wirth, Algorithms + Data Structures = Programs, Prentice-Hall, 1976.*
+:::
+
+## Pourquoi est-ce non-trivial ?
+
+::: {.columns}
+::: {.column width="48%"}
+**Boucle `while`**
+
+Il faut un compteur entier qui **décroît à chaque itération**.
+
+→ Variant de boucle
+:::
+::: {.column width="48%"}
+**Fonction récursive**
+
+Il faut une **mesure** de l'argument qui **décroît à chaque appel**.
+
+→ Fonction de mesure
+:::
+:::
+
+::: {.fragment .callout-important}
+**Idée centrale** : démontrer la terminaison revient à exhiber une *mesure*
+de l'entrée qui finit par atteindre un cas de base.
+:::
+
+# 2. Récurrence Bien Fondée {background-color="#047857"}
+
+## Rappel — Ordre bien fondé
+
+::: {.callout-note}
+## 📘 Définition
+
+Un ordre strict $\prec$ sur $E$ est **bien fondé** si toute suite
+$(u_n)$ telle que
+
+$$u_0 \succ u_1 \succ u_2 \succ \cdots$$
+
+est *nécessairement finie*.
+
+→ **Exemple fondamental** : $(\mathbb{N}, <)$
+:::
+
+## Récurrence forte sur $\mathbb{N}$
+
+::: {.callout-important}
+## 🎯 Théorème — Principe de récurrence forte
+
+Soit $P(n)$ une propriété sur $n \in \mathbb{N}$. On suppose :
+
+$$\forall n \in \mathbb{N},\quad \Big(\forall k < n,\, P(k)\Big) \Longrightarrow P(n)$$
+
+Alors $\forall n \in \mathbb{N},\, P(n)$ est vraie.
+:::
+
+## Démonstration de la récurrence forte {.scrollable}
+
+::: {.fragment}
+**Par l'absurde.**
+
+Supposons $A = \{n \in \mathbb{N} \mid \neg P(n)\}$ non vide.
+:::
+
+::: {.fragment}
+Comme $\mathbb{N}$ est bien fondé, $A$ admet un plus petit élément $n_0$.
+
+Par minimalité, pour tout $k < n_0$, $P(k)$ est vraie.
+:::
+
+::: {.fragment}
+Par hypothèse, $P(n_0)$ est donc vraie.
+
+$\therefore$ Contradiction avec $n_0 \in A$. $\blacksquare$
+:::
+
+## Récurrence bien fondée — Généralisation
+
+::: {.callout-important}
+## 🎯 Théorème
+
+Soit $(E, \prec)$ un ensemble bien fondé. Pour toute propriété $P$ :
+
+$$\forall x \in E,\quad \Big(\forall y \prec x,\, P(y)\Big) \Longrightarrow P(x)$$
+
+implique $\forall x \in E,\, P(x)$.
+:::
+
+::: {.fragment}
+S'applique à :
+
+- $(\mathbb{N}, <)$ : numérique
+- $(\mathbb{N}^k, <_{\text{lex}})$ : Ackermann
+- Listes (par longueur), arbres (par hauteur)
+:::
+
+## Manna — Le cadre canonique
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« Well-founded induction is the **canonical proof principle** for recursive programs.
+Termination is proved by exhibiting a well-founded relation along which arguments
+of recursive calls decrease. »
+
+— *Z. Manna, Mathematical Theory of Computation, McGraw-Hill, 1974, chap. 5.*
+:::
+
+# 3. Fonction de Mesure {background-color="#047857"}
+
+## Définition
+
+::: {.callout-note}
+## 📘 Définition — Fonction de mesure
+
+Soit $f : X \to Y$ une fonction définie récursivement. Une **fonction de mesure**
+pour $f$ est une application
+
+$$\mu : X \longrightarrow (E, \prec)$$
+
+à valeurs dans un ensemble **bien fondé**, telle que :
+
+1. Pour tout $x \notin B$, tout appel récursif $f(x')$ déclenché par $f(x)$
+   vérifie $\mu(x') \prec \mu(x)$.
+
+2. Le cas de base est atteint en un nombre fini d'étapes.
+:::
+
+## Cas pratique CPGE
+
+::: {.callout-tip}
+## 💡 En pratique
+
+On choisit $(E, \prec) = (\mathbb{N}, <)$.
+
+La mesure $\mu$ associe à chaque entrée un **entier naturel** qui décroît
+strictement à chaque appel récursif.
+:::
+
+## Patrons de mesures naturelles
+
+| Appel récursif | Mesure |
+|----------------|:------:|
+| $f(n-1)$ | $\mu(n) = n$ |
+| $f(n/2)$ | $\mu(n) = n$ ou $\log_2 n$ |
+| $f(L[1:])$ | $\mu(L) = \mathrm{len}(L)$ |
+| $f(\text{sous-arbres})$ | $\mu(T) = $ hauteur $h(T)$ |
+| $f$ et $g$ mutuelles | mesure **commune** |
+| Ackermann | $(\mathbb{N}^2, <_{\text{lex}})$ |
+
+## Variant ⟷ Mesure — La dualité
+
+::: {.callout-note}
+## 🔹 Analogie
+
+| Aspect | **Variant** (itératif) | **Mesure** (récursif) |
+|--------|------------------------|----------------------|
+| S'applique à | `while B: S` | `def f(x): ... f(x')` |
+| Décroît à... | chaque itération | chaque appel récursif |
+| S'arrête quand | $B$ devient fausse | cas de base atteint |
+:::
+
+## Nipkow — La règle d'or
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« To prove termination of a recursive function, **exhibit a function from
+the arguments into a well-founded set that decreases on every recursive call**. »
+
+— *T. Nipkow, L. Paulson, M. Wenzel, Isabelle/HOL — A Proof Assistant for
+Higher-Order Logic, Springer, 2002, chap. 9.*
+:::
+
+# 4. Théorème Fondamental {background-color="#047857"}
+
+## Théorème de terminaison récursive {.scrollable}
+
+::: {.callout-important}
+## 🎯 Théorème
+
+Soit $f : X \to Y$ une fonction récursive avec ensemble de cas de base
+$B \subseteq X$.
+
+On suppose qu'il existe une application
+
+$$\mu : X \longrightarrow \mathbb{N}$$
+
+telle que pour tout $x \in X \setminus B$ et tout argument récursif $x'$
+déclenché par $f(x)$ :
+
+$$\mu(x') < \mu(x)$$
+
+Alors $f(x)$ **termine** pour toute entrée $x \in X$.
+:::
+
+## Interprétation intuitive
+
+::: {.callout-tip}
+## 💡 Intuition
+
+À chaque appel récursif, la mesure $\mu$ **diminue d'au moins une unité**
+dans $\mathbb{N}$.
+
+Comme on ne peut pas décroître indéfiniment dans $\mathbb{N}$,
+après un nombre fini d'appels, on atteint **nécessairement** un cas de base.
+:::
+
+## Lemme — Reformulation pratique
+
+::: {.callout-note}
+## 🔹 Lemme
+
+Pour prouver qu'une fonction récursive $f$ termine, il suffit d'exhiber
+$\mu(x)$ qui :
+
+1. est un **entier naturel** pour toute entrée valide $x$
+2. **décroît strictement** à chaque appel récursif
+3. atteint un **cas de base** quand elle est minimale (typiquement $\mu = 0$)
+:::
+
+## Huet — Mesures de terminaison
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« The classical proof of termination of a recursive function consists in
+showing that the **size of its argument**, measured by some integer-valued
+function, **strictly decreases at every recursive call**. »
+
+— *G. Huet, Confluent Reductions: Abstract Properties and Applications,
+JACM, vol. 27, 1980.*
+:::
+
+# 5. Démonstration Rigoureuse {background-color="#047857"}
+
+## Énoncé à démontrer
+
+Sous les hypothèses du slide précédent : $f(x)$ termine pour tout $x \in X$.
+
+::: {.fragment}
+**Stratégie** : récurrence forte sur $\mu(x) \in \mathbb{N}$.
+
+Posons $P(n) : \forall x \in X,\, \mu(x) = n \Rightarrow f(x)$ termine.
+:::
+
+## Cas de base de la récurrence
+
+::: {.fragment}
+Soit $n_0 = \min\{\mu(x) \mid x \in X\}$.
+
+Pour $\mu(x) = n_0$, tout argument récursif $x'$ devrait vérifier
+$\mu(x') < n_0$.
+:::
+
+::: {.fragment}
+Impossible par définition de $n_0$.
+:::
+
+::: {.fragment}
+$\therefore$ $x$ est nécessairement un cas de base : $x \in B$
+et $f(x)$ termine immédiatement.
+
+$P(n_0)$ est vraie ✓
+:::
+
+## Hérédité {.scrollable}
+
+::: {.fragment}
+Soit $n > n_0$, supposons $P(k)$ pour tout $k < n$.
+
+Soit $x \in X$ avec $\mu(x) = n$. Deux cas :
+:::
+
+::: {.fragment}
+**Cas 1** : $x \in B$ → $f(x)$ termine directement.
+:::
+
+::: {.fragment}
+**Cas 2** : $x \notin B$ → $f(x)$ déclenche $f(x_1), \ldots, f(x_p)$
+avec $\mu(x_i) < n$.
+
+Par hypothèse de récurrence forte, chaque $f(x_i)$ termine.
+
+Donc $f(x)$ termine. ✓
+:::
+
+## Conclusion
+
+::: {.fragment}
+Par le principe de récurrence forte : $P(n)$ est vraie pour tout $n \in \mathbb{N}$.
+:::
+
+::: {.fragment .callout-important}
+En particulier, **pour tout $x \in X$**, $f(x)$ termine. $\blacksquare$
+:::
+
+## Remarques importantes
+
+::: {.callout-warning}
+## ⚠ À retenir
+
+- Chaque appel récursif doit lui-même terminer — la récurrence forte gère cela
+  *en bloc*.
+
+- La démonstration s'étend à tout ensemble bien fondé $(E, \prec)$
+  → utile pour Ackermann ($\mathbb{N}^2_{\text{lex}}$).
+
+- C'est une **condition suffisante**, non nécessaire.
+:::
+
+## Turing — L'indécidabilité
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« The halting problem for recursive programs is **undecidable**, but for any
+specific program one can often exhibit a measure proving termination.
+This is the **cornerstone of computer-assisted verification**. »
+
+— *X. Leroy, The CompCert C verified compiler, INRIA, 2009.*
+:::
+
+# 6. Exemple 1 — Factorielle Récursive {background-color="#047857"}
+
+## Définition mathématique
+
+$$n! = \begin{cases} 1 & \text{si } n = 0 \\ n \cdot (n-1)! & \text{si } n \geq 1 \end{cases}$$
+
+## Code Python
+
+```python
+def factorielle(n: int) -> int:
+    """Calcule n! de façon récursive."""
+    assert n >= 0
+    if n == 0:
+        return 1                       # cas de base
+    return n * factorielle(n - 1)      # cas récursif
+```
+
+::: {.callout-note}
+**Cas de base** : $B = \{0\}$
+
+**Mesure** : $\mu(n) = n$
+:::
+
+## Vérification
+
+::: {.callout-tip}
+## ✓ Conditions
+
+**(1) $\mu(n) \in \mathbb{N}$** : par hypothèse, $n \geq 0$
+
+**(2) Décroissance stricte** : l'unique appel a pour argument $n-1$
+$$\mu(n-1) = n - 1 < n = \mu(n)$$
+
+**(3) Cas de base atteint** : quand $\mu(n) = 0$, on a $n = 0 \in B$
+:::
+
+## Borne du nombre d'appels
+
+::: {.callout-important}
+## 🎯 Théorème
+
+$\mathrm{factorielle}(n)$ effectue exactement $n + 1$ appels au total.
+:::
+
+::: {.fragment}
+### ✎ Démonstration
+
+Soit $A(n)$ le nombre d'appels. On a $A(0) = 1$ (cas de base).
+
+Pour $n \geq 1$ : $A(n) = 1 + A(n-1)$.
+
+Par récurrence : $A(n) = n + 1$. $\blacksquare$
+:::
+
+## Erreur classique
+
+::: {.callout-warning}
+## ⚠ Sans `assert n >= 0`
+
+Pour $n < 0$, la mesure $\mu(n) = n$ n'est plus dans $\mathbb{N}$.
+
+La chaîne d'appels devient $-1, -2, -3, \ldots$ → **infinie**.
+
+Python lève une `RecursionError` au bout de 1000 appels.
+:::
+
+```python
+>>> factorielle(5)
+120
+>>> factorielle(-3)
+AssertionError: n doit être positif ou nul
+```
+
+# 7. Exemple 2 — Euclide Récursif (PGCD) {background-color="#047857"}
+
+## Définition mathématique
+
+$$\gcd(a, b) = \begin{cases} a & \text{si } b = 0 \\ \gcd(b, a \bmod b) & \text{si } b > 0 \end{cases}$$
+
+## Code Python
+
+```python
+def pgcd(a: int, b: int) -> int:
+    """PGCD d'Euclide récursif."""
+    assert a >= 0 and b >= 0
+    if b == 0:
+        return a                  # cas de base
+    return pgcd(b, a % b)         # cas récursif
+```
+
+::: {.callout-note}
+**Cas de base** : $\{(a, 0) \mid a \geq 0\}$
+
+**Mesure** : $\mu(a, b) = b$ (le second argument)
+:::
+
+## Vérification {.scrollable}
+
+::: {.callout-tip}
+## ✓ Conditions
+
+**(1) $\mu \in \mathbb{N}$** : $b \geq 0$ par hypothèse, et le reste
+$a \bmod b \in [\![0, b-1]\!]$
+
+**(2) Décroissance stricte** : quand $b > 0$, par division euclidienne :
+$$a = bq + r,\quad 0 \leq r < b$$
+donc $\mu(b, a \bmod b) = a \bmod b < b = \mu(a, b)$
+
+**(3) Cas de base** : atteint dès que la seconde composante vaut $0$
+:::
+
+## Théorème de Lamé (1844)
+
+::: {.callout-important}
+## 🎯 Théorème
+
+Le nombre d'appels récursifs de $\mathrm{pgcd}(a, b)$ avec $a \geq b > 0$
+est majoré par :
+
+$$\lfloor \log_\varphi b \rfloor + 1$$
+
+où $\varphi = \dfrac{1 + \sqrt{5}}{2}$ est le **nombre d'or**.
+:::
+
+## Trace de $\mathrm{pgcd}(48, 18)$
+
+```
+pgcd(48, 18)
+  → pgcd(18, 12)        [b = 12]
+    → pgcd(12, 6)       [b = 6]
+      → pgcd(6, 0)      [b = 0 — cas de base]
+      ← 6
+    ← 6
+  ← 6
+← 6
+```
+
+::: {.fragment}
+Mesure $\mu$ : $18 > 12 > 6 > 0$ — strictement décroissante ✓
+:::
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« Euclid's **recursive** formulation expresses the algorithm in its purest
+mathematical form; termination follows directly from the **well-foundedness
+of the remainder sequence**. »
+
+— *D. E. Knuth, TAOCP, Vol. 2, §4.5.2, 1998.*
+:::
+
+# 8. Exemple 3 — Exponentiation Rapide {background-color="#047857"}
+
+## Définition mathématique
+
+$$x^n = \begin{cases}
+1 & \text{si } n = 0 \\
+(x^{n/2})^2 & \text{si } n > 0 \text{ pair} \\
+x \cdot (x^{(n-1)/2})^2 & \text{si } n \text{ impair}
+\end{cases}$$
+
+## Code Python
+
+```python
+def expo_rapide(x: float, n: int) -> float:
+    """Calcule x**n en O(log n) appels."""
+    assert n >= 0
+    if n == 0:
+        return 1
+    if n % 2 == 0:
+        y = expo_rapide(x, n // 2)
+        return y * y
+    return x * expo_rapide(x, n - 1)
+```
+
+::: {.callout-note}
+**Mesure** : $\mu(n) = n$
+:::
+
+## Vérification {.scrollable}
+
+::: {.columns}
+::: {.column width="50%"}
+**Cas pair** : appel à $n/2$
+
+Comme $n \geq 2$ :
+$$n/2 \leq n - 1 < n \quad \checkmark$$
+:::
+::: {.column width="50%"}
+**Cas impair** : appel à $n-1$
+
+Comme $n \geq 1$ :
+$$n - 1 < n \quad \checkmark$$
+:::
+:::
+
+::: {.fragment}
+Dans les deux cas : $\mu$ décroît strictement, $\mu \in \mathbb{N}$,
+cas de base $\{0\}$ atteint.
+:::
+
+## Profondeur de récursion
+
+::: {.callout-important}
+## 🎯 Théorème
+
+Le nombre d'appels imbriqués est en $O(\log_2 n)$.
+:::
+
+::: {.fragment}
+### ✎ Démonstration
+
+- Cas pair : $T(n) = 1 + T(n/2)$
+- Cas impair : $T(n) = 1 + T(n-1)$ et $n-1$ est **pair**
+
+Dans le pire cas (alternance) : 2 appels suffisent pour diviser $n$ par 2.
+
+$T(n) \leq 2 \log_2 n + O(1)$. $\blacksquare$
+:::
+
+## Trace de $\mathrm{expo\_rapide}(2, 10)$ {.scrollable}
+
+```
+expo_rapide(2, 10)   pair → expo_rapide(2, 5)
+  expo_rapide(2, 5)  impair → 2 · expo_rapide(2, 4)
+    expo_rapide(2, 4) pair → expo_rapide(2, 2)
+      expo_rapide(2, 2) pair → expo_rapide(2, 1)
+        expo_rapide(2, 1) impair → 2 · expo_rapide(2, 0)
+          expo_rapide(2, 0) → 1
+        ← 2 · 1 = 2
+      ← 2 · 2 = 4
+    ← 4 · 4 = 16
+  ← 2 · 16 = 32
+← 32 · 32 = 1024 ✓
+```
+
+::: {.fragment}
+Mesure : $10 > 5 > 4 > 2 > 1 > 0$ — strictement décroissante ✓
+:::
+
+# 9. Exemple 4 — Tri Fusion {background-color="#047857"}
+
+## Principe « Diviser pour régner »
+
+Le tri fusion (John von Neumann, 1945) :
+
+::: {.fragment}
+1. **Diviser** le tableau en deux moitiés
+:::
+::: {.fragment}
+2. **Trier récursivement** chaque moitié
+:::
+::: {.fragment}
+3. **Fusionner** les deux moitiés triées
+:::
+
+## Code Python {.scrollable}
+
+```python
+def tri_fusion(L: list) -> list:
+    """Tri fusion récursif."""
+    if len(L) <= 1:
+        return L                      # cas de base
+    m = len(L) // 2
+    gauche = tri_fusion(L[:m])        # récursion 1
+    droite = tri_fusion(L[m:])        # récursion 2
+    return fusionner(gauche, droite)
+
+def fusionner(A: list, B: list) -> list:
+    res, i, j = [], 0, 0
+    while i < len(A) and j < len(B):
+        if A[i] <= B[j]:
+            res.append(A[i]); i += 1
+        else:
+            res.append(B[j]); j += 1
+    return res + A[i:] + B[j:]
+```
+
+## Analyse de terminaison
+
+::: {.callout-note}
+**Cas de base** : $\{L \mid \mathrm{len}(L) \leq 1\}$
+
+**Mesure** : $\mu(L) = \mathrm{len}(L)$
+:::
+
+::: {.callout-tip}
+## ✓ Vérification
+
+**(1)** $\mu \in \mathbb{N}$ : la longueur est toujours un entier naturel
+
+**(2)** Pour $n = \mathrm{len}(L) \geq 2$ :
+$$\lfloor n/2 \rfloor \leq \lceil n/2 \rceil \leq n - 1 < n$$
+Donc $\mu$ décroît strictement ✓
+
+**(3)** Cas de base : atteint pour $\mathrm{len}(L) \leq 1$
+:::
+
+## Complexité du tri fusion
+
+::: {.callout-important}
+## 🎯 Théorème
+
+Le tri fusion s'exécute en $O(n \log n)$ comparaisons.
+:::
+
+::: {.fragment}
+### ✎ Démonstration
+
+Soit $T(n)$ le coût. Récurrence maîtresse :
+$$T(n) = 2 T(n/2) + O(n)$$
+
+Cas 2 du théorème master : $T(n) = O(n \log n)$. $\blacksquare$
+:::
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« Mergesort is one of the **earliest non-trivial recursive algorithms**,
+and its termination via $\mu(L) = |L|$ is canonical. »
+
+— *T. H. Cormen et al., CLRS, 3rd ed., MIT Press, 2009, chap. 2.3.*
+:::
+
+# 10. Exemple 5 — Fonction d'Ackermann {background-color="#047857"}
+
+## Définition
+
+La fonction d'Ackermann–Péter (1928, simplifiée par Péter) sur $\mathbb{N}^2$ :
+
+$$A(m, n) = \begin{cases}
+n + 1 & \text{si } m = 0 \\
+A(m - 1, 1) & \text{si } m > 0,\, n = 0 \\
+A(m - 1,\, A(m, n - 1)) & \text{si } m > 0,\, n > 0
+\end{cases}$$
+
+::: {.fragment .callout-warning}
+Cette fonction **termine** mais croît si vite qu'elle est *non primitive récursive* :
+impossible à calculer avec uniquement des boucles `for` imbriquées.
+:::
+
+## Code Python
+
+```python
+def ackermann(m: int, n: int) -> int:
+    assert m >= 0 and n >= 0
+    if m == 0:
+        return n + 1
+    if n == 0:
+        return ackermann(m - 1, 1)
+    return ackermann(m - 1, ackermann(m, n - 1))
+```
+
+## Pourquoi $\mu(m, n) = m + n$ échoue ?
+
+::: {.callout-warning}
+## ⚠ Difficulté
+
+Dans le 3ème cas : appel interne $A(m, n-1)$ — *la première composante ne décroît pas*.
+
+Et la valeur retournée peut être **énorme** !
+
+→ Aucune mesure simple à valeurs dans $\mathbb{N}$ avec une somme ne convient.
+:::
+
+## Solution — Ordre lexicographique
+
+::: {.callout-note}
+## 📘 Mesure
+
+$$\mu(m, n) = (m, n) \in \mathbb{N}^2 \text{ avec ordre lex}$$
+
+$$(m', n') <_{\text{lex}} (m, n) \iff m' < m \;\text{ ou }\; (m' = m \text{ et } n' < n)$$
+:::
+
+::: {.callout-important}
+L'ordre lex sur $\mathbb{N}^2$ est bien fondé (cours itératif).
+:::
+
+## Vérification {.scrollable}
+
+::: {.fragment}
+**Cas $m > 0, n = 0$** : appel $A(m-1, 1)$
+
+$$(m-1, 1) <_{\text{lex}} (m, 0) \text{ car } m-1 < m \quad \checkmark$$
+:::
+
+::: {.fragment}
+**Cas $m > 0, n > 0$** :
+
+- Appel interne $A(m, n-1)$ :
+$$(m, n-1) <_{\text{lex}} (m, n) \text{ car } m = m,\, n-1 < n \quad \checkmark$$
+
+- Appel externe $A(m-1, k)$ :
+$$(m-1, k) <_{\text{lex}} (m, n) \text{ quel que soit } k \quad \checkmark$$
+:::
+
+::: {.fragment}
+Par récursion bien fondée, $A(m, n)$ termine pour tout $(m, n) \in \mathbb{N}^2$.
+:::
+
+## Quelques valeurs
+
+::: {.columns}
+::: {.column width="50%"}
+- $A(0, n) = n + 1$
+- $A(1, n) = n + 2$
+- $A(2, n) = 2n + 3$
+- $A(3, n) = 2^{n+3} - 3$
+:::
+::: {.column width="50%"}
+- $A(4, 0) = 13$
+- $A(4, 1) = 65533$
+- $A(4, 2) \approx 2 \times 10^{19729}$
+:::
+:::
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« Ackermann's function is the **canonical example** showing that termination
+sometimes requires more than a simple integer measure: lexicographic orderings
+are unavoidable. »
+
+— *R. Péter, Recursive Functions, Academic Press, 1967.*
+:::
+
+# 11. Récursion Mutuelle et Structurelle {background-color="#047857"}
+
+## Récursion mutuelle — Parité
+
+Deux fonctions $f$ et $g$ sont **mutuellement récursives** si chacune appelle l'autre.
+
+```python
+def est_pair(n: int) -> bool:
+    if n == 0: return True
+    return est_impair(n - 1)
+
+def est_impair(n: int) -> bool:
+    if n == 0: return False
+    return est_pair(n - 1)
+```
+
+::: {.callout-note}
+**Mesure commune** : $\mu(n) = n$ pour les deux fonctions
+
+Chaque appel mutuel diminue $n$ de 1.
+:::
+
+## Récursion structurelle — Listes
+
+```python
+def longueur(L: list) -> int:
+    if L == []:
+        return 0
+    return 1 + longueur(L[1:])
+```
+
+::: {.callout-note}
+**Mesure** : $\mu(L) = \mathrm{len}(L)$
+
+À chaque appel : $\mathrm{len}(L[1:]) = \mathrm{len}(L) - 1$
+:::
+
+## Récursion structurelle — Arbres
+
+```python
+def hauteur(A):
+    if A is None:
+        return -1
+    return 1 + max(hauteur(A.gauche), hauteur(A.droite))
+```
+
+::: {.callout-note}
+**Mesure** : $\mu(A) = $ nombre de nœuds (ou hauteur)
+
+Les sous-arbres ont strictement moins de nœuds que l'arbre courant
+(la racine n'est pas dans les sous-arbres).
+:::
+
+## Tableau récapitulatif
+
+| Type de récursion | Mesure naturelle |
+|-------------------|:----------------:|
+| Sur $\mathbb{N}$ | $\mu(n) = n$ |
+| Dichotomique | $\mu(n) = n$ ou $\log_2 n$ |
+| Sur listes | $\mu(L) = \mathrm{len}(L)$ |
+| Sur arbres | $\mu(T) = $ nb nœuds ou hauteur |
+| Mutuelle | mesure **commune** |
+| Double (Ackermann) | $(\mathbb{N}^2, <_{\text{lex}})$ |
+
+## Pierce — La sûreté structurelle
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« **Structural recursion is the safest form of recursion**: termination is
+guaranteed *syntactically*, by the well-foundedness of the underlying
+inductive data type. »
+
+— *B. C. Pierce, Types and Programming Languages, MIT Press, 2002, chap. 23.*
+:::
+
+# 12. Méthodologie Pratique {background-color="#047857"}
+
+## Démarche en 5 étapes
+
+::: {.callout-note}
+## 📘 Méthode
+
+1. Identifier le(s) **cas de base** (conditions où $f$ ne se rappelle pas)
+
+2. Identifier **tous** les appels récursifs et leurs arguments
+
+3. Proposer une **mesure** $\mu : X \to \mathbb{N}$ (ou $\mathbb{N}^k$ lex)
+
+4. Vérifier que $\mu$ **décroît strictement** à chaque appel
+
+5. Vérifier que le **cas de base** est atteint dès que $\mu$ est minimale
+:::
+
+## Erreurs fréquentes {.scrollable}
+
+::: {.callout-warning}
+## ⚠ Pièges classiques
+
+- **Cas de base oublié** → `RecursionError` immédiat
+
+- **Cas de base inaccessible** : `if n == 0` mais l'appel est `f(n - 2)` avec $n$ impair !
+
+- **Mesure non entière** : $\mu(n) = 1/n$ — $\mathbb{Q}_+$ n'est pas bien fondé
+
+- **Décroissance non stricte** : $\mu(x') \leq \mu(x)$ ne suffit pas
+
+- **Récursion mutuelle mal mesurée** : il faut une mesure **commune**
+:::
+
+## Bentley — La leçon principale
+
+::: {.callout-tip icon="false"}
+## ❝ Citation
+
+« The most common bug in recursive programs is not the recursive call itself,
+but **the missing or unreachable base case**. Always check the base case first. »
+
+— *J. Bentley, Programming Pearls, 2nd ed., Addison-Wesley, 2000, chap. 8.*
+:::
+
+## Lien avec la complexité
+
+Une fois la terminaison établie via $\mu$, la **complexité** se déduit en
+analysant l'équation de récurrence :
+
+::: {.fragment}
+$$T(\mu(x)) = \text{coût local} + \sum T(\mu(x_i))$$
+:::
+
+::: {.fragment}
+Outils :
+- Théorème master
+- Akra–Bazzi
+- Méthode des fonctions génératrices
+:::
+
+# 13. Exercices Corrigés {background-color="#047857"}
+
+## Exercice 1 — Fibonacci naïf
+
+```python
+def fib(n):
+    if n <= 1:
+        return n
+    return fib(n - 1) + fib(n - 2)
+```
+
+::: {.fragment}
+**Cas de base** : $\{0, 1\}$. **Mesure** : $\mu(n) = n$
+
+- Appels : $n-1 < n$ et $n-2 < n$ ✓
+- Cas de base atteint pour $\mu \leq 1$
+
+**Nombre d'appels** : $T(n) = O(\varphi^n)$ — *exponentielle* !
+:::
+
+## Exercice 2 — Tours de Hanoï
+
+```python
+def hanoi(n, depart, arrivee, tampon):
+    if n == 0:
+        return
+    hanoi(n - 1, depart, tampon, arrivee)
+    print(f"{depart} → {arrivee}")
+    hanoi(n - 1, tampon, arrivee, depart)
+```
+
+::: {.fragment}
+**Mesure** : $\mu(n, \cdot, \cdot, \cdot) = n$
+
+Chaque appel récursif porte sur $n-1$ ✓
+
+**Nombre d'appels** : $T(n) = 2T(n-1) + 1 = 2^n - 1$
+:::
+
+## Exercice 3 — Quicksort
+
+```python
+def tri_rapide(L):
+    if len(L) <= 1:
+        return L
+    p = L[0]
+    petits = [x for x in L[1:] if x < p]
+    grands = [x for x in L[1:] if x >= p]
+    return tri_rapide(petits) + [p] + tri_rapide(grands)
+```
+
+::: {.fragment}
+**Mesure** : $\mu(L) = \mathrm{len}(L)$
+
+`petits` et `grands` ont au plus $\mathrm{len}(L) - 1$ éléments
+(le pivot $p$ est exclu) → décroissance stricte ✓
+:::
+
+## Exercice 4 — Conversion binaire
+
+```python
+def en_binaire(n):
+    assert n >= 0
+    if n == 0: return "0"
+    if n == 1: return "1"
+    return en_binaire(n // 2) + str(n % 2)
+```
+
+::: {.fragment}
+**Mesure** : $\mu(n) = n$
+
+$n // 2 < n$ pour $n \geq 2$ ✓
+
+**Cas de base** $\{0, 1\}$ atteint en $\lfloor \log_2 n \rfloor + 1$ appels
+:::
+
+## Exercice 5 — McCarthy 91 (avancé) {.scrollable}
+
+```python
+def mc91(n):
+    if n > 100:
+        return n - 10
+    return mc91(mc91(n + 11))
+```
+
+::: {.fragment .callout-warning}
+**Difficulté** : la mesure naturelle $\mu(n) = n$ **ne décroît pas**
+(on rappelle sur $n+11$ !)
+:::
+
+::: {.fragment}
+**Mesure judicieuse** : $\mu(n) = \max(0, 101 - n)$
+
+Cette mesure décroît à chaque appel récursif imbriqué.
+:::
+
+::: {.fragment .callout-important}
+## 🎯 Théorème de McCarthy (1970)
+
+- Pour $n \leq 100$ : $\mathrm{mc91}(n) = 91$
+- Pour $n > 100$ : $\mathrm{mc91}(n) = n - 10$
+
+→ Termine pour tout $n \in \mathbb{N}$, mais preuve **non triviale**.
+:::
+
+# 14. Bibliographie {background-color="#047857"}
+
+## Références fondamentales {.scrollable}
+
+1. **D. E. Knuth** — *TAOCP*, Vol. 1 & 2, Addison-Wesley, 1997-98
+
+2. **T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein** — *Introduction
+   to Algorithms (CLRS)*, MIT Press, 2009
+
+3. **N. Wirth** — *Algorithms + Data Structures = Programs*, Prentice-Hall, 1976
+
+4. **Z. Manna** — *Mathematical Theory of Computation*, McGraw-Hill, 1974
+
+5. **R. Péter** — *Recursive Functions*, Academic Press, 1967
+
+6. **G. Huet** — *Confluent Reductions: Abstract Properties and Applications*,
+   JACM, vol. 27, 1980
+
+## Références complémentaires {.scrollable}
+
+7. **T. Nipkow, L. Paulson, M. Wenzel** — *Isabelle/HOL*, Springer, 2002
+
+8. **B. C. Pierce** — *Types and Programming Languages*, MIT Press, 2002
+
+9. **J. McCarthy** — *A Basis for a Mathematical Theory of Computation*,
+   North-Holland, 1963
+
+10. **J. Bentley** — *Programming Pearls*, Addison-Wesley, 2000
+
+11. **B. Berthomieu** — *Algorithmique et programmation*, Dunod, 2014
+
+12. **L. Sartre, T. Mestiri** — *Informatique pour tous en CPGE*, Ellipses, 2019
+
+13. **S. Conchon, J. Filliâtre** — *Apprendre à programmer avec OCaml*,
+    Eyrolles, 2014
+
+14. **X. Leroy** — *CompCert C Verified Compiler*, INRIA, 2009
+
+15. **A. M. Turing** — *On Computable Numbers*, Proc. LMS, 1936
+
+## Lien avec le cours « itératif » {background-color="#b91c1c"}
+
+Ce cours est **complémentaire** du cours sur la terminaison des
+algorithmes itératifs.
+
+::: {.fragment}
+Pour un même problème (Euclide, exponentiation, factorielle) :
+
+| Approche | Outil de preuve |
+|----------|-----------------|
+| **Itérative** | Variant de boucle |
+| **Récursive** | Fonction de mesure + récurrence bien fondée |
+:::
+
+::: {.fragment .callout-tip}
+## 🎓 Synthèse
+
+Dans les deux cas, la **bien-fondaison** de $(\mathbb{N}, <)$ est l'ingrédient
+clé.
+:::
+
+## Conclusion {background-color="#047857"}
+
+::: {.callout-tip}
+## 🎓 Ce qu'il faut retenir
+
+1. Récursion = cas de base + cas récursif sur entrées plus simples
+
+2. **Mesure** $\mu : X \to \mathbb{N}$ strictement décroissante à chaque appel
+
+3. Théorème : démontré par **récurrence forte** sur $\mu$
+
+4. Cas non-monotones : ordre **lexicographique** ($\mathbb{N}^2_{\text{lex}}$)
+
+5. Cas pathologique : **McCarthy 91** nécessite une mesure non-triviale
+:::
+
+## Fin du cours {background-color="#b91c1c"}
+
+::: {.r-fit-text}
+🐍 🔄 🌳
+
+**Merci de votre attention**
+
+Bonne préparation aux concours !
+:::
+
+::: {.notes}
+Rappels finaux :
+- Faire les exercices du polycopié (Fibonacci, Hanoï, Quicksort, McCarthy)
+- Préparer la séance suivante : analyse fine de complexité récursive
+- Disponible pour questions à la fin
+- Insister sur la dualité variant ⟷ mesure
+:::

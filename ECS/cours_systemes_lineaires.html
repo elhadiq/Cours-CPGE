@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calcul matriciel et résolution de AX = B — Python / NumPy (ECS)</title>
+
+<!-- MathJax pour le rendu LaTeX -->
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-svg.min.js"></script>
+
+<!-- highlight.js pour la coloration du code Python -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());</script>
+
+<style>
+  :root{
+    --bg:#f6f7fb; --panel:#ffffff; --ink:#1f2433; --muted:#5b6577;
+    --accent:#3b5bdb; --accent2:#1098ad; --line:#e3e7f0;
+    --theo:#3b5bdb; --def:#1098ad; --ex:#e8590c; --warn:#c2255c; --ok:#2b8a3e;
+    --code-bg:#282c34;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.65; font-size:16px;
+  }
+  /* Layout */
+  .wrap{display:flex; max-width:1280px; margin:0 auto; gap:0;}
+  nav.toc{
+    position:sticky; top:0; align-self:flex-start; height:100vh; overflow-y:auto;
+    width:300px; min-width:300px; padding:24px 18px; background:var(--panel);
+    border-right:1px solid var(--line);
+  }
+  nav.toc h2{font-size:.8rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:18px 0 8px;}
+  nav.toc a{
+    display:block; text-decoration:none; color:var(--ink); padding:6px 10px;
+    border-radius:8px; font-size:.92rem; border-left:3px solid transparent;
+  }
+  nav.toc a:hover{background:#eef2ff; color:var(--accent);}
+  nav.toc a.active{background:#eef2ff; color:var(--accent); border-left-color:var(--accent); font-weight:600;}
+  nav.toc a.sub{padding-left:22px; font-size:.86rem; color:var(--muted);}
+  main{flex:1; min-width:0; padding:36px clamp(20px,4vw,56px);}
+
+  /* Header */
+  header.hero{
+    background:linear-gradient(135deg,#3b5bdb,#1098ad); color:#fff;
+    border-radius:18px; padding:34px 38px; margin-bottom:30px;
+    box-shadow:0 10px 30px rgba(59,91,219,.25);
+  }
+  header.hero .tag{display:inline-block; background:rgba(255,255,255,.18); padding:4px 12px;
+    border-radius:30px; font-size:.78rem; letter-spacing:.04em; margin-bottom:12px;}
+  header.hero h1{margin:0 0 8px; font-size:clamp(1.5rem,3.2vw,2.1rem); line-height:1.25;}
+  header.hero p{margin:0; opacity:.95; max-width:70ch;}
+
+  section{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    padding:26px 30px; margin-bottom:26px; scroll-margin-top:18px;
+  }
+  section > h2{
+    margin-top:0; font-size:1.45rem; color:var(--accent);
+    border-bottom:2px solid var(--line); padding-bottom:10px;
+  }
+  h3{font-size:1.12rem; color:var(--ink); margin-top:26px;}
+  p{margin:.6em 0;}
+  ul,ol{margin:.5em 0 .9em; padding-left:1.4em;}
+  li{margin:.25em 0;}
+  code{font-family:'JetBrains Mono','Fira Code',Consolas,monospace; font-size:.92em;}
+  p code, li code, td code{background:#eef1f8; color:#c2255c; padding:1px 6px; border-radius:5px;}
+
+  /* Encadrés */
+  .box{border-radius:12px; padding:14px 18px; margin:16px 0; border-left:5px solid;}
+  .box .lbl{font-weight:700; font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; display:block; margin-bottom:4px;}
+  .box.theo{background:#eef2ff; border-color:var(--theo);} .box.theo .lbl{color:var(--theo);}
+  .box.def {background:#e6fcf5; border-color:var(--def);}  .box.def  .lbl{color:var(--def);}
+  .box.ex  {background:#fff4e6; border-color:var(--ex);}   .box.ex   .lbl{color:var(--ex);}
+  .box.warn{background:#fff0f6; border-color:var(--warn);} .box.warn .lbl{color:var(--warn);}
+  .box.ok  {background:#ebfbee; border-color:var(--ok);}   .box.ok   .lbl{color:var(--ok);}
+
+  /* Bloc de code repliable */
+  .code-card{border:1px solid var(--line); border-radius:12px; overflow:hidden; margin:16px 0; background:var(--code-bg);}
+  .code-head{
+    display:flex; align-items:center; justify-content:space-between; cursor:pointer;
+    background:#21252b; color:#cdd3de; padding:9px 14px; font-size:.85rem; user-select:none;
+  }
+  .code-head .t{display:flex; align-items:center; gap:9px; font-weight:600;}
+  .code-head .dot{width:10px;height:10px;border-radius:50%;background:#e06c75;box-shadow:16px 0 #e5c07b,32px 0 #98c379;}
+  .code-head .chevron{transition:transform .25s; font-size:.9rem; color:#8a93a6;}
+  .code-card.collapsed .chevron{transform:rotate(-90deg);}
+  .code-body{max-height:1600px; transition:max-height .35s ease; overflow:hidden;}
+  .code-card.collapsed .code-body{max-height:0;}
+  pre{margin:0;}
+  /* Couleur de base claire (fallback si highlight.js ne se charge pas) */
+  pre code{
+    display:block; padding:16px 18px; font-size:.86rem; line-height:1.55;
+    color:#e6e6e6 !important; background:var(--code-bg);
+    font-family:'JetBrains Mono','Fira Code',Consolas,monospace;
+    white-space:pre; overflow-x:auto;
+  }
+  pre code.hljs{padding:16px 18px;}
+  /* Coloration simple intégrée (au cas où le thème externe est bloqué) */
+  .hljs-keyword,.hljs-built_in{color:#c678dd !important;}
+  .hljs-string{color:#98c379 !important;}
+  .hljs-number{color:#d19a66 !important;}
+  .hljs-comment{color:#7f848e !important; font-style:italic;}
+  .hljs-function .hljs-title,.hljs-title{color:#61afef !important;}
+  .hljs-params{color:#e6e6e6 !important;}
+
+  /* Sortie console */
+  .out{background:#0f1115; color:#a7f3d0; border-radius:0 0 12px 12px; padding:10px 16px;
+    font-family:'JetBrains Mono',Consolas,monospace; font-size:.82rem; white-space:pre-wrap;
+    border-top:1px dashed #30363d;}
+  .out::before{content:">>> sortie"; display:block; color:#6b7280; font-size:.72rem; margin-bottom:4px;}
+
+  table{border-collapse:collapse; width:100%; margin:14px 0; font-size:.92rem;}
+  th,td{border:1px solid var(--line); padding:8px 12px; text-align:left;}
+  th{background:#eef2ff; color:var(--accent);}
+  tr:nth-child(even) td{background:#fafbff;}
+
+  details.exo{border:1px solid var(--line); border-radius:12px; margin:16px 0; background:#fff;}
+  details.exo > summary{
+    cursor:pointer; padding:14px 18px; font-weight:600; color:var(--accent);
+    list-style:none; display:flex; align-items:center; gap:8px;
+  }
+  details.exo > summary::-webkit-details-marker{display:none;}
+  details.exo > summary::before{content:"▶"; font-size:.7rem; transition:transform .2s; color:var(--ex);}
+  details.exo[open] > summary::before{transform:rotate(90deg);}
+  details.exo .body{padding:0 18px 16px;}
+  .enonce{background:#fff9db; border-left:4px solid #f59f00; padding:12px 16px; border-radius:8px; margin-bottom:6px;}
+
+  footer{text-align:center; color:var(--muted); font-size:.85rem; padding:24px 0 40px;}
+  .pill{display:inline-block; background:#eef2ff; color:var(--accent); border-radius:20px; padding:2px 10px; font-size:.78rem; margin:2px 3px;}
+
+  @media (max-width:880px){
+    nav.toc{display:none;}
+    main{padding:20px;}
+    section{padding:18px 16px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ============ SOMMAIRE ============ -->
+<nav class="toc" id="toc">
+  <h2>Sommaire</h2>
+  <a href="#intro">Présentation &amp; objectifs</a>
+
+  <h2>1 · Bases NumPy</h2>
+  <a class="sub" href="#creation">Création de matrices</a>
+  <a class="sub" href="#acces">Accès, modification, tranches</a>
+  <a class="sub" href="#operations">Opérations &amp; broadcasting</a>
+  <a class="sub" href="#stats">min, max, mean</a>
+
+  <h2>2 · Algèbre linéaire</h2>
+  <a class="sub" href="#linalg">numpy.linalg</a>
+  <a class="sub" href="#elem">Opérations élémentaires</a>
+
+  <h2>3 · Algorithme de Gauss</h2>
+  <a class="sub" href="#gauss-theo">Principe</a>
+  <a class="sub" href="#gauss-tri">Triangularisation</a>
+  <a class="sub" href="#gauss-rem">Remontée</a>
+  <a class="sub" href="#gauss-code">Fonction complète</a>
+  <a class="sub" href="#gauss-pivot">Pivot partiel</a>
+
+  <h2>4 · Exercices corrigés</h2>
+  <a class="sub" href="#exos">5 exercices type ECS</a>
+
+  <a href="#recap" style="margin-top:14px;font-weight:600;">📋 Mémo des commandes</a>
+</nav>
+
+<!-- ============ CONTENU ============ -->
+<main>
+
+<header class="hero">
+  <span class="tag">CPGE ECS · Informatique pour tous</span>
+  <h1>Calcul matriciel et résolution de systèmes linéaires $AX = B$</h1>
+  <p>Manipuler vecteurs et matrices avec NumPy, maîtriser les opérations matricielles et
+  <code>numpy.linalg</code>, puis programmer l'algorithme de Gauss pour résoudre $AX = B$.</p>
+</header>
+
+<section id="intro">
+  <h2>Présentation &amp; objectifs</h2>
+  <p>L'objectif de ce chapitre est de manipuler les vecteurs et les matrices sous Python à l'aide
+  de la bibliothèque <strong>NumPy</strong>. On étudie la création de ces structures, puis les
+  opérations terme à terme et matricielles, offrant une autre technique pour le calcul des sommes
+  et produits. On se familiarise ensuite avec les fonctions d'algèbre linéaire de NumPy, et l'on
+  termine par l'implémentation de l'<strong>algorithme de Gauss</strong> pour résoudre les systèmes
+  de la forme $AX = B$.</p>
+
+  <div class="box theo">
+    <span class="lbl">Compétences visées</span>
+    <span class="pill">array</span><span class="pill">zeros</span><span class="pill">ones</span>
+    <span class="pill">eye</span><span class="pill">linspace</span><span class="pill">arange</span>
+    <span class="pill">min · max · mean</span><span class="pill">slicing</span>
+    <span class="pill">broadcasting</span><span class="pill">@ (produit matriciel)</span>
+    <span class="pill">linalg.inv</span><span class="pill">linalg.matrix_rank</span>
+    <span class="pill">linalg.matrix_power</span><span class="pill">linalg.solve</span>
+    <span class="pill">linalg.eig</span><span class="pill">pivot de Gauss</span>
+  </div>
+
+  <div class="box def">
+    <span class="lbl">Importer NumPy</span>
+    Toujours commencer par importer la bibliothèque sous l'alias conventionnel <code>np</code> :
+  </div>
+  <div class="code-card">
+    <div class="code-head" onclick="toggleCode(this)">
+      <span class="t"><span class="dot"></span> import.py</span><span class="chevron">▾</span>
+    </div>
+    <div class="code-body"><pre><code class="language-python">import numpy as np</code></pre></div>
+  </div>
+</section>
+
+<!-- ===================== 1. BASES ===================== -->
+<section id="creation">
+  <h2>1.1 — Création de matrices</h2>
+  <p>En NumPy, vecteurs et matrices sont des objets de type <code>ndarray</code>. On crée une
+  matrice à partir d'une liste de listes (chaque sous-liste est une ligne).</p>
+
+  <div class="code-card">
+    <div class="code-head" onclick="toggleCode(this)">
+      <span class="t"><span class="dot"></span> creation.py</span><span class="chevron">▾</span>
+    </div>
+    <div class="code-body"><pre><code class="language-python">import numpy as np
+
+# À partir d'une liste de listes
+A = np.array([[1, 2, 3],
+              [4, 5, 6]])      # matrice 2 x 3
+
+V = np.array([1, 2, 3])         # vecteur (1D)
+
+print(A.shape)   # (2, 3) : 2 lignes, 3 colonnes
+print(A.ndim)    # 2 : nombre de dimensions
+print(A.dtype)   # int64 : type des éléments</code></pre></div>
+    <div class="out">(2, 3)
+2
+int64</div>
+  </div>
+
+  <h3>Fonctions de création prédéfinies</h3>
+  <table>
+    <tr><th>Fonction</th><th>Rôle</th><th>Exemple</th></tr>
+    <tr><td><code>np.zeros((n,p))</code></td><td>Matrice $n\times p$ de zéros</td><td><code>np.zeros((2,3))</code></td></tr>
+    <tr><td><code>np.ones((n,p))</code></td><td>Matrice $n\times p$ de uns</td><td><code>np.ones((3,3))</code></td></tr>
+    <tr><td><code>np.eye(n)</code></td><td>Matrice identité $I_n$</td><td><code>np.eye(3)</code></td></tr>
+    <tr><td><code>np.arange(a,b,p)</code></td><td>Valeurs de $a$ à $b$ (exclu) par pas $p$</td><td><code>np.arange(0,10,2)</code></td></tr>
+    <tr><td><code>np.linspace(a,b,n)</code></td><td>$n$ valeurs régulièrement espacées de $a$ à $b$ (inclus)</td><td><code>np.linspace(0,1,5)</code></td></tr>
+  </table>
+
+  <div class="code-card">
+    <div class="code-head" onclick="toggleCode(this)">
+      <span class="t"><span class="dot"></span> fonctions_creation.py</span><span class="chevron">▾</span>
+    </div>
+    <div class="code-body"><pre><code class="language-python">print(np.zeros((2, 3)))
+print(np.ones((2, 2)))
+print(np.eye(3))                 # identité 3 x 3
+print(np.arange(0, 10, 2))       # [0 2 4 6 8]
+print(np.linspace(0, 1, 5))      # [0.  0.25 0.5  0.75 1. ]</code></pre></div>
+    <div class="out">[[0. 0. 0.]
+ [0. 0. 0.]]
+[[1. 1.]
+ [1. 1.]]
+[[1. 0. 0.]
+ [0. 1. 0.]
+ [0. 0. 1.]]
+[0 2 4 6 8]
+[0.   0.25 0.5  0.75 1.  ]</div>
+  </div>
+
+  <div class="box warn">
+    <span class="lbl">Attention</span>
+    <code>np.arange</code> <strong>exclut</strong> la borne de droite, tandis que
+    <code>np.linspace</code> l'<strong>inclut</strong>. <code>linspace</code> prend un
+    <em>nombre de points</em>, <code>arange</code> prend un <em>pas</em>.
+  </div>
+</section>
+
+<section id="acces">
+  <h2>1.2 — Accéder, modifier, manipuler par tranche</h2>
+  <p>On accède à un élément avec <code>A[i, j]</code> (les indices commencent à <strong>0</strong>).
+  Le <em>slicing</em> <code>A[deb:fin]</code> permet d'extraire des lignes, colonnes ou sous-blocs.</p>
+
+  <div class="code-card">
+    <div class="code-head" onclick="toggleCode(this)">
+      <span class="t"><span class="dot"></span> acces_slicing.py</span><span class="chevron">▾</span>
+    </div>
+    <div class="code-body"><pre><code class="language-python">A = np.array([[10, 11, 12],
+              [13, 14, 15],
+              [16, 17, 18]])
+
+print(A[0, 0])      # 10  -> 1re ligne, 1re colonne
+print(A[2, 1])      # 17  -> 3e ligne, 2e colonne
+
+A[0, 0] = 99        # modification d'un élément
+
+print(A[1, :])      # ligne d'indice 1 : [13 14 15]
+print(A[:, 0])      # colonne d'indice 0 : [99 13 16]
+print(A[0:2, 0:2])  # sous-bloc 2x2 en haut à gauche</code></pre></div>
+    <div class="out">10
+17
+[13 14 15]
+[99 13 16]
+[[99 11]
+ [13 14]]</div>
+  </div>
+
+  <div class="box ex">
+    <span class="lbl">À retenir</span>
+    Le symbole <code>:</code> seul signifie « tous les indices ». Ainsi <code>A[i, :]</code> est la
+    ligne $i$ et <code>A[:, j]</code> est la colonne $j$. C'est essentiel pour l'algorithme de Gauss.
+  </div>
+</section>
+
+<section id="operations">
+  <h2>1.3 — Opérations &amp; broadcasting</h2>
+  <p>NumPy distingue deux familles d'opérations sur les matrices.</p>
+
+  <div class="box def">
+    <span class="lbl">Définition</span>
+    Les opérations <strong>terme à terme</strong> (<code>+</code>, <code>-</code>, <code>*</code>,
+    <code>/</code>, <code>**</code>) agissent élément par élément. Le <strong>produit matriciel</strong>
+    s'écrit avec l'opérateur <code>@</code> (ou <code>np.dot</code>). Ne pas confondre
+    <code>A*B</code> (terme à terme) et <code>A@B</code> (produit matriciel).
+  </div>
+
+  <div class="code-card">
+    <div class="code-head" onclick="toggleCode(this)">
+      <span class="t"><span class="dot"></span> operations.py</span><span class="chevron">▾</span>
+    </div>
+    <div class="code-body"><pre><code class="language-python">A = np.array([[1, 2],
+              [3, 4]])
+B = np.array([[5, 6],
+              [7, 8]])
+
+print(A + B)      # somme terme à terme
+print(2 * A)      # multiplication par un scalaire (broadcasting)
+print(A * B)      # produit TERME À TERME
+print(A @ B)      # PRODUIT MATRICIEL
+print(A.T)        # transposée</code></pre></div>
+    <div class="out">[[ 6  8]
+ [10 12]]
+[[2 4]
+ [6 8]]
+[[ 5 12]
+ [21 32]]
+[[19 22]
+ [43 50]]
+[[1 3]
+ [2 4]]</div>
+  </div>
+
+  <div class="box theo">
+    <span class="lbl">Broadcasting</span>
+    Lorsqu'on combine des tableaux de tailles différentes, NumPy « étire » automatiquement le plus
+    petit. C'est ce qui permet d'écrire <code>2 * A</code> ou d'ajouter un vecteur à chaque ligne
+    d'une matrice sans boucle.
+  </div>
+</section>
+
+<section id="stats">
+  <h2>1.4 — min, max, mean</h2>
+  <p>Ces fonctions résument une matrice. L'argument <code>axis</code> précise la direction :
+  <code>axis=0</code> agit colonne par colonne, <code>axis=1</code> ligne par ligne.</p>
+
+  <div class="code-card">
+    <div class="code-head" onclick="toggleCode(this)">
+      <span class="t"><span class="dot"></span> stats.py</span><span class="chevron">▾</span>
+    </div>
+    <div class="code-body"><pre><code class="language-python">A = np.array([[1, 2, 3],
+              [4, 5, 6]])
+
+print(A.min())          # 1   : minimum global
+print(A.max())          # 6   : maximum global
+print(A.mean())         # 3.5 : moyenne globale
+
+print(A.min(axis=0))    # min de chaque colonne : [1 2 3]
+print(A.max(axis=1))    # max de chaque ligne   : [3 6]
+print(A.mean(axis=0))   # moyenne par colonne   : [2.5 3.5 4.5]</code></pre></div>
+    <div class="out">1
+6
+3.5
+[1 2 3]
+[3 6]
+[2.5 3.5 4.5]</div>
+  </div>
+</section>
+
+<!-- ===================== 2. LINALG ===================== -->
+<section id="linalg">
+  <h2>2.1 — Le sous-module <code>numpy.linalg</code></h2>
+  <p>Le sous-module <code>numpy.linalg</code> regroupe les fonctions classiques d'algèbre linéaire.</p>
+
+  <table>
+    <tr><th>Fonction</th><th>Rôle</th></tr>
+    <tr><td><code>np.linalg.inv(A)</code></td><td>Inverse $A^{-1}$ (si $A$ inversible)</td></tr>
+    <tr><td><code>np.linalg.matrix_rank(A)</code></td><td>Rang de la matrice $A$</td></tr>
+    <tr><td><code>np.linalg.matrix_power(A,k)</code></td><td>Puissance $A^k$</td></tr>
+    <tr><td><code>np.linalg.solve(A,B)</code></td><td>Résout directement $AX = B$</td></tr>
+    <tr><td><code>np.linalg.eig(A)</code></td><td>Valeurs propres et vecteurs propres</td></tr>
+    <tr><td><code>np.linalg.det(A)</code></td><td>Déterminant de $A$</td></tr>
+  </table>
+
+  <div class="code-card">
+    <div class="code-head" onclick="toggleCode(this)">
+      <span class="t"><span class="dot"></span> linalg.py</span><span class="chevron">▾</span>
+    </div>
+    <div class="code-body"><pre><code class="language-python">A = np.array([[4, 3],
+              [6, 3]], dtype=float)
+
+print(np.linalg.inv(A))           # inverse
+print(np.linalg.matrix_rank(A))   # rang : 2
+print(np.linalg.matrix_power(A, 2))  # A^2 = A @ A
+print(np.linalg.det(A))           # déterminant : -6.0
+
+# Valeurs et vecteurs propres
+vals, vecs = np.linalg.eig(A)
+print("valeurs propres :", vals)</code></pre></div>
+    <div class="out">[[-0.5         0.5       ]
+ [ 1.         -0.66666667]]
+2
+[[34. 21.]
+ [42. 27.]]
+-6.0
+valeurs propres : [ 7.77200187 -0.77200187]</div>
+  </div>
+
+  <div class="box ok">
+    <span class="lbl">Résoudre $AX=B$ en une ligne</span>
+    Si $A$ est inversible, <code>np.linalg.solve(A, B)</code> renvoie directement la solution.
+    C'est la méthode de référence — l'algorithme de Gauss (partie 3) montre <em>comment</em> elle fonctionne.
+  </div>
+
+  <div class="code-card">
+    <div class="code-head" onclick="toggleCode(this)">
+      <span class="t"><span class="dot"></span> solve.py</span><span class="chevron">▾</span>
+    </div>
+    <div class="code-body"><pre><code class="language-python">A = np.array([[ 2,  1, -1],
+              [-3, -1,  2],
+              [-2,  1,  2]], dtype=float)
+B = np.array([8, -11, -3], dtype=float)
+
+X = np.linalg.solve(A, B)
+print(X)            # [ 2.  3. -1.]
+
+# Vérification : A @ X doit redonner B
+print(A @ X)        # [  8. -11.  -3.]</code></pre></div>
+    <div class="out">[ 2.  3. -1.]
+[  8. -11.  -3.]</div>
+  </div>
+  <div class="box warn">
+    <span class="lbl">Inverser n'est pas résoudre</span>
+    On <em>peut</em> écrire <code>X = np.linalg.inv(A) @ B</code>, mais c'est plus coûteux et moins
+    précis numériquement que <code>solve</code>. En pratique on privilégie toujours <code>solve</code>.
+  </div>
+</section>
+
+<section id="elem">
+  <h2>2.2 — Opérations élémentaires sur les lignes</h2>
+  <p>L'algorithme de Gauss repose sur trois opérations élémentaires, qui ne changent pas
+  l'ensemble des solutions du système :</p>
+  <ul>
+    <li>échanger deux lignes : $L_i \leftrightarrow L_j$ ;</li>
+    <li>multiplier une ligne par un scalaire non nul : $L_i \leftarrow \alpha L_i$ ;</li>
+    <li>ajouter à une ligne un multiple d'une autre : $L_i \leftarrow L_i - c\,L_j$.</li>
+  </ul>
+  <p>Grâce au slicing, ces opérations s'écrivent sans boucle :</p>
+
+  <div class="code-card">
+    <div class="code-head" onclick="toggleCode(this)">
+      <span class="t"><span class="dot"></span> operations_elementaires.py</span><span class="chevron">▾</span>
+    </div>
+    <div class="code-body"><pre><code class="language-python">A = np.array([[1., 2., 3.],
+              [4., 5., 6.],
+              [7., 8., 10.]])
+
+# Échanger les lignes 0 et 2 :  L0 <-> L2
+A[[0, 2]] = A[[2, 0]]
+
+# Multiplier la ligne 1 par 1/2 :  L1 <- 0.5 * L1
+A[1] = 0.5 * A[1]
+
+# Combinaison :  L2 <- L2 - 7 * L0
+A[2] = A[2] - 7 * A[0]
+
+print(A)</code></pre></div>
+    <div class="out">[[ 7.   8.  10. ]
+ [ 2.   2.5  3. ]
+ [-48. -54. -67. ]]</div>
+  </div>
+</section>
+
+<!-- ===================== 3. GAUSS ===================== -->
+<section id="gauss-theo">
+  <h2>3.1 — Algorithme de Gauss : principe</h2>
+  <p>L'idée est de transformer le système $AX = B$ en un système <strong>triangulaire supérieur</strong>
+  équivalent, beaucoup plus facile à résoudre. La méthode se déroule en deux phases :</p>
+  <ol>
+    <li><strong>Triangularisation (descente)</strong> : par opérations élémentaires sur les lignes,
+    on annule tous les coefficients sous la diagonale.</li>
+    <li><strong>Remontée</strong> : on résout les inconnues de la dernière à la première.</li>
+  </ol>
+
+  <div class="box theo">
+    <span class="lbl">Schéma</span>
+    $$
+    \begin{pmatrix} * & * & * \\ * & * & * \\ * & * & * \end{pmatrix}
+    \;\xrightarrow{\text{triangularisation}}\;
+    \begin{pmatrix} * & * & * \\ 0 & * & * \\ 0 & 0 & * \end{pmatrix}
+    \;\xrightarrow{\text{remontée}}\;
+    X
+    $$
+    On travaille en pratique sur la <strong>matrice augmentée</strong> $[\,A \mid B\,]$ : toute
+    opération faite sur une ligne de $A$ est faite simultanément sur $B$.
+  </div>
+</section>
+
+<section id="gauss-tri">
+  <h2>3.2 — Phase 1 : triangularisation</h2>
+  <p>Pour chaque colonne $k$, on utilise le coefficient diagonal $a_{kk}$ (le <em>pivot</em>) pour
+  éliminer les coefficients situés en dessous. Pour chaque ligne $i$ sous le pivot, on calcule le
+  multiplicateur $c = a_{ik}/a_{kk}$ et l'on effectue $L_i \leftarrow L_i - c\,L_k$.</p>
+
+  <div class="code-card">
+    <div class="code-head" onclick="toggleCode(this)">
+      <span class="t"><span class="dot"></span> triangularisation.py</span><span class="chevron">▾</span>
+    </div>
+    <div class="code-body"><pre><code class="language-python">def triangulariser(A, B):
+    A = A.astype(float).copy()
+    B = B.astype(float).copy()
+    n = len(B)
+    for k in range(n):               # colonne du pivot
+        for i in range(k + 1, n):    # lignes en dessous
+            c = A[i, k] / A[k, k]    # multiplicateur
+            A[i, k:] = A[i, k:] - c * A[k, k:]   # L_i <- L_i - c L_k
+            B[i]     = B[i]     - c * B[k]
+    return A, B</code></pre></div>
+  </div>
+  <div class="box ex">
+    <span class="lbl">Remarque</span>
+    On utilise <code>A[i, k:]</code> (et non <code>A[i, :]</code>) car les coefficients d'indice
+    $&lt; k$ sont déjà nuls : inutile de les recalculer.
+  </div>
+</section>
+
+<section id="gauss-rem">
+  <h2>3.3 — Phase 2 : remontée (substitution arrière)</h2>
+  <p>Une fois le système triangulaire $UX = B'$ obtenu, la dernière équation donne directement
+  $x_{n-1}$. On remonte ensuite ligne par ligne :</p>
+  <div class="box theo">
+    <span class="lbl">Formule de remontée</span>
+    $$ x_i = \frac{1}{u_{ii}}\left( b'_i - \sum_{j=i+1}^{n-1} u_{ij}\,x_j \right) $$
+  </div>
+
+  <div class="code-card">
+    <div class="code-head" onclick="toggleCode(this)">
+      <span class="t"><span class="dot"></span> remontee.py</span><span class="chevron">▾</span>
+    </div>
+    <div class="code-body"><pre><code class="language-python">def remontee(U, B):
+    n = len(B)
+    X = np.zeros(n)
+    for i in range(n - 1, -1, -1):           # de la dernière ligne à la première
+        somme = np.dot(U[i, i + 1:], X[i + 1:])   # produit scalaire
+        X[i] = (B[i] - somme) / U[i, i]
+    return X</code></pre></div>
+  </div>
+</section>
+
+<section id="gauss-code">
+  <h2>3.4 — Fonction complète &amp; test</h2>
+  <p>On assemble les deux phases en une seule fonction <code>gauss(A, B)</code>.</p>
+
+  <div class="code-card">
+    <div class="code-head" onclick="toggleCode(this)">
+      <span class="t"><span class="dot"></span> gauss.py</span><span class="chevron">▾</span>
+    </div>
+    <div class="code-body"><pre><code class="language-python">import numpy as np
+
+def gauss(A, B):
+    A = A.astype(float).copy()
+    B = B.astype(float).copy()
+    n = len(B)
+
+    # --- Phase 1 : triangularisation ---
+    for k in range(n):
+        for i in range(k + 1, n):
+            c = A[i, k] / A[k, k]
+            A[i, k:] = A[i, k:] - c * A[k, k:]
+            B[i]     = B[i]     - c * B[k]
+
+    # --- Phase 2 : remontée ---
+    X = np.zeros(n)
+    for i in range(n - 1, -1, -1):
+        X[i] = (B[i] - np.dot(A[i, i + 1:], X[i + 1:])) / A[i, i]
+    return X
+
+
+# --- Test ---
+A = np.array([[ 2,  1, -1],
+              [-3, -1,  2],
+              [-2,  1,  2]], dtype=float)
+B = np.array([8, -11, -3], dtype=float)
+
+X = gauss(A, B)
+print("Solution      :", X)
+print("Vérif (solve) :", np.linalg.solve(A, B))</code></pre></div>
+    <div class="out">Solution      : [ 2.  3. -1.]
+Vérif (solve) : [ 2.  3. -1.]</div>
+  </div>
+
+  <div class="box ok">
+    <span class="lbl">Le système résolu</span>
+    On vient de résoudre
+    $\left\{\begin{aligned} 2x + y - z &= 8 \\ -3x - y + 2z &= -11 \\ -2x + y + 2z &= -3 \end{aligned}\right.$
+    dont la solution est $x=2,\; y=3,\; z=-1$.
+  </div>
+</section>
+
+<section id="gauss-pivot">
+  <h2>3.5 — Gauss avec pivot partiel</h2>
+  <div class="box warn">
+    <span class="lbl">Pourquoi un pivot ?</span>
+    Si un pivot $a_{kk}$ est nul, la division échoue ; s'il est très petit, les erreurs d'arrondi
+    explosent. La <strong>stratégie du pivot partiel</strong> consiste, à chaque étape, à échanger
+    les lignes pour placer en pivot le plus grand coefficient (en valeur absolue) de la colonne.
+  </div>
+
+  <div class="code-card">
+    <div class="code-head" onclick="toggleCode(this)">
+      <span class="t"><span class="dot"></span> gauss_pivot.py</span><span class="chevron">▾</span>
+    </div>
+    <div class="code-body"><pre><code class="language-python">def gauss_pivot(A, B):
+    A = A.astype(float).copy()
+    B = B.astype(float).copy()
+    n = len(B)
+
+    for k in range(n):
+        # Recherche du meilleur pivot dans la colonne k
+        p = np.argmax(np.abs(A[k:, k])) + k
+        if p != k:                       # échange des lignes k et p
+            A[[k, p]] = A[[p, k]]
+            B[[k, p]] = B[[p, k]]
+
+        for i in range(k + 1, n):
+            c = A[i, k] / A[k, k]
+            A[i, k:] -= c * A[k, k:]
+            B[i]     -= c * B[k]
+
+    # Remontée
+    X = np.zeros(n)
+    for i in range(n - 1, -1, -1):
+        X[i] = (B[i] - A[i, i + 1:] @ X[i + 1:]) / A[i, i]
+    return X
+
+
+A = np.array([[ 2,  1, -1],
+              [-3, -1,  2],
+              [-2,  1,  2]], dtype=float)
+B = np.array([8, -11, -3], dtype=float)
+print(gauss_pivot(A, B))     # [ 2.  3. -1.]</code></pre></div>
+    <div class="out">[ 2.  3. -1.]</div>
+  </div>
+</section>
+
+<!-- ===================== 4. EXERCICES ===================== -->
+<section id="exos">
+  <h2>4 — Exercices corrigés</h2>
+  <p>Cliquez sur chaque exercice pour afficher l'énoncé puis la correction.</p>
+
+  <details class="exo">
+    <summary>Exercice 1 — Créer et manipuler une matrice</summary>
+    <div class="body">
+      <div class="enonce">
+        Créer la matrice $M = \begin{pmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 9 \end{pmatrix}$,
+        puis afficher : sa transposée, sa deuxième colonne, la somme de chaque ligne, et son
+        coefficient maximal.
+      </div>
+      <div class="code-card">
+        <div class="code-head" onclick="toggleCode(this)">
+          <span class="t"><span class="dot"></span> exo1.py</span><span class="chevron">▾</span>
+        </div>
+        <div class="code-body"><pre><code class="language-python">import numpy as np
+
+M = np.array([[1, 2, 3],
+              [4, 5, 6],
+              [7, 8, 9]])
+
+print(M.T)               # transposée
+print(M[:, 1])           # 2e colonne : [2 5 8]
+print(M.sum(axis=1))     # somme par ligne : [ 6 15 24]
+print(M.max())           # 9</code></pre></div>
+        <div class="out">[[1 4 7]
+ [2 5 8]
+ [3 6 9]]
+[2 5 8]
+[ 6 15 24]
+9</div>
+      </div>
+    </div>
+  </details>
+
+  <details class="exo">
+    <summary>Exercice 2 — Inverse, rang et puissance</summary>
+    <div class="body">
+      <div class="enonce">
+        Soit $A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$. Calculer $A^{-1}$, le rang de $A$,
+        $A^{3}$, et vérifier que $A \cdot A^{-1} = I_2$.
+      </div>
+      <div class="code-card">
+        <div class="code-head" onclick="toggleCode(this)">
+          <span class="t"><span class="dot"></span> exo2.py</span><span class="chevron">▾</span>
+        </div>
+        <div class="code-body"><pre><code class="language-python">import numpy as np
+
+A = np.array([[1, 2],
+              [3, 4]], dtype=float)
+
+invA = np.linalg.inv(A)
+print(invA)
+print("rang :", np.linalg.matrix_rank(A))     # 2
+print(np.linalg.matrix_power(A, 3))           # A^3
+print(np.round(A @ invA, 10))                 # identité</code></pre></div>
+        <div class="out">[[-2.   1. ]
+ [ 1.5 -0.5]]
+rang : 2
+[[ 37.  54.]
+ [ 81. 118.]]
+[[1. 0.]
+ [0. 1.]]</div>
+      </div>
+    </div>
+  </details>
+
+  <details class="exo">
+    <summary>Exercice 3 — Résoudre un système 3×3 (solve)</summary>
+    <div class="body">
+      <div class="enonce">
+        Résoudre $\left\{\begin{aligned} x + y + z &= 6 \\ 2x + 5y + z &= 15 \\ -3x + y + 5z &= 14
+        \end{aligned}\right.$ avec <code>np.linalg.solve</code>, puis vérifier la solution.
+      </div>
+      <div class="code-card">
+        <div class="code-head" onclick="toggleCode(this)">
+          <span class="t"><span class="dot"></span> exo3.py</span><span class="chevron">▾</span>
+        </div>
+        <div class="code-body"><pre><code class="language-python">import numpy as np
+
+A = np.array([[ 1, 1, 1],
+              [ 2, 5, 1],
+              [-3, 1, 5]], dtype=float)
+B = np.array([6, 15, 14], dtype=float)
+
+X = np.linalg.solve(A, B)
+print("x, y, z =", X)
+print("vérif   :", A @ X)</code></pre></div>
+        <div class="out">x, y, z = [1. 2. 3.]
+vérif   : [ 6. 15. 14.]</div>
+      </div>
+    </div>
+  </details>
+
+  <details class="exo">
+    <summary>Exercice 4 — Comparer Gauss « maison » et solve</summary>
+    <div class="body">
+      <div class="enonce">
+        Reprendre la fonction <code>gauss(A, B)</code> de la partie 3 et l'utiliser pour résoudre le
+        système de Vandermonde ci-dessous, puis comparer avec <code>np.linalg.solve</code> :
+        $A = \begin{pmatrix} 1&1&1&1 \\ 1&2&3&4 \\ 1&4&9&16 \\ 1&8&27&64 \end{pmatrix},\;
+        B = \begin{pmatrix} 4\\10\\30\\100 \end{pmatrix}.$
+      </div>
+      <div class="code-card">
+        <div class="code-head" onclick="toggleCode(this)">
+          <span class="t"><span class="dot"></span> exo4.py</span><span class="chevron">▾</span>
+        </div>
+        <div class="code-body"><pre><code class="language-python">import numpy as np
+
+def gauss(A, B):
+    A = A.astype(float).copy(); B = B.astype(float).copy()
+    n = len(B)
+    for k in range(n):
+        for i in range(k + 1, n):
+            c = A[i, k] / A[k, k]
+            A[i, k:] -= c * A[k, k:]
+            B[i]     -= c * B[k]
+    X = np.zeros(n)
+    for i in range(n - 1, -1, -1):
+        X[i] = (B[i] - A[i, i + 1:] @ X[i + 1:]) / A[i, i]
+    return X
+
+A = np.array([[1, 1, 1, 1],
+              [1, 2, 3, 4],
+              [1, 4, 9, 16],
+              [1, 8, 27, 64]], dtype=float)
+B = np.array([4, 10, 30, 100], dtype=float)
+
+print("gauss :", np.round(gauss(A, B), 6))
+print("solve :", np.round(np.linalg.solve(A, B), 6))</code></pre></div>
+        <div class="out">gauss : [1. 1. 1. 1.]
+solve : [1. 1. 1. 1.]</div>
+      </div>
+    </div>
+  </details>
+
+  <details class="exo">
+    <summary>Exercice 5 — Système incompatible / valeurs propres</summary>
+    <div class="body">
+      <div class="enonce">
+        (a) Montrer informatiquement que la matrice
+        $A = \begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix}$ n'est pas inversible (rang, déterminant).
+        (b) Calculer ses valeurs propres et vecteurs propres avec <code>np.linalg.eig</code>.
+      </div>
+      <div class="code-card">
+        <div class="code-head" onclick="toggleCode(this)">
+          <span class="t"><span class="dot"></span> exo5.py</span><span class="chevron">▾</span>
+        </div>
+        <div class="code-body"><pre><code class="language-python">import numpy as np
+
+A = np.array([[1, 2],
+              [2, 4]], dtype=float)
+
+print("rang        :", np.linalg.matrix_rank(A))  # 1 -> non inversible
+print("déterminant :", np.linalg.det(A))          # 0.0
+
+vals, vecs = np.linalg.eig(A)
+print("valeurs propres :", np.round(vals, 4))     # [0. 5.]
+print("vecteurs propres :\n", np.round(vecs, 4))</code></pre></div>
+        <div class="out">rang        : 1
+déterminant : 0.0
+valeurs propres : [0. 5.]
+vecteurs propres :
+ [[-0.8944 -0.4472]
+ [ 0.4472 -0.8944]]</div>
+      </div>
+      <div class="box ex">
+        <span class="lbl">Interprétation</span>
+        Une valeur propre nulle ($\lambda = 0$) confirme que $\det A = 0$ : la matrice n'est pas
+        inversible, donc <code>np.linalg.solve(A, B)</code> renverrait une erreur pour la plupart des $B$.
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ===================== MÉMO ===================== -->
+<section id="recap">
+  <h2>📋 Mémo des commandes</h2>
+  <table>
+    <tr><th>Besoin</th><th>Commande</th></tr>
+    <tr><td>Créer une matrice</td><td><code>np.array([[...],[...]])</code></td></tr>
+    <tr><td>Matrice de zéros / uns</td><td><code>np.zeros((n,p))</code> · <code>np.ones((n,p))</code></td></tr>
+    <tr><td>Identité</td><td><code>np.eye(n)</code></td></tr>
+    <tr><td>Suite régulière</td><td><code>np.arange(a,b,p)</code> · <code>np.linspace(a,b,n)</code></td></tr>
+    <tr><td>Élément / ligne / colonne</td><td><code>A[i,j]</code> · <code>A[i,:]</code> · <code>A[:,j]</code></td></tr>
+    <tr><td>Produit matriciel</td><td><code>A @ B</code></td></tr>
+    <tr><td>Transposée</td><td><code>A.T</code></td></tr>
+    <tr><td>min / max / moyenne</td><td><code>A.min()</code> · <code>A.max()</code> · <code>A.mean()</code></td></tr>
+    <tr><td>Inverse · rang · puissance</td><td><code>np.linalg.inv</code> · <code>matrix_rank</code> · <code>matrix_power</code></td></tr>
+    <tr><td>Résoudre $AX=B$</td><td><code>np.linalg.solve(A,B)</code></td></tr>
+    <tr><td>Valeurs propres</td><td><code>np.linalg.eig(A)</code></td></tr>
+  </table>
+</section>
+
+<footer>
+  Cours d'informatique — CPGE ECS · Calcul matriciel &amp; résolution de $AX=B$ avec NumPy.<br>
+  Tous les codes ont été testés sous Python 3 / NumPy.
+</footer>
+
+</main>
+</div>
+
+<script>
+  // Repli / dépli des blocs de code
+  function toggleCode(head){
+    head.parentElement.classList.toggle('collapsed');
+  }
+
+  // Surlignage du lien actif dans le sommaire au défilement
+  const links = document.querySelectorAll('nav.toc a');
+  const map = {};
+  links.forEach(a => { const id = a.getAttribute('href').slice(1); map[id] = a; });
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        links.forEach(l => l.classList.remove('active'));
+        const a = map[e.target.id];
+        if(a) a.classList.add('active');
+      }
+    });
+  }, {rootMargin:'-20% 0px -70% 0px'});
+  document.querySelectorAll('section[id]').forEach(s => obs.observe(s));
+</script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{textcomp}
+\definecolor{primary}{HTML}{026573}
+\definecolor{primdark}{HTML}{014A55}
+\definecolor{codebg}{HTML}{F1F5F6}
+\definecolor{rulegray}{HTML}{C9D4D6}
+\definecolor{calloutbg}{HTML}{F0F7F8}
+\hypersetup{colorlinks=true, linkcolor=primdark, urlcolor=primary}
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{primdark}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{primary},
+  language=Python,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single, framerule=0pt,
+  rulecolor=\color{codebg},
+  xleftmargin=8pt, xrightmargin=8pt,
+  aboveskip=10pt, belowskip=10pt,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1 {à}{{\`a}}1 {â}{{\^a}}1
+           {î}{{\^\i}}1 {ï}{{\"\i}}1 {ô}{{\^o}}1 {ö}{{\"o}}1 {ù}{{\`u}}1 {û}{{\^u}}1
+           {ü}{{\"u}}1 {ç}{{\c c}}1 {É}{{\'E}}1 {È}{{\`E}}1 {À}{{\`A}}1 {Ç}{{\c C}}1
+           {°}{{$^\circ$}}1 {’}{{'}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+           {–}{{--}}1 {—}{{---}}1 {×}{{$\times$}}1 {π}{{$\pi$}}1,
+}
+\newtcolorbox{remarquebox}{colback=calloutbg, colframe=primary,
+  boxrule=0pt, leftrule=3pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt}
+\newtcolorbox{videobox}{colback=white, colframe=primary, title=Vid\'eo,
+  boxrule=0.6pt, arc=3pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  coltitle=white, colbacktitle=primary, fonttitle=\bfseries}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{primdark} Informatique MPSI/PCSI --- Chapitre 4}
+\fancyhead[R]{\small\color{primdark} Les fonctions}
+\fancyfoot[C]{\small\thepage}
+\fancyfoot[L]{\scriptsize Pr. Zouhair El Hadiq}
+\fancyfoot[R]{\scriptsize \'Edition 2025--2026}
+\renewcommand{\headrulewidth}{0.4pt}
+\begin{document}
+\begin{center}
+{\color{primary}\rule{\linewidth}{1.2pt}}\\[10pt]
+{\large\scshape Informatique MPSI / PCSI}\\[4pt]
+{\small Partie I --- Fondamentaux Python}\\[14pt]
+{\Huge\bfseries\color{primdark} Chapitre 4}\\[8pt]
+{\LARGE\bfseries Les fonctions}\\[12pt]
+{\small Pr. Zouhair El Hadiq \quad---\quad Programme officiel AP1 \quad---\quad \'Edition 2025--2026}\\[6pt]
+{\color{primary}\rule{\linewidth}{1.2pt}}
+\end{center}
+\vspace{8pt}
+\tableofcontents
+\vspace{12pt}
+
+\section{Les fonctions sous Python+ Vedio}
+~
+\subsection*{Les Fonctions en Python}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://www.youtube.com/embed/cVwUd1gjlpo}
+\end{videobox}
+
+Une \textbf{fonction} est une partie du programme, identifiée par un nom, qui regroupe un ensemble d’instructions. Elle permet de \textbf{réutiliser} un traitement plusieurs fois sans répéter le code.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Définition}
+
+Pour définir une fonction en Python, on utilise le mot-clé \texttt{def} suivi du nom de la fonction et de parenthèses :
+
+\begin{lstlisting}
+def nom_fonction():
+    instructions
+\end{lstlisting}
+
+Une fonction peut aussi recevoir des \textbf{paramètres} et retourner une \textbf{valeur} grâce au mot-clé \texttt{return}.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exemple : Fonction factorielle}
+
+La fonction suivante calcule la factorielle d’un nombre :
+
+\begin{lstlisting}
+def factorielle(x):
+    f = 1
+    for i in range(1, x + 1):
+        f = f * i
+    return f
+\end{lstlisting}
+
+\textbf{Appel de la fonction :}
+
+\begin{lstlisting}
+y = factorielle(5)
+print(y)   # Affiche 120
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Fonction vs Procédure}
+
+En Python :
+
+\begin{itemize}
+  \item \textbf{Une fonction} retourne une valeur grâce à \texttt{return}.
+  \item \textbf{Une procédure} ne retourne rien, elle se contente d’exécuter des instructions.
+\end{itemize}
+
+\subsubsection*{Exemple de procédure (sans return)}
+
+\begin{lstlisting}
+def factorielle_affiche(x):
+    f = 1
+    for i in range(1, x + 1):
+        f = f * i
+    print(f)
+\end{lstlisting}
+
+\textbf{Appel de la procédure :}
+
+\begin{lstlisting}
+factorielle_affiche(5)   # Affiche 120 mais ne retourne rien
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Résumé}
+
+\begin{itemize}
+  \item Une fonction est définie avec \texttt{def}.
+  \item On peut passer des paramètres.
+  \item Une fonction retourne une valeur avec \texttt{return}.
+  \item Une procédure ressemble à une fonction mais ne retourne rien.
+\end{itemize}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\section{Variables locale et globale}
+
+\subsection*{Variables Locales et Globales en Python}
+
+En Python, une variable peut être définie \textbf{dans une fonction} ou \textbf{à l’extérieur d’une fonction}. Selon l’endroit où elle est créée, son \textbf{champ de visibilité} n’est pas le même.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{A)  Variable Locale}
+
+Une \textbf{variable locale} est une variable déclarée \textbf{à l’intérieur d’une fonction}. Elle n’est visible \textbf{que dans cette fonction}.
+
+Elle est créée au moment de l’appel de la fonction et disparaît lorsque la fonction se termine.
+
+\subsubsection*{Exemple :}
+
+\begin{lstlisting}
+def f():
+    x = 10   # variable locale
+    print(x)
+
+f()
+print(x)   # Erreur : x n'existe pas ici
+\end{lstlisting}
+
+Ici, la variable \texttt{x} est locale à la fonction \texttt{f()} et ne peut pas être utilisée en dehors.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{B)  Variable Globale}
+
+Une \textbf{variable globale} est déclarée \textbf{en dehors de toute fonction}. Elle est alors visible :
+
+\begin{itemize}
+  \item dans tout le programme,
+  \item et aussi à l’intérieur des fonctions (en lecture).
+\end{itemize}
+
+\subsubsection*{Exemple :}
+
+\begin{lstlisting}
+x = 5   # variable globale
+
+def f():
+    print(x)   # on peut lire une globale
+
+f()
+print(x)
+\end{lstlisting}
+
+La variable \texttt{x} est accessible partout.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Modifier une variable globale}
+
+Si une fonction doit \textbf{modifier} une variable globale, il faut utiliser l’instruction :
+
+\begin{lstlisting}
+global nom_variable
+\end{lstlisting}
+
+Sans cette instruction, Python crée automatiquement une variable locale.
+
+\subsubsection*{Exemple :}
+
+\begin{lstlisting}
+x = 5   # variable globale
+
+def f():
+    global x
+    x = x + 1   # modification de la variable globale
+
+f()
+print(x)    # Affiche 6
+\end{lstlisting}
+
+Ici, l’instruction \texttt{global x} indique que l’on souhaite utiliser la variable globale \texttt{x} au lieu d’en créer une nouvelle localement.
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Résumé}
+
+\begin{itemize}
+  \item Une variable \textbf{locale} est définie dans une fonction.
+  \item Elle n’est visible que dans cette fonction.
+  \item Une variable \textbf{globale} est définie en dehors de toute fonction.
+  \item Elle est accessible partout.
+  \item Pour modifier une variable globale dans une fonction, il faut utiliser \texttt{global nom}.
+\end{itemize}
+
+\section{Exemples d'utilisation}
+
+\subsection*{Liste des exercices et solutions}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exercice 1}
+
+\textbf{Écrire la fonction \texttt{trianglePascalNon(m)} qui affiche le triangle de Pascal de hauteur \texttt{n+1}.}
+
+\subsubsection*{Solution Python}
+
+\begin{lstlisting}
+def factorielle(x):
+    f = 1
+    for i in range(1, x + 1):
+        f = f * i
+    return f
+
+def comb_V1(n, k):
+    a = factorielle(n)
+    b = factorielle(k)
+    c = factorielle(n - k)
+    return a / (b * c)
+
+def comb_V2(n, k):
+    return factorielle(n) / (factorielle(k) * factorielle(n - k))
+
+def trianglePascalNon(m):
+    for i in range(0, m + 1):
+        for j in range(0, i + 1):
+            print(int(comb_V1(i, j)), end=" ")
+        print()
+\end{lstlisting}
+
+\par\noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+
+\subsection*{Exercice 2}
+
+\textbf{Écrire la fonction \texttt{plus\_petit()} qui retourne le plus petit entier naturel dont la factorielle est strictement supérieure à 50.}
+
+\subsubsection*{Solution Python}
+
+\begin{lstlisting}
+def factorielle(x):
+    f = 1
+    for i in range(1, x + 1):
+        f = f * i
+    return f
+
+def plus_petit():
+    n = 0
+    while factorielle(n) <= 50:
+        n = n + 1
+    return n
+\end{lstlisting}
+
+\section{Correction TD fonctions(Védio)}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://www.youtube.com/embed/hQ8VLKqCug4}
+\end{videobox}
+
+\section{Correction TP Fonctions}
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://www.youtube.com/embed/rqF-Ee6T938}
+\end{videobox}
+
+\par 
+\par 
+\par 
+\par
+
+\begin{videobox}
+Cette page du livre web contient une vid\'eo accessible en ligne :\\
+\url{https://www.youtube.com/embed/WPUvZfRMV3M}
+\end{videobox}
+
+\section*{Ressources et activit\'es associ\'ees}
+\begin{itemize}
+  \item Quiz - TD: Les fonctions 1 (*)
+  \item Quiz - TP: Exercices Fonctions 2 (***)
+\end{itemize}
+
+\end{document}

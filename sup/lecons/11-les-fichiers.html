@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>11. Les fichiers - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="https://elhadiq.github.io/sup/lecons/11-les-fichiers.html" rel="canonical"/><meta content="Les fichiers — Partie II - Structures de donnees · Chapitre 11. 3 sections de cours · fiche d'exercices corrigee." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="11. Les fichiers - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Les fichiers — Partie II - Structures de donnees · Chapitre 11. 3 sections de cours · fiche d'exercices corrigee." property="og:description"/><meta content="https://elhadiq.github.io/sup/lecons/11-les-fichiers.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Manuel</div><span class="course-code">Programme officiel</span></div></header><section class="lesson-hero"><div class="container"><div class="lesson-label">Partie II - Structures de donnees · Chapitre 11</div><h1>Les fichiers</h1><div class="lesson-sub">3 sections de cours · fiche d'exercices corrigee</div></div></section><main class="lesson-content"><section class="lesson-page"><h2 class="lesson-page-title"><span class="num">1</span><span>Ouvrir, lire, ecrire un fichier texte</span></h2>
+<p>Jusqu'ici les donnees disparaissaient a la fin du programme. Les fichiers assurent la
+<strong>persistance</strong> : ils permettent de conserver des resultats, de traiter des jeux de
+donnees trop volumineux pour etre saisis a la main, et d'echanger de l'information entre
+programmes.</p>
+<div class="box def"><span class="box-title">Definition</span>
+<p>Un <strong>fichier</strong> est une suite d'octets stockee sur un support persistant, designee
+par un <em>chemin</em>. On distingue :</p>
+<ul>
+<li>les fichiers <strong>texte</strong> : la suite d'octets est interpretee comme des caracteres
+selon un <em>encodage</em> (UTF-8, Latin-1...) et decoupee en lignes ;</li>
+<li>les fichiers <strong>binaires</strong> : les octets sont manipules tels quels (images, sons,
+donnees compressees).</li>
+</ul>
+<p>Au programme, on ne traite que les fichiers texte.</p></div>
+<h3>Ouvrir et fermer</h3>
+<pre><code class="language-python">f = open("donnees.txt", "r", encoding="utf-8")
+contenu = f.read()
+f.close()                       # obligatoire, et facile a oublier</code></pre>
+<div class="box method"><span class="box-title">La forme a utiliser : <code>with</code></span>
+<pre><code class="language-python">with open("donnees.txt", "r", encoding="utf-8") as f:
+    contenu = f.read()
+# ici le fichier est FERME, meme si une exception a ete levee</code></pre>
+<p>Le bloc <code>with</code> garantit la fermeture. C'est la forme attendue systematiquement :
+un fichier non ferme peut perdre des donnees non ecrites (le tampon n'est pas vide) et epuise les
+descripteurs du systeme.</p></div>
+<h3>Les modes d'ouverture</h3>
+<table>
+<thead><tr><th>Mode</th><th>Nom</th><th>Si le fichier existe</th><th>S'il n'existe pas</th></tr></thead>
+<tbody>
+<tr><td><code>"r"</code></td><td>lecture</td><td>ouvert au debut</td>
+<td><code>FileNotFoundError</code></td></tr>
+<tr><td><code>"w"</code></td><td>ecriture</td><td><strong>vide integralement</strong></td>
+<td>cree</td></tr>
+<tr><td><code>"a"</code></td><td>ajout</td><td>ouvert a la fin</td><td>cree</td></tr>
+<tr><td><code>"x"</code></td><td>creation exclusive</td><td><code>FileExistsError</code></td>
+<td>cree</td></tr>
+<tr><td><code>"r+"</code></td><td>lecture-ecriture</td><td>ouvert au debut</td>
+<td><code>FileNotFoundError</code></td></tr>
+</tbody></table>
+<div class="box warn"><span class="box-title">Le mode <code>"w"</code> detruit</span>
+<p>Ouvrir un fichier existant en mode <code>"w"</code> efface immediatement tout son contenu,
+<em>avant</em> meme la premiere ecriture. Pour ajouter a la suite, il faut le mode
+<code>"a"</code>. Cette erreur est irrattrapable.</p></div>
+<div class="box tip"><span class="box-title">Toujours preciser l'encodage</span>
+<p>Sans <code>encoding="utf-8"</code>, Python utilise l'encodage par defaut du systeme, qui varie
+(UTF-8 sous Linux et macOS, souvent CP1252 sous Windows). Le meme programme lit alors des
+caracteres accentues differents selon la machine, ou leve
+<code>UnicodeDecodeError</code>.</p></div>
+<h3>Lire</h3>
+<pre><code class="language-python">with open("f.txt", encoding="utf-8") as f:
+    tout = f.read()             # UNE chaine contenant tout le fichier
+
+with open("f.txt", encoding="utf-8") as f:
+    lignes = f.readlines()      # liste des lignes, AVEC le "\n" final
+
+with open("f.txt", encoding="utf-8") as f:
+    premiere = f.readline()     # une seule ligne
+
+with open("f.txt", encoding="utf-8") as f:
+    for ligne in f:             # LA BONNE FACON : ligne par ligne, paresseuse
+        traite(ligne.rstrip("\n"))</code></pre>
+<div class="box prop"><span class="box-title">Pourquoi parcourir ligne par ligne</span>
+<p><code>read()</code> et <code>readlines()</code> chargent <strong>tout</strong> le fichier en
+memoire : \(\Theta(N)\) octets. Le parcours <code>for ligne in f</code> ne garde qu'une ligne a
+la fois : \(\Theta(L)\) ou \(L\) est la longueur de la plus longue ligne. Sur un fichier de
+plusieurs gigaoctets, seule la seconde methode fonctionne.</p></div>
+<div class="box warn"><span class="box-title">Le <code>\n</code> parasite</span>
+<pre><code class="language-python">for ligne in f:
+    print(len(ligne))           # compte le "\n" final !
+    n = int(ligne)              # fonctionne ici, int ignore les blancs
+    mots = ligne.split()        # split() sans argument ignore aussi le "\n"
+    ligne = ligne.rstrip("\n")  # la facon explicite et sure</code></pre>
+<p>Utiliser <code>rstrip("\n")</code> plutot que <code>strip()</code> si les espaces de debut de
+ligne sont significatifs (fichiers indentes).</p></div>
+<h3>Ecrire</h3>
+<pre><code class="language-python">with open("sortie.txt", "w", encoding="utf-8") as f:
+    f.write("premiere ligne\n")        # le \n n'est PAS ajoute automatiquement
+    f.write(f"resultat : {42}\n")
+    f.writelines(["a\n", "b\n"])       # n'ajoute aucun \n non plus
+    print("via print", file=f)         # print ajoute le \n : souvent plus pratique</code></pre>
+<pre><code class="language-python">def sauvegarde(nom, lignes):
+    """Ecrit une liste de chaines, une par ligne."""
+    with open(nom, "w", encoding="utf-8") as f:
+        for l in lignes:
+            f.write(str(l) + "\n")
+
+def ajoute_journal(nom, message):
+    """Ajoute une ligne a la fin d'un journal, sans ecraser."""
+    with open(nom, "a", encoding="utf-8") as f:
+        f.write(message + "\n")</code></pre>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">2</span><span>Fichiers CSV, traitement de donnees et erreurs</span></h2>
+<h3>Le format CSV</h3>
+<div class="box def"><span class="box-title">Definition</span>
+<p>Un fichier <strong>CSV</strong> (<em>comma-separated values</em>) represente un tableau : une
+ligne par enregistrement, des champs separes par un delimiteur (virgule, point-virgule ou
+tabulation). La premiere ligne contient souvent les noms des colonnes.</p></div>
+<pre><code>nom,classe,note
+Amine,MPSI,15
+Sara,PCSI,18
+Youssef,MPSI,12</code></pre>
+<pre><code class="language-python">def lit_csv(nom, sep=","):
+    """Lit un CSV a en-tete et renvoie une liste de dictionnaires."""
+    with open(nom, encoding="utf-8") as f:
+        entetes = f.readline().rstrip("\n").split(sep)
+        lignes = []
+        for ligne in f:
+            ligne = ligne.rstrip("\n")
+            if not ligne:                    # on ignore les lignes vides
+                continue
+            valeurs = ligne.split(sep)
+            lignes.append(dict(zip(entetes, valeurs)))
+    return lignes
+
+def ecrit_csv(nom, lignes, colonnes, sep=","):
+    """Ecrit une liste de dictionnaires au format CSV."""
+    with open(nom, "w", encoding="utf-8") as f:
+        f.write(sep.join(colonnes) + "\n")
+        for l in lignes:
+            f.write(sep.join(str(l.get(c, "")) for c in colonnes) + "\n")</code></pre>
+<div class="box warn"><span class="box-title">Les limites du <code>split</code> naif</span>
+<p>Un champ peut contenir le separateur s'il est entre guillemets :
+<code>"Dupont, Jean",MPSI,15</code>. Le <code>split</code> le decouperait a tort. Le module
+standard <code>csv</code> gere correctement ces cas, ainsi que les guillemets echappes et les
+sauts de ligne dans un champ.</p>
+<pre><code class="language-python">import csv
+
+with open("notes.csv", encoding="utf-8", newline="") as f:
+    for ligne in csv.DictReader(f):
+        print(ligne["nom"], ligne["note"])
+
+with open("sortie.csv", "w", encoding="utf-8", newline="") as f:
+    w = csv.DictWriter(f, fieldnames=["nom", "classe", "note"])
+    w.writeheader()
+    w.writerows(donnees)</code></pre>
+<p>Le <code>newline=""</code> est necessaire pour eviter les lignes vides parasites sous
+Windows.</p></div>
+<h3>Chaine de traitement type</h3>
+<pre><code class="language-python">def analyse_notes(fichier):
+    """Lit un CSV de notes et renvoie des statistiques par classe."""
+    # 1. LECTURE : convertir les types des la lecture
+    donnees = []
+    with open(fichier, encoding="utf-8") as f:
+        entetes = f.readline().rstrip("\n").split(",")
+        for numero, ligne in enumerate(f, start=2):
+            champs = ligne.rstrip("\n").split(",")
+            if len(champs) != len(entetes):
+                print(f"ligne {numero} ignoree : {len(champs)} champs au lieu de {len(entetes)}")
+                continue
+            enreg = dict(zip(entetes, champs))
+            try:
+                enreg["note"] = float(enreg["note"])
+            except ValueError:
+                print(f"ligne {numero} ignoree : note illisible {enreg['note']!r}")
+                continue
+            donnees.append(enreg)
+
+    # 2. TRAITEMENT : regroupement puis agregation
+    par_classe = {}
+    for e in donnees:
+        par_classe.setdefault(e["classe"], []).append(e["note"])
+
+    # 3. RESULTAT
+    return {c: {"effectif": len(v),
+                "moyenne": sum(v) / len(v),
+                "min": min(v), "max": max(v)}
+            for c, v in par_classe.items()}</code></pre>
+<div class="box method"><span class="box-title">Methode — traiter un fichier de donnees</span>
+<ol>
+<li><strong>Lire</strong> ligne par ligne, en <em>convertissant les types immediatement</em> :
+tout ce qui vient d'un fichier est une chaine.</li>
+<li><strong>Valider</strong> : nombre de champs, valeurs convertibles. Signaler et ignorer les
+lignes fautives plutot que planter — un jeu de donnees reel contient toujours des anomalies.</li>
+<li><strong>Traiter</strong> en memoire avec les structures adaptees (dictionnaires pour les
+regroupements).</li>
+<li><strong>Ecrire</strong> le resultat, ou l'afficher.</li>
+</ol></div>
+<h3>Gestion des erreurs</h3>
+<pre><code class="language-python">def lit_ou_defaut(nom, defaut=""):
+    """Contenu du fichier, ou une valeur par defaut en cas de probleme."""
+    try:
+        with open(nom, encoding="utf-8") as f:
+            return f.read()
+    except FileNotFoundError:
+        print(f"fichier introuvable : {nom}")
+    except PermissionError:
+        print(f"acces refuse : {nom}")
+    except UnicodeDecodeError:
+        print(f"encodage incorrect : {nom} n'est pas de l'UTF-8")
+    return defaut</code></pre>
+<table>
+<thead><tr><th>Exception</th><th>Cause</th></tr></thead>
+<tbody>
+<tr><td><code>FileNotFoundError</code></td><td>chemin inexistant, faute de frappe</td></tr>
+<tr><td><code>PermissionError</code></td><td>droits insuffisants, fichier ouvert ailleurs</td></tr>
+<tr><td><code>IsADirectoryError</code></td><td>le chemin designe un dossier</td></tr>
+<tr><td><code>UnicodeDecodeError</code></td><td>mauvais encodage suppose</td></tr>
+<tr><td><code>ValueError</code></td><td>conversion impossible (<code>int("abc")</code>)</td></tr>
+</tbody></table>
+<h3>Chemins</h3>
+<pre><code class="language-python">import os
+
+os.path.exists("donnees.txt")          # le fichier existe-t-il ?
+os.path.getsize("donnees.txt")         # taille en octets
+os.listdir(".")                        # contenu du dossier courant
+os.path.join("dossier", "f.txt")       # separateur adapte au systeme</code></pre>
+<p>Un chemin <strong>relatif</strong> part du dossier courant ; un chemin <strong>absolu</strong>
+part de la racine. Toujours preferer <code>os.path.join</code> a une concatenation manuelle, car
+le separateur differe selon les systemes.</p>
+</section>
+<section class="lesson-page"><h2 class="lesson-page-title"><span class="num">3</span><span>Simulateur des modes et etude de cas</span></h2>
+<div class="viz" id="viz-fic">
+<div class="viz-title">Simulateur : effet des modes d'ouverture</div>
+<p style="margin-top:0;font-size:.95em">Un fichier fictif <code>notes.txt</code> contient trois
+lignes. Observer l'effet de chaque mode d'ouverture avant d'ecrire.</p>
+<div class="viz-controls" style="border-top:none;padding-top:0;margin-top:0">
+<button id="fi-r">ouvrir "r" puis lire</button>
+<button id="fi-w">ouvrir "w" puis ecrire</button>
+<button id="fi-a">ouvrir "a" puis ecrire</button>
+<button id="fi-x">ouvrir "x"</button>
+<button id="fi-reset">Restaurer</button>
+</div>
+<div class="viz-stage" id="fi-stage" style="flex-direction:column;align-items:stretch;min-height:120px"></div>
+<div class="viz-status" id="fi-msg">Choisir un mode d'ouverture.</div>
+</div>
+<script>
+(function () {
+  var initial = ["Amine,15", "Sara,18", "Youssef,12"];
+  var contenu = initial.slice(), curseur = 0;
+  var stage = document.getElementById("fi-stage");
+  var msg = document.getElementById("fi-msg");
+
+  function render(surligne) {
+    var h = '<div style="font-family:var(--font-mono);font-size:.86rem;border:1px solid ' +
+            'var(--color-rule);border-radius:8px;overflow:hidden">' +
+            '<div style="background:var(--primary-soft);padding:6px 12px;font-size:.75rem;' +
+            'letter-spacing:.06em;color:var(--primary-dark)">notes.txt</div>';
+    if (!contenu.length) {
+      h += '<div style="padding:14px;color:var(--color-muted)">(fichier vide)</div>';
+    }
+    contenu.forEach(function (l, i) {
+      var fond = (surligne === "tout" || surligne === i) ? "background:var(--tip-bg);" : "";
+      h += '<div style="padding:5px 12px;border-top:1px solid var(--color-rule);' + fond + '">' +
+           (i === curseur ? '<span style="color:var(--primary)">&#9654;</span> ' : "&nbsp;&nbsp; ") +
+           l + "</div>";
+    });
+    stage.innerHTML = h + "</div>";
+  }
+
+  document.getElementById("fi-r").onclick = function () {
+    curseur = 0; render("tout");
+    msg.textContent = 'Mode "r" : le curseur est place au debut, le contenu est intact. ' +
+                      "Toute ecriture serait refusee (io.UnsupportedOperation).";
+  };
+  document.getElementById("fi-w").onclick = function () {
+    contenu = ["nouvelle ligne"]; curseur = 0; render(0);
+    msg.textContent = 'Mode "w" : le fichier a ete VIDE des l\'ouverture, avant meme ' +
+                      "d'ecrire. Les trois lignes precedentes sont perdues definitivement.";
+  };
+  document.getElementById("fi-a").onclick = function () {
+    contenu.push("ligne ajoutee"); curseur = contenu.length - 1;
+    render(contenu.length - 1);
+    msg.textContent = 'Mode "a" : le curseur est place a la FIN. Le contenu existant est ' +
+                      "conserve, la nouvelle ligne s'ajoute apres.";
+  };
+  document.getElementById("fi-x").onclick = function () {
+    render();
+    msg.textContent = 'Mode "x" : le fichier existe deja, donc FileExistsError. ' +
+                      "Ce mode sert a garantir qu'on n'ecrase jamais un fichier existant.";
+  };
+  document.getElementById("fi-reset").onclick = function () {
+    contenu = initial.slice(); curseur = 0; render();
+    msg.textContent = "Fichier restaure.";
+  };
+  render();
+})();
+</script>
+<h3>Etude de cas complete — un carnet de notes</h3>
+<pre><code class="language-python">import os
+
+FICHIER = "carnet.csv"
+COLONNES = ["nom", "matiere", "note"]
+
+def charge(fichier=FICHIER):
+    """Charge le carnet, ou renvoie une liste vide s'il n'existe pas encore."""
+    if not os.path.exists(fichier):
+        return []
+    donnees = []
+    with open(fichier, encoding="utf-8") as f:
+        entetes = f.readline().rstrip("\n").split(",")
+        for ligne in f:
+            ligne = ligne.rstrip("\n")
+            if not ligne:
+                continue
+            e = dict(zip(entetes, ligne.split(",")))
+            try:
+                e["note"] = float(e["note"])
+            except (KeyError, ValueError):
+                continue
+            donnees.append(e)
+    return donnees
+
+def enregistre(donnees, fichier=FICHIER):
+    """Ecrit tout le carnet (ecrasement volontaire)."""
+    with open(fichier, "w", encoding="utf-8") as f:
+        f.write(",".join(COLONNES) + "\n")
+        for e in donnees:
+            f.write(",".join(str(e[c]) for c in COLONNES) + "\n")
+
+def ajoute(nom, matiere, note, fichier=FICHIER):
+    """Ajoute une note SANS relire tout le fichier : mode append."""
+    nouveau = not os.path.exists(fichier)
+    with open(fichier, "a", encoding="utf-8") as f:
+        if nouveau:
+            f.write(",".join(COLONNES) + "\n")
+        f.write(f"{nom},{matiere},{note}\n")
+
+def moyennes(donnees):
+    """Moyenne par eleve."""
+    par_eleve = {}
+    for e in donnees:
+        par_eleve.setdefault(e["nom"], []).append(e["note"])
+    return {n: sum(v) / len(v) for n, v in par_eleve.items()}
+
+# utilisation
+for n, m, x in [("Amine", "info", 15), ("Amine", "maths", 13), ("Sara", "info", 18)]:
+    ajoute(n, m, x)
+d = charge()
+print(moyennes(d))          # {'Amine': 14.0, 'Sara': 18.0}
+os.remove(FICHIER)          # nettoyage</code></pre>
+<p>Noter le choix des modes : <code>"a"</code> pour ajouter une ligne (peu couteux), <code>"w"</code>
+pour reecrire l'ensemble apres une modification. Reecrire tout le fichier a chaque ajout serait
+en \(\Theta(n)\) par ajout, soit \(\Theta(n^2)\) au total.</p>
+<div class="keypoints">
+<h3>L'essentiel du chapitre</h3>
+<ul>
+<li>Toujours utiliser <code>with open(...) as f:</code> et preciser
+<code>encoding="utf-8"</code>.</li>
+<li>Le mode <code>"w"</code> vide le fichier des l'ouverture ; <code>"a"</code> ajoute a la
+fin.</li>
+<li>Parcourir avec <code>for ligne in f:</code> : memoire constante, quel que soit le volume.</li>
+<li>Tout ce qui vient d'un fichier est une <strong>chaine</strong> : convertir explicitement.</li>
+<li>Retirer le <code>"\n"</code> avec <code>rstrip("\n")</code>.</li>
+<li>Anticiper <code>FileNotFoundError</code> et les lignes malformees.</li>
+<li>Pour du CSV reel, utiliser le module <code>csv</code> plutot qu'un <code>split</code>.</li>
+</ul>
+</div>
+</section><div class="exo-banner"><div><strong>Fiche d'exercices — chapitre 11</strong><span>Enonces gradues, du calcul d'application au niveau concours, avec corriges detailles.</span></div><a href="../exercices/11-les-fichiers.html">Ouvrir la fiche →</a></div></main><nav class="lesson-nav"><a class="" href="10-piles-et-files.html"><span class="dir">&lt;- Chapitre 10</span><span class="ttl">Piles Et Files</span></a><a class="next" href="12-les-algorithmes-de-tri.html"><span class="dir">Chapitre 12 -&gt;</span><span class="ttl">Les algorithmes de tri</span></a></nav><footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>

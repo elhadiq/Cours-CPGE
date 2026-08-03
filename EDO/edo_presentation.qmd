@@ -1,0 +1,313 @@
+---
+title: "Résolution numérique des équations différentielles"
+subtitle: "Informatique commune — CPGE Bab Essahra Guelmim"
+author: "Zouhair"
+date: today
+lang: fr
+jupyter: python3
+format:
+  revealjs:
+    theme: moon
+    slide-number: true
+    chalkboard:
+      theme: whiteboard
+      boardmarker-width: 4
+      buttons: true
+    katex: true
+    transition: slide
+    code-line-numbers: true
+    fig-align: center
+execute:
+  echo: true
+  warning: false
+---
+
+## Plan du cours
+
+1. Problème de Cauchy et champ de vecteurs
+2. Méthode d'Euler (explicite / implicite)
+3. Schéma, ordre, consistance et convergence
+4. Méthodes de Runge-Kutta (point milieu, Heun, RK4)
+5. Systèmes différentiels et ordre supérieur
+6. La fonction `odeint`
+
+::: {.notes}
+Fil rouge : tout part de l'écriture intégrale exacte, le choix de la quadrature donne le schéma.
+:::
+
+# 1. Problème de Cauchy
+
+## Forme normale et problème de Cauchy
+
+Équation différentielle sous forme résolue :
+
+$$x'(t) = f\bigl(x(t),\, t\bigr)$$
+
+Avec une condition initiale $(x_0, t_0)$, on obtient le **problème de Cauchy** :
+
+$$(\mathcal{C}) \qquad \begin{cases} x'(t) = f(x(t), t) \\ x(t_0) = x_0 \end{cases}$$
+
+::: {.callout-note}
+**Cauchy-Lipschitz.** Si $f$ est $\mathcal{C}^1$ (ou localement lipschitzienne en $x$), $(\mathcal{C})$ admet une **unique** solution maximale — mais en général **pas d'expression analytique**.
+:::
+
+## Champ de vecteurs
+
+À $x' = f(x,t)$ on associe le champ $\vec{v}(x,t) = \vec{\imath} + f(x,t)\,\vec{\jmath}$.
+En un point solution, ce vecteur est **tangent** à la courbe intégrale.
+
+```{python}
+#| code-fold: true
+import numpy as np, matplotlib.pyplot as plt
+from scipy.integrate import odeint
+
+f = lambda x, t: x - t**2 + 1
+T, X = np.meshgrid(np.linspace(0,3,20), np.linspace(-1,6,20))
+U = np.ones_like(T); V = f(X,T); N = np.hypot(U,V)
+
+fig, ax = plt.subplots(figsize=(7,3.6))
+ax.quiver(T, X, U/N, V/N, color="#94a3b8", width=0.0025)
+tt = np.linspace(0,3,300)
+for x0,c in [(0.5,"#3aa0ff"),(2.0,"#34d399"),(4.0,"#f87171")]:
+    ax.plot(tt, odeint(f,x0,tt)[:,0], color=c, lw=2.2, label=f"x(0)={x0}")
+ax.set(xlabel="t", ylabel="x", ylim=(-1,6)); ax.legend(fontsize=8)
+plt.show()
+```
+
+# 2. Méthode d'Euler
+
+## De l'intégrale au schéma
+
+Sur $[t_k, t_{k+1}]$, le théorème fondamental donne **exactement** :
+
+$$x(t_{k+1}) - x(t_k) = \int_{t_k}^{t_{k+1}} f\bigl(x(t),t\bigr)\,dt$$
+
+On **approche** cette intégrale par une formule de quadrature.
+
+::: {.columns}
+::: {.column width="50%"}
+**Rectangle gauche** → Euler explicite
+$$\boxed{x_{k+1} = x_k + h\, f(x_k, t_k)}$$
+:::
+::: {.column width="50%"}
+**Rectangle droit** → Euler implicite
+$$x_{k+1} = x_k + h\, f(x_{k+1}, t_{k+1})$$
+:::
+:::
+
+## Euler explicite — code Python
+
+On avance le long de la **tangente** au point $(t_k, x_k)$ :
+
+```{python}
+def euler(f, x0, t):
+    x = np.empty_like(t); x[0] = x0
+    for k in range(len(t)-1):
+        h = t[k+1]-t[k]
+        x[k+1] = x[k] + h*f(x[k], t[k])
+    return x
+```
+
+::: {.callout-warning}
+Seul $x_0$ est exact ; chaque pas ajoute une erreur qui se **cumule**. Le phénomène s'atténue quand $h \to 0$ mais ne disparaît pas.
+:::
+
+## Explicite vs implicite
+
+| Critère | Euler explicite | Euler implicite |
+|---------|:---------------:|:---------------:|
+| Calcul d'un pas | Direct | Équation à résoudre |
+| Coût | Faible | Élevé |
+| Stabilité | Fragile | Stable (A-stable) |
+| Ordre | 1 | 1 |
+
+::: {.callout-tip}
+L'implicite (Newton à chaque pas) est réservé aux problèmes **raides**.
+:::
+
+# 3. Ordre et convergence
+
+## Schéma à un pas et ordre
+
+Schéma explicite à un pas : $\quad x_{k+1} = x_k + h\, \varphi(x_k, t_k, h)$
+
+**Erreur de consistance** (solution exacte injectée dans le schéma) :
+
+$$e_{k+1} = x(t_{k+1}) - x(t_k) - h\, \varphi\bigl(x(t_k), t_k, h\bigr)$$
+
+Le schéma est d'**ordre $p$** si $e_{k+1} = O(h^{p+1})$.
+
+::: {.callout-note}
+**Euler est d'ordre 1.** Par Taylor :
+$$e_{k+1} = x(t_k) + h x'(t_k) + \tfrac{h^2}{2}x''(\xi) - x(t_k) - h\, f(x(t_k),t_k) = \tfrac{h^2}{2}x''(\xi) = O(h^2)$$
+:::
+
+## Consistance + stabilité ⟹ convergence
+
+Erreur globale $E_k = x(t_k) - x_k$. Avec $f$ $L$-lipschitzienne :
+
+$$|E_{k+1}| \le (1+hL)\,|E_k| + \tfrac{M_2}{2}h^2$$
+
+Par récurrence et $(1+hL)^n \le e^{L(t_n-t_0)}$ :
+
+$$\boxed{\;|E_n| \le \frac{M_2 h}{2L}\bigl(e^{L(t_n-t_0)} - 1\bigr) = O(h)\;}$$
+
+L'**ordre de convergence** (erreur globale $\sim h^p$) est celui de la consistance.
+
+## Vérification numérique de l'ordre
+
+```{python}
+#| code-fold: true
+def rk4(f, x0, t):
+    x = np.empty_like(t); x[0] = x0
+    for k in range(len(t)-1):
+        h, tk, xk = t[k+1]-t[k], t[k], x[k]
+        k1=f(xk,tk); k2=f(xk+h/2*k1,tk+h/2)
+        k3=f(xk+h/2*k2,tk+h/2); k4=f(xk+h*k3,tk+h)
+        x[k+1]=xk+h/6*(k1+2*k2+2*k3+k4)
+    return x
+
+g = lambda x,t: x                 # x'=x, exact e^t
+hs, eE, eR = [], [], []
+for n in [4,8,16,32,64,128,256]:
+    t = np.linspace(0,2,n+1); hs.append(t[1]-t[0])
+    eE.append(abs(euler(g,1,t)[-1]-np.exp(2)))
+    eR.append(abs(rk4(g,1,t)[-1]-np.exp(2)))
+hs = np.array(hs)
+fig, ax = plt.subplots(figsize=(7,3.4))
+ax.loglog(hs,eE,"o-",color="#f87171",label="Euler (pente≈1)")
+ax.loglog(hs,eR,"s-",color="#34d399",label="RK4 (pente≈4)")
+ax.set(xlabel="pas h", ylabel="|E| en t=2"); ax.legend(fontsize=9); ax.grid(alpha=.3)
+plt.show()
+```
+
+# 4. Runge-Kutta
+
+## Point milieu (RK2)
+
+Mieux vaut la pente **au milieu** de l'intervalle qu'à gauche :
+
+$$x_{\text{demi}} = x_k + \tfrac{h}{2}f(x_k,t_k), \qquad x_{k+1} = x_k + h\,f\!\left(x_{\text{demi}},\, t_k+\tfrac{h}{2}\right)$$
+
+::: {.callout-note}
+**Ordre 2.** Le développement de Taylor de $\varphi$ reproduit $f + \tfrac{h}{2}(f_t + f_x f)$, qui est exactement $x' + \tfrac{h}{2}x''$. Concordance jusqu'au terme en $h$ ⟹ $e_{k+1}=O(h^3)$.
+:::
+
+## RK4 — la méthode de référence
+
+::: {.columns}
+::: {.column width="55%"}
+$$\begin{aligned}
+k_1 &= f(x_k, t_k)\\
+k_2 &= f(x_k + \tfrac{h}{2}k_1,\ t_k+\tfrac{h}{2})\\
+k_3 &= f(x_k + \tfrac{h}{2}k_2,\ t_k+\tfrac{h}{2})\\
+k_4 &= f(x_k + h\,k_3,\ t_k+h)\\
+x_{k+1} &= x_k + \tfrac{h}{6}(k_1+2k_2+2k_3+k_4)
+\end{aligned}$$
+:::
+::: {.column width="45%"}
+Tableau de Butcher :
+$$\begin{array}{c|cccc} 0&&&&\\ \tfrac12&\tfrac12&&&\\ \tfrac12&0&\tfrac12&&\\ 1&0&0&1\\ \hline &\tfrac16&\tfrac13&\tfrac13&\tfrac16 \end{array}$$
+
+Poids de **Simpson** ⟹ **ordre 4**.
+:::
+:::
+
+## Euler vs RK4 — même pas, à l'œil
+
+```{python}
+#| code-fold: true
+t  = np.linspace(0,3,13)       # h = 0.25
+tf = np.linspace(0,3,400)
+fig, ax = plt.subplots(figsize=(7,3.4))
+ax.plot(tf, np.exp(tf), color="#e6edf3", lw=2.4, label="exact $e^t$")
+ax.plot(t, euler(g,1,t), "o--", color="#f87171", label="Euler")
+ax.plot(t, rk4(g,1,t),   "s--", color="#34d399", label="RK4")
+ax.set(xlabel="t", ylabel="x"); ax.legend(fontsize=9); ax.grid(alpha=.3)
+plt.show()
+```
+
+Diviser $h$ par 10 divise l'erreur RK4 par $\sim 10^4$.
+
+# 5. Systèmes différentiels
+
+## Forme vectorielle et réduction d'ordre
+
+Un système s'écrit $X' = F(X,t)$ avec $X=(x_1,\dots,x_p)$. **Toutes les méthodes s'étendent telles quelles** (valeur absolue → norme).
+
+Une équation d'ordre 2 $x'' = f(x,x',t)$ se ramène à un système en posant $y = x'$ :
+
+$$\begin{cases} x' = y \\ y' = f(x, y, t) \end{cases}$$
+
+::: {.callout-tip}
+**Pendule.** $\ddot\theta + \omega^2\sin\theta = 0 \ \Longrightarrow\ \begin{cases}\dot\theta = \theta_2 \\ \dot\theta_2 = -\omega^2\sin\theta\end{cases}$
+:::
+
+## Pendule — angle et portrait de phase
+
+```{python}
+#| code-fold: true
+omega = 2.0
+pend = lambda x,t: [x[1], -omega**2*np.sin(x[0])]
+t = np.linspace(0,12,600)
+fig,(a1,a2)=plt.subplots(1,2,figsize=(8.5,3.2))
+for th0,c in [(0.3,"#3aa0ff"),(1.2,"#34d399"),(2.6,"#f87171")]:
+    s=odeint(pend,[th0,0],t)
+    a1.plot(t,s[:,0],color=c,lw=1.8,label=f"θ₀={th0}")
+    a2.plot(s[:,0],s[:,1],color=c,lw=1.6)
+a1.set(xlabel="t",ylabel="θ(t)"); a1.legend(fontsize=8); a1.grid(alpha=.3)
+a2.set(xlabel="θ",ylabel="θ'"); a2.grid(alpha=.3)
+plt.show()
+```
+
+# 6. La fonction `odeint`
+
+## Utilisation de `scipy.integrate.odeint`
+
+Méthode adaptative avancée (LSODA), bien plus précise qu'Euler.
+
+```python
+from scipy.integrate import odeint
+y = odeint(func, y0, t)   # func(y,t) -> dérivée ; retour (len(t), len(y0))
+```
+
+::: {.columns}
+::: {.column width="50%"}
+**Scalaire (RC)**
+```python
+def f(s, t):
+    return (e(t) - s) / tau
+s = odeint(f, q0/C, t)
+```
+:::
+::: {.column width="50%"}
+**Ordre 2 (pendule)**
+```python
+def f(x, t):
+    th, dth = x
+    return [dth, -omega**2*np.sin(th)]
+x = odeint(f, [theta0, 0], t)
+```
+:::
+:::
+
+## Récapitulatif {.scrollable}
+
+| Méthode | Formule (1 pas) | Ordre | Usage |
+|---------|-----------------|:-----:|-------|
+| Euler explicite | $x_k + h\,f(x_k,t_k)$ | 1 | Pédagogique |
+| Euler implicite | $x_k + h\,f(x_{k+1},t_{k+1})$ | 1 | Systèmes raides |
+| Point milieu | RK2 au milieu | 2 | Précision moyenne |
+| Heun | moyenne des pentes | 2 | Équations régulières |
+| RK4 | 4 évaluations (Simpson) | 4 | Choix par défaut |
+| `odeint` | adaptative (LSODA) | var. | Production |
+
+::: {.callout-note}
+**À retenir :** intégrale exacte → quadrature → schéma ; consistance + stabilité ⟹ convergence ; en pratique, `odeint`.
+:::
+
+# Questions ?
+
+::: {.notes}
+Touche B : tableau noir. Touche C : annoter la slide.
+:::

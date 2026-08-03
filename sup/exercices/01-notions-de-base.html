@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>Exercices 1. Notions de base - Informatique MPSI/PCSI/TSI</title><link href="../assets/style.css" rel="stylesheet"/><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><script src="../assets/theme.js"></script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="https://elhadiq.github.io/sup/exercices/01-notions-de-base.html" rel="canonical"/><meta content="Notions de base — Partie I - Fondamentaux Python · Chapitre 1 · Fiche d'exercices. 8 exercices corriges · difficulte croissante." name="description"/><meta content="Pr. Zouhair El Hadiq" name="author"/><meta content="#026573" name="theme-color"/><meta content="website" property="og:type"/><meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/><meta content="Exercices 1. Notions de base - Informatique MPSI/PCSI/TSI" property="og:title"/><meta content="Notions de base — Partie I - Fondamentaux Python · Chapitre 1 · Fiche d'exercices. 8 exercices corriges · difficulte croissante." property="og:description"/><meta content="https://elhadiq.github.io/sup/exercices/01-notions-de-base.html" property="og:url"/><meta content="fr_FR" property="og:locale"/><meta content="summary" name="twitter:card"/></head><body><header class="site-header"><div class="container"><div class="breadcrumb"><a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Fiche d'exercices</div><span class="course-code">Programme officiel</span></div></header>
+<section class="lesson-hero"><div class="container"><div class="lesson-label">Partie I - Fondamentaux Python · Chapitre 1 · Fiche d'exercices</div><h1>Notions de base</h1><div class="lesson-sub">8 exercices corriges · difficulte croissante</div></div></section>
+<main class="lesson-content">
+<p>Les exercices sont classes par difficulte croissante. Pour chacun, chercher au brouillon
+<strong>avant</strong> d'ouvrir le corrige : c'est la seule facon de progresser. Les enonces
+marques <em>Concours</em> sont d'un niveau CNC / e3a.</p>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 1</span><strong>Types et valeurs : predire avant d'executer</strong><span class="diff d1">Application</span></div>
+<p>Donner, <strong>sans machine</strong>, la valeur et le type de chacune des expressions
+suivantes, puis verifier.</p>
+<pre><code class="language-python">a) 7 / 2          b) 7 // 2         c) -7 // 2        d) -7 % 2
+e) 2 ** 3 ** 2    f) -3 ** 2        g) int(-3.7)      h) round(-3.5)
+i) True + True    j) bool("False")  k) 10 % -3        l) 5 == 5.0</code></pre><details class="sol"><summary>Afficher le corrige</summary>
+<table>
+<thead><tr><th></th><th>Valeur</th><th>Type</th><th>Justification</th></tr></thead>
+<tbody>
+<tr><td>a</td><td>3.5</td><td><code>float</code></td><td><code>/</code> renvoie toujours un flottant</td></tr>
+<tr><td>b</td><td>3</td><td><code>int</code></td><td>quotient euclidien</td></tr>
+<tr><td>c</td><td>-4</td><td><code>int</code></td><td>arrondi vers \(-\infty\) : \(-7 = 2\times(-4)+1\)</td></tr>
+<tr><td>d</td><td>1</td><td><code>int</code></td><td>le reste a le signe du diviseur (positif)</td></tr>
+<tr><td>e</td><td>512</td><td><code>int</code></td><td><code>**</code> associatif a droite : \(2^{9}\)</td></tr>
+<tr><td>f</td><td>-9</td><td><code>int</code></td><td><code>**</code> prioritaire sur le moins unaire</td></tr>
+<tr><td>g</td><td>-3</td><td><code>int</code></td><td>troncature vers 0, pas d'arrondi</td></tr>
+<tr><td>h</td><td>-4</td><td><code>int</code></td><td>arrondi au pair le plus proche (banker's rounding)</td></tr>
+<tr><td>i</td><td>2</td><td><code>int</code></td><td><code>bool</code> est un sous-type de <code>int</code></td></tr>
+<tr><td>j</td><td>True</td><td><code>bool</code></td><td>chaine non vide donc vraie</td></tr>
+<tr><td>k</td><td>-2</td><td><code>int</code></td><td>\(10 = (-3)\times(-4) + (-2)\), reste du signe de \(-3\)</td></tr>
+<tr><td>l</td><td>True</td><td><code>bool</code></td><td>comparaison numerique, les types different mais les valeurs non</td></tr>
+</tbody></table>
+<div class="box warn"><span class="box-title">A noter sur (h)</span>
+<p><code>round</code> applique l'arrondi <em>au pair le plus proche</em> en cas d'egalite :
+<code>round(0.5)</code> vaut 0, <code>round(1.5)</code> vaut 2, <code>round(2.5)</code> vaut 2.
+C'est la convention IEEE 754, qui evite un biais statistique.</p></div></details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 2</span><strong>Extraction de chiffres</strong><span class="diff d1">Application</span></div>
+<p>Soit <code>n</code> un entier a exactement 3 chiffres (100 ≤ n ≤ 999).</p>
+<ol>
+<li>Ecrire des expressions donnant le chiffre des unites, des dizaines, des centaines.</li>
+<li>En deduire une fonction <code>somme_chiffres3(n)</code>.</li>
+<li>Ecrire <code>renverse3(n)</code> qui renvoie l'entier obtenu en lisant <code>n</code>
+a l'envers (<code>renverse3(123)</code> vaut 321).</li>
+</ol><details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def somme_chiffres3(n):
+    """Somme des chiffres d'un entier a 3 chiffres."""
+    u = n % 10
+    d = (n // 10) % 10
+    c = n // 100
+    return u + d + c
+
+def renverse3(n):
+    u = n % 10
+    d = (n // 10) % 10
+    c = n // 100
+    return 100*u + 10*d + c
+
+assert somme_chiffres3(123) == 6
+assert renverse3(123) == 321
+assert renverse3(100) == 1        # 001 = 1</code></pre>
+<div class="box tip"><span class="box-title">A retenir</span>
+<p><code>n % 10</code> donne le dernier chiffre, <code>n // 10</code> supprime le dernier
+chiffre. Ce couple d'operations est la base de tous les algorithmes de manipulation de chiffres
+(somme des chiffres, conversion de base, test de palindrome numerique).</p></div></details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 3</span><strong>Conversions d'unites et formatage</strong><span class="diff d1">Application</span></div>
+<p>Ecrire un programme qui demande une duree en secondes (entier positif) et l'affiche sous la
+forme <code>h:mm:ss</code>, par exemple <code>2:05:09</code> pour 7509 secondes.</p><details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">total = int(input("Duree en secondes : "))
+
+heures   = total // 3600
+reste    = total % 3600
+minutes  = reste // 60
+secondes = reste % 60
+
+print(f"{heures}:{minutes:02d}:{secondes:02d}")</code></pre>
+<p>Le format <code>:02d</code> impose deux chiffres en completant par un zero a gauche. On peut
+aussi obtenir les deux divisions d'un coup :</p>
+<pre><code class="language-python">minutes, secondes = divmod(total, 60)
+heures,  minutes  = divmod(minutes, 60)</code></pre>
+<p><code>divmod(a, b)</code> renvoie le couple <code>(a // b, a % b)</code>.</p></details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 4</span><strong>Le piege des flottants</strong><span class="diff d2">Entrainement</span></div>
+<ol>
+<li>Expliquer pourquoi <code>0.1 + 0.2 == 0.3</code> renvoie <code>False</code>.</li>
+<li>Ecrire <code>presque_egal(a, b, eps=1e-9)</code> testant l'egalite a <code>eps</code> pres
+<em>en valeur relative</em>.</li>
+<li>Pourquoi une tolerance relative est-elle preferable a une tolerance absolue ?</li>
+<li>Que renvoie votre fonction si <code>a = b = 0.0</code> ? Corriger si necessaire.</li>
+</ol><details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1.</strong> En base 2, \(0{,}1 = 1/10\) n'a pas d'ecriture finie (10 n'est pas une
+puissance de 2), exactement comme \(1/3\) en base 10. Le flottant stocke est donc le plus proche
+representable sur 53 bits de mantisse, soit une erreur de l'ordre de \(10^{-17}\). En sommant
+deux tels arrondis on obtient <code>0.30000000000000004</code>, distinct du flottant le plus
+proche de 0,3.</p>
+<pre><code class="language-python">def presque_egal(a, b, eps=1e-9):
+    """Test d'egalite relative de deux flottants."""
+    m = max(abs(a), abs(b))
+    if m == 0.0:            # a et b sont tous deux nuls
+        return True
+    return abs(a - b) &lt;= eps * m
+
+assert presque_egal(0.1 + 0.2, 0.3)
+assert presque_egal(0.0, 0.0)
+assert not presque_egal(1.0, 1.1)</code></pre>
+<p><strong>3.</strong> Une tolerance absolue <code>abs(a-b) &lt; 1e-9</code> est trop severe pour
+de grands nombres (deux flottants voisins autour de \(10^{12}\) different deja de \(10^{-4}\) :
+le test echouerait toujours) et trop laxiste pour de tres petits (autour de \(10^{-15}\), tous
+les nombres seraient declares egaux). La tolerance relative mesure l'erreur en <em>nombre de
+chiffres significatifs</em>, ce qui est la bonne notion pour des flottants.</p>
+<p><strong>4.</strong> Sans le test <code>m == 0</code>, on obtiendrait <code>0 &lt;= 0</code>,
+soit <code>True</code> : le resultat est heureusement correct ici, mais le cas merite d'etre
+explicite. En pratique, la bibliotheque standard fournit
+<code>math.isclose(a, b, rel_tol=1e-9, abs_tol=0.0)</code> qui combine les deux tolerances.</p></details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 5</span><strong>Ordre d'evaluation et court-circuit</strong><span class="diff d2">Entrainement</span></div>
+<ol>
+<li>Que produisent ces deux lignes ? Justifier.
+<pre><code class="language-python">n = 0
+print(n != 0 and 10 / n &gt; 1)
+print(10 / n &gt; 1 and n != 0)      # ZeroDivisionError attendue : pourquoi ?</code></pre></li>
+<li>Soit <code>t</code> une liste. Expliquer pourquoi
+<code>len(t) &gt; 0 and t[0] == 5</code> est sur alors que l'ordre inverse ne l'est pas.</li>
+<li>Que vaut <code>0 or "" or [] or "dernier"</code> ? Et <code>3 and 0 and 7</code> ?</li>
+</ol><details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1.</strong> La premiere ligne affiche <code>False</code> : <code>n != 0</code> est
+faux, donc <code>and</code> court-circuite et <code>10 / n</code> n'est <em>jamais</em> evalue.
+La seconde leve <code>ZeroDivisionError</code> : l'operande gauche est evalue en premier. Les
+connecteurs logiques ne sont donc pas commutatifs a l'execution, meme s'ils le sont
+logiquement.</p>
+<p><strong>2.</strong> Si <code>t</code> est vide, <code>len(t) &gt; 0</code> est faux et
+<code>t[0]</code> n'est pas evalue. Dans l'ordre inverse, <code>t[0]</code> leverait
+<code>IndexError</code>. C'est le motif standard de la <em>garde</em> : placer a gauche la
+condition qui rend la droite licite.</p>
+<p><strong>3.</strong> <code>or</code> renvoie le premier operande vrai, ou le dernier si tous
+sont faux : ici <code>"dernier"</code>. <code>and</code> renvoie le premier operande faux, ou le
+dernier si tous sont vrais : ici <code>0</code>. Attention, ces operateurs ne renvoient pas
+necessairement un booleen mais l'un des operandes.</p></details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 6</span><strong>Racines d'un trinome : robustesse numerique</strong><span class="diff d3">Approfondissement</span></div>
+<p>On veut resoudre \(ax^2+bx+c=0\) avec \(a \neq 0\).</p>
+<ol>
+<li>Ecrire <code>racines(a, b, c)</code> par la formule usuelle.</li>
+<li>Tester avec \(a=1\), \(b=10^{8}\), \(c=1\). Comparer la racine calculee la plus proche de
+zero a la valeur theorique \(\approx -10^{-8}\). Que constate-t-on ?</li>
+<li>Expliquer le phenomene, puis proposer une formule numeriquement stable.</li>
+</ol><details class="sol"><summary>Afficher le corrige</summary>
+<p><strong>1-2.</strong> La formule usuelle donne pour la racine
+\(r_+ = \frac{-b+\sqrt{\Delta}}{2a}\) le calcul <code>(-1e8 + sqrt(1e16 - 4)) / 2</code>. Or
+\(\sqrt{10^{16}-4} \approx 10^{8} - 2\cdot 10^{-8}\) : on soustrait deux nombres presque egaux,
+tous deux d'ordre \(10^8\). Les 8 premiers chiffres significatifs s'annulent, il ne reste que
+du bruit d'arrondi. Python renvoie <code>0.0</code> au lieu de \(-10^{-8}\) : <strong>toute
+precision est perdue</strong>. C'est le phenomene de <em>cancellation catastrophique</em>.</p>
+<p><strong>3.</strong> L'autre racine, elle, est calculee sans soustraction et donc bien. On
+calcule celle-ci en premier, puis on obtient la seconde par la relation produit
+\(r_1 r_2 = c/a\). On pose \(q = -\tfrac12\bigl(b + \operatorname{sgn}(b)\sqrt{\Delta}\bigr)\),
+de sorte que l'addition se fasse toujours entre nombres de meme signe :</p>
+<pre><code class="language-python">from math import sqrt
+
+def racines_stables(a, b, c):
+    """Racines reelles de a x^2 + b x + c, sans cancellation."""
+    d = b*b - 4*a*c
+    if d &lt; 0:
+        return ()
+    if d == 0:
+        return (-b / (2*a),)
+    r = sqrt(d)
+    signe = 1.0 if b &gt;= 0 else -1.0
+    q = -0.5 * (b + signe * r)      # addition de deux nombres de meme signe
+    r1, r2 = q / a, c / q           # produit des racines = c/a
+    return (min(r1, r2), max(r1, r2))
+
+print(racines_stables(1, 1e8, 1))
+# (-1e+08, -1.0000000000000001e-08)  : les deux racines sont correctes</code></pre>
+<div class="box method"><span class="box-title">Regle generale</span>
+<p>Ne jamais soustraire deux quantites voisines lorsqu'on peut l'eviter. On reecrit l'expression
+en utilisant une identite algebrique (ici la quantite conjuguee :
+\(\frac{-b+\sqrt\Delta}{2a} = \frac{2c}{-b-\sqrt\Delta}\)). Ce reflexe est reutilise au
+chapitre 20.</p></div></details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 7</span><strong>Somme harmonique et ordre de sommation</strong><span class="diff d3">Approfondissement</span></div>
+<p>On souhaite calculer \(H_n = \sum_{k=1}^{n} \frac{1}{k}\) pour \(n = 10^7\).</p>
+<ol>
+<li>Ecrire deux fonctions sommant respectivement dans l'ordre croissant puis decroissant
+des indices.</li>
+<li>Les valeurs obtenues coincident-elles ? Laquelle est la plus precise ?</li>
+<li>Justifier theoriquement.</li>
+</ol><details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def h_croissant(n):
+    s = 0.0
+    for k in range(1, n+1):
+        s += 1/k
+    return s
+
+def h_decroissant(n):
+    s = 0.0
+    for k in range(n, 0, -1):
+        s += 1/k
+    return s
+
+n = 10**7
+print(h_croissant(n))     # 16.695311365857272
+print(h_decroissant(n))   # 16.695311365859965</code></pre>
+<p>Les deux resultats different a partir du 12<sup>e</sup> chiffre significatif. La sommation
+<strong>decroissante est plus precise</strong>.</p>
+<p><strong>Justification.</strong> A chaque addition <code>s += x</code>, le resultat est arrondi
+au flottant le plus proche : l'erreur commise est de l'ordre de \(\varepsilon |s|\) ou
+\(\varepsilon \approx 2{,}2\cdot 10^{-16}\) est l'epsilon machine. Dans l'ordre croissant,
+l'accumulateur \(s\) atteint vite une valeur grande devant les termes ajoutes : lorsque
+\(1/k \ll \varepsilon\, s\), le terme est purement et simplement <em>absorbe</em> et n'apporte
+rien. En sommant du plus petit au plus grand, les petits termes se cumulent d'abord entre eux et
+forment une contribution qui, elle, n'est plus negligeable.</p>
+<div class="box tip"><span class="box-title">Pour aller plus loin</span>
+<p>L'algorithme de <strong>sommation compensee de Kahan</strong> conserve dans une variable
+auxiliaire la partie perdue a chaque arrondi et la reinjecte, ramenant l'erreur totale de
+\(O(n\varepsilon)\) a \(O(\varepsilon)\) :</p>
+<pre><code class="language-python">def kahan(n):
+    s, c = 0.0, 0.0
+    for k in range(1, n+1):
+        y = 1/k - c
+        t = s + y
+        c = (t - s) - y      # ce qui a ete perdu dans l'addition
+        s = t
+    return s</code></pre></div></details></div>
+<div class="exo"><div class="exo-head"><span class="exo-num">Exercice 8</span><strong>Chiffres d'un entier en base quelconque</strong><span class="diff d4">Concours</span></div>
+<p>Soit \(b \ge 2\) un entier. Tout entier \(n \ge 0\) s'ecrit de maniere unique
+\(n = \sum_{i=0}^{p} c_i b^i\) avec \(0 \le c_i &lt; b\).</p>
+<ol>
+<li>Ecrire <code>chiffres(n, b)</code> renvoyant la liste \([c_0, c_1, \dots, c_p]\)
+(poids faibles en tete), <strong>sans</strong> utiliser <code>bin</code> ni <code>hex</code>.</li>
+<li>Ecrire la fonction reciproque <code>valeur(c, b)</code>, en \(O(p)\) multiplications
+(schema de Horner).</li>
+<li>Montrer que le nombre de tours de boucle de <code>chiffres</code> est
+\(\lfloor \log_b n \rfloor + 1\) ; en deduire sa complexite.</li>
+<li>Prouver la terminaison de la boucle de <code>chiffres</code> a l'aide d'un variant.</li>
+</ol><details class="sol"><summary>Afficher le corrige</summary>
+<pre><code class="language-python">def chiffres(n, b):
+    """Chiffres de n en base b, poids faibles en tete. n &gt;= 0, b &gt;= 2."""
+    if n == 0:
+        return [0]
+    c = []
+    while n &gt; 0:
+        c.append(n % b)
+        n = n // b
+    return c
+
+def valeur(c, b):
+    """Reciproque de chiffres : evaluation par schema de Horner."""
+    v = 0
+    for x in reversed(c):        # des poids forts vers les poids faibles
+        v = v * b + x
+    return v
+
+assert chiffres(13, 2) == [1, 0, 1, 1]      # 13 = 1101_2
+assert valeur([1, 0, 1, 1], 2) == 13
+assert chiffres(255, 16) == [15, 15]
+for n in range(500):
+    assert valeur(chiffres(n, 7), 7) == n</code></pre>
+<p><strong>3. Nombre d'iterations.</strong> Notons \(n_0 = n\) et \(n_{j+1} = \lfloor n_j/b
+\rfloor\). Une recurrence immediate donne \(n_j = \lfloor n/b^j \rfloor\). La boucle s'arrete au
+premier \(j\) tel que \(n_j = 0\), c'est-a-dire au premier \(j\) tel que \(n &lt; b^j\), soit
+\(j = \lfloor \log_b n\rfloor + 1\). Chaque tour effectue une division euclidienne et un
+<code>append</code> en temps constant (sur des entiers machine), d'ou une complexite en
+\(\Theta(\log_b n)\).</p>
+<p><strong>4. Terminaison.</strong> On prend pour <strong>variant</strong> la quantite entiere
+\(v_j = n_j\), qui est un entier naturel a chaque tour puisque \(n \ge 0\) et que la division
+entiere d'un entier positif reste positive. Elle est <em>strictement decroissante</em> : tant que
+la condition \(n_j &gt; 0\) est vraie et que \(b \ge 2\), on a
+\(n_{j+1} = \lfloor n_j/b \rfloor \le n_j/2 &lt; n_j\). Une suite d'entiers naturels strictement
+decroissante etant finie, la boucle effectue un nombre fini d'iterations : elle termine.</p>
+<div class="box tip"><span class="box-title">Remarque — Horner</span>
+<p>Evaluer \(\sum c_i b^i\) naivement coute \(O(p^2)\) multiplications si l'on recalcule
+\(b^i\) a chaque fois. Le schema de Horner
+\(((c_p b + c_{p-1})b + c_{p-2})b + \cdots\) n'en utilise que \(p\). Ce meme schema sert a
+evaluer un polynome ; on le retrouvera au chapitre 10.</p></div></details></div>
+<div class="exo-banner"><div><strong>Retour au cours</strong><span>Chapitre 1 — Notions de base</span></div><a href="../lecons/01-notions-de-base.html">Relire le cours →</a></div>
+</main>
+<footer class="site-footer"><strong>Informatique MPSI/PCSI/TSI</strong> · Programme officiel<span class="footer-meta">Edition 2025-2026</span></footer></body></html>
