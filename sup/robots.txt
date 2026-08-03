@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://elhadiq.github.io/sup/sitemap.xml
+Sitemap: https://elhadiq.github.io/MPSI-TSI-PCSI/sitemap.xml

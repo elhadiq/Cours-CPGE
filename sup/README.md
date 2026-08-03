@@ -2,7 +2,7 @@
 
 Manuel de cours et d'exercices d'informatique pour la CPGE, programme officiel.
 
-**Site publie : <https://elhadiq.github.io/sup/>**
+**Site publie : <https://elhadiq.github.io/MPSI-TSI-PCSI/>**
 
 23 chapitres de cours, 184 exercices corriges, 23 visualisations interactives.
 

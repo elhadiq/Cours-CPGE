@@ -1,237 +1,237 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://elhadiq.github.io/sup/</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/01-notions-de-base.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/01-notions-de-base.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/02-structures-alternatives.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/02-structures-alternatives.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/03-structures-repetitives.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/03-structures-repetitives.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/04-les-fonctions.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/04-les-fonctions.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/05-structures-de-donnees.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/05-structures-de-donnees.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/06-les-listes.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/06-les-listes.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/07-chaines-de-caracteres.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/07-chaines-de-caracteres.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/08-utilisation-des-listes-matrices.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/08-utilisation-des-listes-matrices.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/09-tuples-dictionnaires-et-ensembles.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/09-tuples-dictionnaires-et-ensembles.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/10-piles-et-files.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/10-piles-et-files.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/11-les-fichiers.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/11-les-fichiers.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/12-les-algorithmes-de-tri.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/12-les-algorithmes-de-tri.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/13-algorithmes-de-recherches.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/13-algorithmes-de-recherches.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/14-la-recursivite.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/14-la-recursivite.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/15-correction-et-terminaison.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/15-correction-et-terminaison.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/16-bibliotheques-mathematiques.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/16-bibliotheques-mathematiques.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/17-bibliotheque-numpy.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/17-bibliotheque-numpy.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/18-bibliotheque-matplotlib.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/18-bibliotheque-matplotlib.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/19-introduction-au-traitement-dimages.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/19-introduction-au-traitement-dimages.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/20-ingenierie-numerique.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/20-ingenierie-numerique.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/21-recherche-de-zero-dune-fonction.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/21-recherche-de-zero-dune-fonction.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/22-integration-numeriques.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/22-integration-numeriques.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/lecons/23-resolution-approchee-d-une-equation-differentielle.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/23-resolution-approchee-d-une-equation-differentielle.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/01-notions-de-base.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/01-notions-de-base.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/02-structures-alternatives.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/02-structures-alternatives.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/03-structures-repetitives.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/03-structures-repetitives.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/04-les-fonctions.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/04-les-fonctions.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/05-structures-de-donnees.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/05-structures-de-donnees.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/06-les-listes.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/06-les-listes.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/07-chaines-de-caracteres.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/07-chaines-de-caracteres.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/08-utilisation-des-listes-matrices.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/08-utilisation-des-listes-matrices.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/09-tuples-dictionnaires-et-ensembles.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/09-tuples-dictionnaires-et-ensembles.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/10-piles-et-files.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/10-piles-et-files.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/11-les-fichiers.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/11-les-fichiers.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/12-les-algorithmes-de-tri.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/12-les-algorithmes-de-tri.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/13-algorithmes-de-recherches.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/13-algorithmes-de-recherches.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/14-la-recursivite.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/14-la-recursivite.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/15-correction-et-terminaison.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/15-correction-et-terminaison.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/16-bibliotheques-mathematiques.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/16-bibliotheques-mathematiques.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/17-bibliotheque-numpy.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/17-bibliotheque-numpy.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/18-bibliotheque-matplotlib.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/18-bibliotheque-matplotlib.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/19-introduction-au-traitement-dimages.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/19-introduction-au-traitement-dimages.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/20-ingenierie-numerique.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/20-ingenierie-numerique.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/21-recherche-de-zero-dune-fonction.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/21-recherche-de-zero-dune-fonction.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/22-integration-numeriques.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/22-integration-numeriques.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://elhadiq.github.io/sup/exercices/23-resolution-approchee-d-une-equation-differentielle.html</loc>
+    <loc>https://elhadiq.github.io/MPSI-TSI-PCSI/exercices/23-resolution-approchee-d-une-equation-differentielle.html</loc>
     <lastmod>2026-08-03</lastmod>
     <priority>0.8</priority>
   </url>

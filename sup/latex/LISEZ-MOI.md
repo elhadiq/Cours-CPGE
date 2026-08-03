@@ -11,4 +11,4 @@ celle qui a servi a produire les PDF du dossier `../pdf/`.
 **Le contenu vivant du manuel se trouve dans `../tools/contenu/chNN.py`.**
 
 Ce dossier est exclu de la publication : il est versionne sur GitHub mais
-n'apparait pas sur <https://elhadiq.github.io/sup/>.
+n'apparait pas sur <https://elhadiq.github.io/MPSI-TSI-PCSI/>.

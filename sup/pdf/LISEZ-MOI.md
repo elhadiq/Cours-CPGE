@@ -7,7 +7,7 @@ Ils correspondent a la **version anterieure** du cours.
 > Ne pas les distribuer aux eleves comme s'ils etaient a jour.
 
 Ce dossier est exclu de la publication : il est versionne sur GitHub mais
-n'apparait pas sur <https://elhadiq.github.io/sup/>.
+n'apparait pas sur <https://elhadiq.github.io/MPSI-TSI-PCSI/>.
 
 Pour obtenir un PDF a jour d'un chapitre, ouvrir la page dans le navigateur et
 utiliser **Fichier → Imprimer → Enregistrer au format PDF** : la feuille de style

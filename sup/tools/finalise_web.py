@@ -20,7 +20,14 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE = "https://elhadiq.github.io/sup"
+
+# Adresse publique du site. Le nom du depot GitHub determine le chemin :
+#   depot « MPSI-TSI-PCSI »  ->  https://elhadiq.github.io/MPSI-TSI-PCSI
+#   depot « sup »            ->  https://elhadiq.github.io/sup
+#   depot « elhadiq.github.io » -> https://elhadiq.github.io
+# Changer cette seule ligne puis relancer le script suffit a tout mettre a jour.
+SITE = "https://elhadiq.github.io/MPSI-TSI-PCSI"
+
 AUTEUR = "Pr. Zouhair El Hadiq"
 
 

@@ -1,12 +1,16 @@
-name: Verifier et publier le manuel
+# Publication du manuel sur GitHub Pages
+#
+# Le site vit dans le sous-dossier sup/ ; seules les pages publiques sont
+# mises en ligne. tools/, latex/ et pdf/ restent dans le depot mais ne sont
+# pas publies.
+#
+# Adresse : https://elhadiq.github.io/MPSI-TSI-PCSI/
 
-# Publie le site sur GitHub Pages a chaque envoi sur la branche principale.
-# Avant de publier, le manuel est verifie : HTML bien forme, liens internes
-# valides, scripts des visualisations syntaxiquement corrects.
+name: Deploy static content to Pages
 
 on:
   push:
-    branches: [main]
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -15,27 +19,35 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: "pages"
   cancel-in-progress: false
 
 jobs:
-  verifier:
-    name: Verifier le manuel
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Installer les dependances
         run: pip install beautifulsoup4
 
-      - name: Verifier HTML, liens et structure
+      # Verifie HTML, liens internes et structure avant toute publication.
+      # Si une page est cassee, le site en ligne n'est PAS remplace.
+      - name: Verifier le manuel
+        working-directory: sup
         run: python tools/verifie.py
 
-      - name: Verifier la syntaxe JavaScript des visualisations
+      - name: Verifier la syntaxe des visualisations
+        working-directory: sup
         run: |
           python - <<'PY'
           import pathlib, subprocess, tempfile, os, sys
@@ -62,27 +74,24 @@ jobs:
           sys.exit(1 if ko else 0)
           PY
 
-  publier:
-    name: Publier sur GitHub Pages
-    needs: verifier
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/configure-pages@v5
-
-      - name: Preparer l'artefact
+      # On n'expose que les pages publiques : ni tools/, ni latex/, ni pdf/.
+      - name: Preparer le site
         run: |
           mkdir -p _site
-          cp -r index.html 404.html assets lecons exercices _site/
+          cp -r sup/index.html sup/404.html sup/assets sup/lecons sup/exercices _site/
+          cp sup/sitemap.xml sup/robots.txt _site/ 2>/dev/null || true
           touch _site/.nojekyll
+          echo "Contenu publie :"
+          find _site -type f | wc -l
 
-      - uses: actions/upload-pages-artifact@v3
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: '_site'
 
-      - id: deployment
+      - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
