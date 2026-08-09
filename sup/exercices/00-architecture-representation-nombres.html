@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1-1 — Exercices : Architecture et représentation des nombres</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/theme.js"></script>
+<script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] }, svg: { fontCache: 'global' } };</script>
+<script async id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>.bitgrid{font-family:"SFMono-Regular",Consolas,Menlo,monospace; letter-spacing:.15em;}</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <div class="breadcrumb"><a href="../index.html">Informatique</a> · Chapitre 1 · Leçon 1 · Exercices</div>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <span class="course-code">1-1 · Exercices</span>
+      <button id="theme-toggle-btn" class="theme-toggle" type="button" aria-label="Changer de thème">&#9789; Sombre</button>
+    </div>
+  </div>
+</header>
+
+<section class="lesson-hero">
+  <div class="container">
+    <div class="lesson-label">Chapitre 1 · Leçon 1</div>
+    <h1>Exercices — Architecture des ordinateurs et représentation des nombres</h1>
+    <p class="lesson-sub">Exercices à résoudre à la main, corrigés détaillés repliables. Aucun
+    exercice ne demande d'écrire un programme ou un algorithme : il s'agit de manipuler à la main
+    les conversions et représentations vues en cours.</p>
+  </div>
+</section>
+
+<main class="lesson-content">
+
+<div class="exo">
+  <span class="diff d1">Difficulté 1</span>
+  <h4>Exercice 1 — Conversion décimal → binaire → hexadécimal</h4>
+  <p>Convertir \(90_{10}\) en base 2 puis en base 16, en détaillant les divisions successives.</p>
+  <details class="correction">
+    <summary>Corrigé</summary>
+    <p>Divisions successives par 2 :</p>
+    <table class="mini-table" style="max-width:320px;">
+      <tbody>
+        <tr><td>90 ÷ 2</td><td>45</td><td>reste 0</td></tr>
+        <tr><td>45 ÷ 2</td><td>22</td><td>reste 1</td></tr>
+        <tr><td>22 ÷ 2</td><td>11</td><td>reste 0</td></tr>
+        <tr><td>11 ÷ 2</td><td>5</td><td>reste 1</td></tr>
+        <tr><td>5 ÷ 2</td><td>2</td><td>reste 1</td></tr>
+        <tr><td>2 ÷ 2</td><td>1</td><td>reste 0</td></tr>
+        <tr><td>1 ÷ 2</td><td>0</td><td>reste 1</td></tr>
+      </tbody>
+    </table>
+    <p>En lisant les restes de bas en haut : \(90_{10} = 1011010_2\), complété sur 8 bits :
+    <span class="bitgrid">0101 1010</span>. Groupé par 4 bits : \(0101\) = 5, \(1010\) = A, donc
+    \(90_{10} = \mathrm{5A}_{16}\).</p>
+  </details>
+</div>
+
+<div class="exo">
+  <span class="diff d1">Difficulté 1</span>
+  <h4>Exercice 2 — Sens inverse</h4>
+  <p>Un octet mémoire contient le motif <span class="bitgrid">1100 0110</span>. Donner sa valeur en
+  base 10 puis en base 16 (on suppose ici un entier non signé).</p>
+  <details class="correction">
+    <summary>Corrigé</summary>
+    <p class="eq">\(1100\,0110_2 = 1{\times}2^7 + 1{\times}2^6 + 0{\times}2^5 + 0{\times}2^4 +
+    0{\times}2^3 + 1{\times}2^2 + 1{\times}2^1 + 0{\times}2^0 = 128+64+4+2 = 198_{10}\).</p>
+    <p>En hexadécimal, on groupe par 4 bits : \(1100\) = C, \(0110\) = 6, donc
+    \(198_{10} = \mathrm{C6}_{16}\).</p>
+  </details>
+</div>
+
+<div class="exo">
+  <span class="diff d2">Difficulté 2</span>
+  <h4>Exercice 3 — Complément à deux</h4>
+  <p>Sur 8 bits, coder \(-77\) en complément à deux, puis vérifier le résultat.</p>
+  <details class="correction">
+    <summary>Corrigé</summary>
+    <p>1. Binaire de 77 sur 8 bits : \(77 = 64+8+4+1\) donc <span class="bitgrid">0100 1101</span>.</p>
+    <p>2. Complément à un (on inverse chaque bit) : <span class="bitgrid">1011 0010</span>.</p>
+    <p>3. On ajoute 1 : <span class="bitgrid">1011 0011</span>.</p>
+    <p>Vérification : \(1011\,0011_2 = 128+16+2+1 = 179_{10}\), et \(179 - 256 = -77\). Le résultat
+    est cohérent.</p>
+  </details>
+</div>
+
+<div class="exo">
+  <span class="diff d2">Difficulté 2</span>
+  <h4>Exercice 4 — Lecture d'un motif signé</h4>
+  <p>Sur 8 bits, quel entier relatif représente le motif <span class="bitgrid">1001 0110</span> en
+  complément à deux ?</p>
+  <details class="correction">
+    <summary>Corrigé</summary>
+    <p>Le bit de poids fort vaut 1 : le nombre est négatif. Valeur non signée du motif :
+    \(1001\,0110_2 = 128+16+4+2 = 150_{10}\). Interprétation signée : \(150 - 256 = -106\).</p>
+    <p>Autre méthode équivalente : inverser les bits <span class="bitgrid">0110 1001</span>, ajouter
+    1 → <span class="bitgrid">0110 1010</span> = \(106_{10}\), donc la valeur d'origine vaut
+    \(-106\).</p>
+  </details>
+</div>
+
+<div class="exo">
+  <span class="diff d2">Difficulté 2</span>
+  <h4>Exercice 5 — Dépassement de capacité</h4>
+  <p>On travaille sur 8 bits en complément à deux. Que vaut le résultat de l'addition
+  \(100 + 50\) telle que la machine la calcule, et que peut-on en conclure ?</p>
+  <details class="correction">
+    <summary>Corrigé</summary>
+    <p>\(100_{10} = \) <span class="bitgrid">0110 0100</span>, \(50_{10} = \)
+    <span class="bitgrid">0011 0010</span>. Addition binaire :</p>
+    <p class="eq">
+    <span class="bitgrid">0110 0100</span><br>
+    <span class="bitgrid">+ 0011 0010</span><br>
+    <span class="bitgrid">= 1001 0110</span>
+    </p>
+    <p>Le bit de poids fort du résultat vaut 1 : le motif est interprété comme
+    \(150 - 256 = -106\). Or \(100+50=150\) qui dépasse la valeur maximale représentable sur 8 bits
+    en complément à deux (127) : il y a dépassement de capacité, et le résultat « mathématique »
+    n'est pas celui obtenu par la machine.</p>
+  </details>
+</div>
+
+<div class="exo">
+  <span class="diff d3">Difficulté 3</span>
+  <h4>Exercice 6 — Encodage IEEE 754 simple précision</h4>
+  <p>Encoder \(-19{,}0\) en simple précision IEEE&nbsp;754 (1 bit de signe, 8 bits d'exposant biaisé
+  de 127, 23 bits de mantisse).</p>
+  <details class="correction">
+    <summary>Corrigé</summary>
+    <p>1. Signe : le nombre est négatif, \(s=1\).</p>
+    <p>2. Binaire de 19 : \(19 = 16+2+1 = 10011_2\).</p>
+    <p>3. Normalisation : \(10011_2 = 1{,}0011 \times 2^{4}\). Exposant réel \(=4\), mantisse (partie
+    après la virgule) = <span class="bitgrid">0011</span>, complétée par des zéros sur 23 bits.</p>
+    <p>4. Exposant biaisé : \(4+127=131 = \) <span class="bitgrid">1000 0011</span>.</p>
+    <p>5. Assemblage (signe · exposant · mantisse) :</p>
+    <p class="eq"><span class="bitgrid">1  1000 0011  0011 0000 0000 0000 0000 000</span></p>
+  </details>
+</div>
+
+<div class="exo">
+  <span class="diff d3">Difficulté 3</span>
+  <h4>Exercice 7 — Décodage IEEE 754 simple précision</h4>
+  <p>Le motif suivant est un flottant simple précision :
+  <span class="bitgrid">0 10000010 01000000000000000000000</span>. Quelle valeur décimale
+  représente-t-il ?</p>
+  <details class="correction">
+    <summary>Corrigé</summary>
+    <p>Signe : \(s=0\) (positif). Exposant biaisé : \(10000010_2 = 130\), donc exposant réel
+    \(=130-127=3\). Mantisse : \(0100\ldots\), donc \(1{,}m = 1{,}01_2 = 1{,}25_{10}\).</p>
+    <p class="eq">\(x = 1{,}25 \times 2^{3} = 1{,}25 \times 8 = 10{,}0_{10}\).</p>
+  </details>
+</div>
+
+<div class="exo">
+  <span class="diff d1">Difficulté 1</span>
+  <h4>Exercice 8 — ASCII</h4>
+  <p>Sachant que <code>'A'</code> vaut 65 en ASCII, donner le code décimal de <code>'F'</code>, puis
+  celui de <code>'f'</code> sans reconsulter de table.</p>
+  <details class="correction">
+    <summary>Corrigé</summary>
+    <p>Les lettres majuscules se suivent dans l'ordre alphabétique à partir de 65 : \('F'\) est la
+    6ᵉ lettre, donc \(65 + 5 = 70\).</p>
+    <p>Le passage majuscule → minuscule ajoute \(32 = 2^5\) (un seul bit de différence, voir cours) :
+    \(70 + 32 = 102\), donc <code>'f'</code> vaut 102.</p>
+  </details>
+</div>
+
+<div class="exo">
+  <span class="diff d4">Difficulté 4</span>
+  <h4>Exercice 9 — Synthèse : bornes et arrondi</h4>
+  <p><strong>a)</strong> Sur 8 bits en complément à deux, donner sans calculatrice le plus petit et
+  le plus grand entier représentable, et expliquer pourquoi l'intervalle n'est pas symétrique.</p>
+  <p><strong>b)</strong> En simple précision IEEE&nbsp;754 (mantisse de 23 bits), le nombre 0,1 a-t-il
+  une écriture binaire finie ? Justifier en une phrase, puis expliquer la conséquence pratique de
+  cette absence sur un calcul comme <code>0,1 + 0,1 + 0,1</code>.</p>
+  <details class="correction">
+    <summary>Corrigé</summary>
+    <p><strong>a)</strong> Sur \(n=8\) bits, \(2^8=256\) motifs sont disponibles, répartis en
+    \(2^{n-1}=128\) valeurs négatives (de \(-128\) à \(-1\)) et \(2^{n-1}=128\) valeurs non
+    négatives (de 0 à 127). Le zéro « consomme » une valeur du côté non négatif, ce qui donne
+    l'intervalle dissymétrique \([-128,\,127]\) : il y a un négatif de plus que de positifs.</p>
+    <p><strong>b)</strong> \(0{,}1_{10}\) n'a pas d'écriture binaire finie (comme \(1/3\) n'a pas
+    d'écriture décimale finie) : son développement binaire est périodique. Il doit donc être
+    arrondi au flottant représentable le plus proche avant même le premier calcul. En additionnant
+    trois fois cette valeur déjà arrondie, les erreurs d'arrondi s'accumulent : le résultat affiché
+    par une machine n'est en général pas exactement \(0{,}3\), bien que l'écart reste minime en
+    simple ou double précision.</p>
+  </details>
+</div>
+
+</main>
+
+<nav class="lesson-nav">
+  <a href="cours-architecture-representation-nombres.html">&#8592; Retour au cours</a>
+  <a href="#top">&#8593; Haut de page</a>
+</nav>
+
+<footer class="site-footer"><div class="container">Leçon 1-1 — Exercices corrigés.</div></footer>
+
+</body>
+</html>

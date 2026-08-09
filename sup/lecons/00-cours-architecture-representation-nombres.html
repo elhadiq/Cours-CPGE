@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="fr">
+  <head><meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>1. Architecture et représentation des nombres</title>
+    <link href="../assets/style.css" rel="stylesheet"/>
+    <script src="../assets/theme.js">
+
+    </script><script>window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] }, svg: { fontCache: 'global' } };</script><script async="" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script><link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/00-cours-architecture-representation-nombres.html" rel="canonical"/>
+    <meta content="Architecture et représentation des nombres" name="description"/>
+    <meta content="Pr. Zouhair El Hadiq" name="author"/>
+    <meta content="#026573" name="theme-color"/>
+    <meta content="website" property="og:type"/>
+    <meta content="Informatique MPSI/PCSI/TSI" property="og:site_name"/>
+    <meta content="1. Notions de base - Informatique MPSI/PCSI/TSI" property="og:title"/>
+    <meta content="Notions de base — Partie I - Fondamentaux Python · Chapitre 0. 6 sections de cours · fiche d'exercices corrigee." property="og:description"/>
+    <meta content="https://elhadiq.github.io/MPSI-TSI-PCSI/lecons/00-cours-architecture-representation-nombres.html" property="og:url"/>
+    <meta content="fr_FR" property="og:locale"/>
+    <meta content="summary" name="twitter:card"/>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="../index.html">Informatique MPSI/PCSI/TSI</a> · Manuel
+        </div>
+        <span class="course-code">Programme officiel</span>
+      </div>
+    </header>
+    <main class("lesson-content")>
+      <section class("lesson-page")>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1-1 — Architecture des ordinateurs et représentation des nombres</title>
+
+<script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] }, svg: { fontCache: 'global' } };</script>
+<script async id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+<style>
+.eq{overflow-x:auto;}
+.mini-table td, .mini-table th{text-align:center;}
+.bitgrid{font-family:"SFMono-Regular",Consolas,Menlo,monospace; font-size:1rem; letter-spacing:.15em;}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <div class="breadcrumb"><a href="#top">Informatique</a> · Chapitre 1 · Leçon 1</div>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <span class="course-code">1-1 · Architecture &amp; représentation</span>
+      <button id="theme-toggle-btn" class="theme-toggle" type="button" aria-label="Changer de thème">&#9789; Sombre</button>
+    </div>
+  </div>
+</header>
+
+<section class="lesson-hero" id="top">
+  <div class="container">
+    <div class="lesson-label">Chapitre 1 · Leçon 1</div>
+    <h1>Architecture des ordinateurs et représentation des nombres</h1>
+    <p class="lesson-sub">Ce cours inaugural pose les fondations de l'architecture des ordinateurs, du
+    schéma de Von&nbsp;Neumann à la mémoire centrale, avant de se concentrer sur la manière dont une
+    machine représente les données. On y construit une première compréhension des composants —
+    mémoire vive, mémoire de masse, unité centrale, périphériques d'entrée/sortie — puis on entre en
+    détail dans la représentation des nombres entiers, signés et flottants, ainsi que du texte.</p>
+  </div>
+</section>
+
+<main class="lesson-content">
+
+<div class="box method">
+  <span class="box-title">Objectifs de la leçon</span>
+  <ul>
+    <li>Expliquer la mémoire vive, la mémoire de masse, l'unité centrale et les périphériques d'entrée/sortie.</li>
+    <li>Expliquer le schéma de Von&nbsp;Neumann.</li>
+    <li>Présenter les types de données manipulés par une machine (nombre, caractère, …).</li>
+    <li>Représenter les nombres entiers en base 2 et en base 16, et expliquer le passage entre bases.</li>
+    <li>Représenter les entiers positifs et les entiers signés : binaire signé, complément à deux.</li>
+    <li>Représenter les flottants : virgule fixe, virgule flottante simple et double précision.</li>
+    <li>Montrer les limites des représentations : dépassement de capacité, erreur d'arrondi.</li>
+    <li>Avoir une idée de la norme de codage de caractères ASCII.</li>
+  </ul>
+</div>
+
+<h2>1. Introduction au traitement de l'information et aux systèmes informatiques</h2>
+
+<h3>1.1 Le schéma de Von Neumann</h3>
+
+<div class="box def">
+  <span class="box-title">Définition — architecture de Von Neumann</span>
+  <p>Une machine de Von&nbsp;Neumann est un ordinateur dont le <strong>programme et les données
+  partagent la même mémoire</strong>, adressée de façon uniforme : les instructions y sont stockées
+  comme de simples suites de bits, au même titre que les nombres qu'elles manipulent. Ce
+  <em>stored‑program concept</em> permet à un programme de se modifier ou de s'enchaîner lui‑même,
+  et fonde la distinction entre une <strong>unité centrale</strong> qui calcule et contrôle, une
+  <strong>mémoire</strong> qui conserve, et des <strong>périphériques</strong> qui font transiter
+  l'information vers l'extérieur <a class="cite" href="#ref-vonneumann1945">[1]</a>.</p>
+</div>
+
+<figure class="viz">
+  <div class="viz-title">Figure 1 — Schéma de principe d'une machine de Von Neumann</div>
+  <svg viewBox="0 0 720 320" role="img" style="width:100%;height:auto;display:block;">
+    <rect x="270" y="30" width="180" height="70" rx="10" style="fill:none;stroke:var(--primary);stroke-width:3;"/>
+    <text x="360" y="58" text-anchor="middle" style="fill:var(--color-text);font-size:15px;font-weight:700;">Unité centrale</text>
+    <text x="360" y="78" text-anchor="middle" style="fill:var(--color-muted);font-size:12px;">UAL + unité de commande</text>
+
+    <rect x="270" y="130" width="180" height="70" rx="10" style="fill:none;stroke:var(--viz-ref);stroke-width:3;"/>
+    <text x="360" y="158" text-anchor="middle" style="fill:var(--color-text);font-size:15px;font-weight:700;">Mémoire centrale</text>
+    <text x="360" y="178" text-anchor="middle" style="fill:var(--color-muted);font-size:12px;">programme + données</text>
+
+    <rect x="40" y="230" width="180" height="60" rx="10" style="fill:none;stroke:var(--viz-ok);stroke-width:3;"/>
+    <text x="130" y="264" text-anchor="middle" style="fill:var(--color-text);font-size:14px;font-weight:700;">Entrées</text>
+    <text x="130" y="280" text-anchor="middle" style="fill:var(--color-muted);font-size:11px;">clavier, capteurs…</text>
+
+    <rect x="500" y="230" width="180" height="60" rx="10" style="fill:none;stroke:var(--viz-cmp);stroke-width:3;"/>
+    <text x="590" y="264" text-anchor="middle" style="fill:var(--color-text);font-size:14px;font-weight:700;">Sorties</text>
+    <text x="590" y="280" text-anchor="middle" style="fill:var(--color-muted);font-size:11px;">écran, actionneurs…</text>
+
+    <rect x="40" y="130" width="180" height="60" rx="10" style="fill:none;stroke:var(--viz-alt);stroke-width:3;stroke-dasharray:5,4;"/>
+    <text x="130" y="164" text-anchor="middle" style="fill:var(--color-text);font-size:13px;font-weight:700;">Mémoire de masse</text>
+    <text x="130" y="180" text-anchor="middle" style="fill:var(--color-muted);font-size:11px;">disque, non volatile</text>
+
+    <line x1="360" y1="100" x2="360" y2="130" style="stroke:var(--color-text);stroke-width:2;" marker-end="url(#arrow)"/>
+    <line x1="360" y1="130" x2="360" y2="100" style="stroke:var(--color-text);stroke-width:2;" marker-end="url(#arrow)"/>
+    <line x1="220" y1="160" x2="270" y2="160" style="stroke:var(--viz-alt);stroke-width:2;stroke-dasharray:5,4;" marker-end="url(#arrow)"/>
+    <line x1="130" y1="230" x2="300" y2="100" style="fill:none;stroke:var(--viz-ok);stroke-width:2;" marker-end="url(#arrow)"/>
+    <line x1="420" y1="100" x2="590" y2="230" style="fill:none;stroke:var(--viz-cmp);stroke-width:2;" marker-end="url(#arrow)"/>
+
+    <defs>
+      <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" style="fill:var(--color-text);"/>
+      </marker>
+    </defs>
+  </svg>
+  <figcaption class="viz-caption"><strong>Figure.</strong> L'unité centrale lit et écrit dans la
+  mémoire centrale (bus bidirectionnel), qui contient à la fois le programme et les données ; la
+  mémoire de masse conserve l'information hors tension ; les périphériques font entrer et sortir
+  l'information de la machine.</figcaption>
+</figure>
+
+<h3>1.2 Mémoire vive, mémoire de masse, unité centrale, périphériques</h3>
+
+<table>
+  <thead><tr><th>Composant</th><th>Rôle</th><th>Volatilité</th><th>Ordre de grandeur de vitesse</th></tr></thead>
+  <tbody>
+    <tr><td>Mémoire vive (RAM)</td><td>Contient le programme en cours d'exécution et ses données</td><td>Volatile</td><td>Nanoseconde</td></tr>
+    <tr><td>Mémoire de masse</td><td>Conserve fichiers et programmes hors tension</td><td>Non volatile</td><td>Micro/milliseconde</td></tr>
+    <tr><td>Unité centrale (CPU)</td><td>Exécute les instructions : calcul (UAL) et séquencement (unité de commande)</td><td>—</td><td>Sous‑nanoseconde par cycle</td></tr>
+    <tr><td>Périphériques E/S</td><td>Font transiter l'information entre la machine et le monde extérieur</td><td>—</td><td>Variable</td></tr>
+  </tbody>
+</table>
+<p>Cette hiérarchie — mémoire très rapide et coûteuse près du processeur, mémoire lente et
+volumineuse pour le stockage durable — est un principe de conception que l'on retrouve à toutes les
+échelles de l'architecture des ordinateurs <a class="cite" href="#ref-patterson2020">[6]</a>.
+Cette leçon reste volontairement superficielle sur ces composants : l'essentiel du chapitre porte
+sur la représentation des données, développée à la section 3.</p>
+
+<h2>2. Types de données</h2>
+
+<p>Une machine ne connaît qu'une seule matière première : des suites de bits. Ce que ces bits
+<em>signifient</em> dépend du type de donnée que le programme leur attribue.</p>
+
+<table>
+  <thead><tr><th>Type</th><th>Exemples</th><th>Représentation typique</th></tr></thead>
+  <tbody>
+    <tr><td>Nombre entier</td><td><code>-7</code>, <code>42</code></td><td>binaire signé, complément à deux</td></tr>
+    <tr><td>Nombre réel (flottant)</td><td><code>3.14</code>, <code>-0.001</code></td><td>virgule fixe ou virgule flottante</td></tr>
+    <tr><td>Caractère</td><td><code>'a'</code>, <code>'?'</code></td><td>code numérique (ASCII, Unicode)</td></tr>
+    <tr><td>Booléen</td><td><code>vrai</code>, <code>faux</code></td><td>un seul bit (0/1)</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Représentation des données sur la machine</h2>
+
+<h3>3.1 Système binaire et hexadécimal, passage entre bases</h3>
+
+<div class="box def">
+  <span class="box-title">Définition — système de numération positionnel</span>
+  <p>Dans une base \(b\), un nombre entier positif s'écrit \(N = \sum_{i=0}^{k} c_i\, b^i\) avec
+  \(c_i \in \{0,1,\dots,b-1\}\). La base 2 (chiffres 0 et 1) est la base naturelle des circuits
+  électroniques, qui ne distinguent que deux états ; la base 16 (chiffres 0–9 puis A–F) sert
+  d'écriture compacte du binaire, chaque chiffre hexadécimal codant exactement 4 bits. Le premier
+  exposé structuré d'une arithmétique en base 2 revient à Leibniz
+  <a class="cite" href="#ref-leibniz1703">[2]</a>.</p>
+</div>
+
+<div class="box method">
+  <span class="box-title">Méthode — passer de la base 10 à la base 2 (divisions successives)</span>
+  <p>On divise successivement le nombre par 2, en conservant à chaque étape le reste (0 ou 1) ; on
+  s'arrête quand le quotient est nul. L'écriture binaire se lit en remontant les restes du dernier
+  au premier. Le passage du binaire à l'hexadécimal se fait ensuite en groupant les bits par paquets
+  de 4, depuis le bit de poids faible, chaque paquet donnant un chiffre hexadécimal.</p>
+</div>
+
+<table class="mini-table">
+  <caption style="text-align:left;color:var(--color-muted);font-size:.9rem;margin-bottom:.4em;">Exemple déroulé : conversion de 173 en base 2 puis en base 16</caption>
+  <thead><tr><th>Division</th><th>Quotient</th><th>Reste</th></tr></thead>
+  <tbody>
+    <tr><td>173 ÷ 2</td><td>86</td><td>1</td></tr>
+    <tr><td>86 ÷ 2</td><td>43</td><td>0</td></tr>
+    <tr><td>43 ÷ 2</td><td>21</td><td>1</td></tr>
+    <tr><td>21 ÷ 2</td><td>10</td><td>1</td></tr>
+    <tr><td>10 ÷ 2</td><td>5</td><td>0</td></tr>
+    <tr><td>5 ÷ 2</td><td>2</td><td>1</td></tr>
+    <tr><td>2 ÷ 2</td><td>1</td><td>0</td></tr>
+    <tr><td>1 ÷ 2</td><td>0</td><td>1</td></tr>
+  </tbody>
+</table>
+<p class="eq">On lit les restes de bas en haut : \(173_{10} = 10101101_2\). En groupant par 4 bits
+depuis la droite : \(1010\ 1101\), soit \(A\) puis \(D\), donc \(173_{10} = \mathrm{AD}_{16}\).</p>
+
+<figure class="viz">
+  <div class="viz-title">Figure 2 — Convertisseur binaire ⇄ hexadécimal</div>
+  <p class="viz-intro">Déplacez le curseur : la valeur décimale se lit à droite, sa représentation
+  binaire sur 8 bits et sa représentation hexadécimale en dessous.</p>
+  <div class="viz-stage"><div id="board-conv" class="viz-board" style="width:100%; height:230px;"></div></div>
+  <div class="viz-status" id="conv-status"></div>
+  <figcaption class="viz-caption"><strong>Figure.</strong> Une même quantité admet plusieurs
+  écritures ; seule la base change, pas la valeur.</figcaption>
+</figure>
+
+<h3>3.2 Entiers positifs et entiers signés : binaire signé, complément à deux</h3>
+
+<div class="box def">
+  <span class="box-title">Définition — complément à deux sur \(n\) bits</span>
+  <p>Sur \(n\) bits, le complément à deux représente un entier relatif \(x\) par l'unique entier
+  \(y \in \{0,\dots,2^n-1\}\) tel que \(y \equiv x \pmod{2^n}\). Concrètement, un nombre positif
+  s'écrit normalement ; un nombre négatif \(-x\) s'écrit comme \(2^n - x\). Le bit de poids fort
+  joue alors le rôle de signe : les motifs dont ce bit vaut 1 correspondent aux valeurs négatives
+  \(y - 2^n\).</p>
+</div>
+
+<div class="box warn">
+  <span class="box-title">Piège classique</span>
+  <p>Sur \(n\) bits, l'intervalle représentable est dissymétrique : \([-2^{n-1},\, 2^{n-1}-1]\). Sur
+  8 bits, on peut coder \(-128\) mais pas \(+128\) : il n'existe pas d'opposé représentable pour la
+  valeur la plus négative.</p>
+</div>
+
+<figure class="viz">
+  <div class="viz-title">Figure 3 — Le complément à deux comme cercle modulo \(2^n\)</div>
+  <p class="viz-intro">Le curseur fait tourner un point sur un cercle à 256 positions (8 bits). Le
+  trait rouge marque la « couture » entre 127 et \(-128\) : franchir cette limite fait basculer
+  l'interprétation signée sans rien changer aux bits.</p>
+  <div class="viz-stage"><div id="board-twoscomp" class="viz-board" style="width:100%; height:300px;"></div></div>
+  <div class="viz-status" id="twoscomp-status"></div>
+  <figcaption class="viz-caption"><strong>Figure.</strong> La même suite de bits est lue soit comme
+  un entier non signé (0 à 255), soit comme un entier signé (-128 à 127) selon la convention
+  choisie par le programme.</figcaption>
+</figure>
+
+<table class="mini-table">
+  <caption style="text-align:left;color:var(--color-muted);font-size:.9rem;margin-bottom:.4em;">Exemple déroulé : coder −45 en complément à deux sur 8 bits</caption>
+  <tbody>
+    <tr><td>1. Écrire 45 en binaire sur 8 bits</td><td><span class="bitgrid">0010 1101</span></td></tr>
+    <tr><td>2. Inverser chaque bit (complément à un)</td><td><span class="bitgrid">1101 0010</span></td></tr>
+    <tr><td>3. Ajouter 1</td><td><span class="bitgrid">1101 0011</span></td></tr>
+  </tbody>
+</table>
+<p>Vérification : \(1101\,0011_2 = 211_{10}\), et \(211 - 256 = -45\), conforme à la définition.</p>
+
+<h3>3.3 Nombres flottants : virgule fixe et virgule flottante</h3>
+
+<div class="box def">
+  <span class="box-title">Définition — virgule fixe</span>
+  <p>En virgule fixe, on réserve un nombre constant de bits pour la partie entière et un nombre
+  constant de bits pour la partie fractionnaire, comme si l'on comptait en centimes plutôt qu'en
+  euros : la position de la virgule est figée à la conception, et la précision absolue est la même
+  sur toute la plage de valeurs.</p>
+</div>
+
+<div class="box def">
+  <span class="box-title">Définition — virgule flottante (IEEE 754)</span>
+  <p>En virgule flottante, un nombre s'écrit \(x = (-1)^s \times 1{,}m \times 2^{e - \text{biais}}\)
+  avec un bit de signe \(s\), un exposant \(e\) et une mantisse \(m\) : la position de la virgule
+  « flotte » avec l'exposant, ce qui donne une précision <em>relative</em> constante plutôt
+  qu'absolue. La norme IEEE&nbsp;754 fixe le format simple précision (32 bits : 1 signe, 8 exposant,
+  23 mantisse) et double précision (64 bits : 1 signe, 11 exposant, 52 mantisse)
+  <a class="cite" href="#ref-ieee754-2019">[3]</a>.</p>
+</div>
+
+<figure class="viz">
+  <div class="viz-title">Figure 4 — Découpage des bits en simple et double précision</div>
+  <svg viewBox="0 0 720 220" role="img" style="width:100%;height:auto;display:block;">
+    <text x="10" y="30" style="fill:var(--color-text);font-size:13px;font-weight:700;">Simple précision (32 bits)</text>
+    <rect x="10" y="42" width="30" height="34" style="fill:var(--viz-cmp);opacity:.25;stroke:var(--viz-cmp);stroke-width:2;"/>
+    <text x="25" y="64" text-anchor="middle" style="fill:var(--color-text);font-size:11px;">S</text>
+    <rect x="40" y="42" width="140" height="34" style="fill:var(--viz-alt);opacity:.2;stroke:var(--viz-alt);stroke-width:2;"/>
+    <text x="110" y="64" text-anchor="middle" style="fill:var(--color-text);font-size:11px;">exposant (8)</text>
+    <rect x="180" y="42" width="330" height="34" style="fill:var(--viz-ref);opacity:.15;stroke:var(--viz-ref);stroke-width:2;"/>
+    <text x="345" y="64" text-anchor="middle" style="fill:var(--color-text);font-size:11px;">mantisse (23)</text>
+
+    <text x="10" y="120" style="fill:var(--color-text);font-size:13px;font-weight:700;">Double précision (64 bits)</text>
+    <rect x="10" y="132" width="18" height="34" style="fill:var(--viz-cmp);opacity:.25;stroke:var(--viz-cmp);stroke-width:2;"/>
+    <text x="19" y="154" text-anchor="middle" style="fill:var(--color-text);font-size:10px;">S</text>
+    <rect x="28" y="132" width="150" height="34" style="fill:var(--viz-alt);opacity:.2;stroke:var(--viz-alt);stroke-width:2;"/>
+    <text x="103" y="154" text-anchor="middle" style="fill:var(--color-text);font-size:11px;">exposant (11)</text>
+    <rect x="178" y="132" width="530" height="34" style="fill:var(--viz-ref);opacity:.15;stroke:var(--viz-ref);stroke-width:2;"/>
+    <text x="443" y="154" text-anchor="middle" style="fill:var(--color-text);font-size:11px;">mantisse (52)</text>
+  </svg>
+  <figcaption class="viz-caption"><strong>Figure.</strong> Plus de bits de mantisse (double
+  précision) donnent plus de chiffres significatifs ; plus de bits d'exposant donnent une plage de
+  valeurs plus large.</figcaption>
+</figure>
+
+<table class="mini-table">
+  <caption style="text-align:left;color:var(--color-muted);font-size:.9rem;margin-bottom:.4em;">Exemple déroulé : encoder 6,5 en simple précision</caption>
+  <tbody>
+    <tr><td>1. Binaire de 6,5</td><td><span class="bitgrid">110,1</span></td></tr>
+    <tr><td>2. Normaliser : \(1{,}101 \times 2^{2}\)</td><td>mantisse = <span class="bitgrid">101</span>, exposant réel = 2</td></tr>
+    <tr><td>3. Exposant biaisé (biais 127)</td><td>\(2 + 127 = 129 = \)<span class="bitgrid">1000 0001</span></td></tr>
+    <tr><td>4. Assemblage : signe · exposant · mantisse</td><td><span class="bitgrid">0 10000001 10100000000000000000000</span></td></tr>
+  </tbody>
+</table>
+
+<figure class="viz">
+  <div class="viz-title">Figure 5 — Espacement des flottants représentables (format jouet à 4 bits de mantisse)</div>
+  <p class="viz-intro">Le curseur choisit l'exposant \(e\). Dans l'intervalle \([2^e, 2^{e+1}[\), les
+  flottants représentables sont régulièrement espacés de \(2^{e-p}\) (ici \(p=4\)) : plus \(e\) est
+  grand, plus l'écart entre deux flottants consécutifs est grand.</p>
+  <div class="viz-stage"><div id="board-floats" class="viz-board" style="width:100%; height:220px;"></div></div>
+  <div class="viz-status" id="floats-status"></div>
+  <figcaption class="viz-caption"><strong>Figure.</strong> La précision relative est constante
+  (toujours \(2^p\) valeurs par intervalle), mais la précision absolue se dégrade à mesure que les
+  nombres grandissent — c'est la source de l'erreur d'arrondi.</figcaption>
+</figure>
+
+<h3>3.4 Limites des représentations : dépassement de capacité et erreur d'arrondi</h3>
+
+<div class="box warn">
+  <span class="box-title">Dépassement de capacité (overflow)</span>
+  <p>Sur 8 bits en complément à deux, le plus grand entier représentable est 127. Additionner 1 à
+  127 ne donne pas 128 (non représentable) mais fait « boucler » le motif de bits vers
+  \(1000\,0000_2 = -128\) : le résultat change brutalement de signe alors que l'opération semblait
+  anodine.</p>
+</div>
+
+<div class="box prop">
+  <span class="box-title">Erreur d'arrondi</span>
+  <p>Parce que l'espacement entre deux flottants consécutifs dépend de l'exposant (Figure 5), la
+  plupart des réels — y compris des décimaux usuels comme \(0{,}1\) — n'ont pas d'écriture binaire
+  finie et doivent être arrondis au flottant représentable le plus proche. L'addition flottante
+  n'est donc ni associative ni exacte en général, ce qui peut faire dériver un calcul répété
+  <a class="cite" href="#ref-goldberg1991">[4]</a>.</p>
+</div>
+
+<h3>3.5 Codage des caractères : la norme ASCII</h3>
+
+<div class="box def">
+  <span class="box-title">Définition — ASCII</span>
+  <p>L'ASCII (<em>American Standard Code for Information Interchange</em>) associe à chaque
+  caractère un entier codé sur 7 bits (0 à 127) : lettres, chiffres, ponctuation et quelques codes
+  de contrôle hérités des téléscripteurs. Publiée dans sa première version en 1963 puis stabilisée
+  en 1967–1968, cette norme a fixé la manière dont le texte est représenté en machine bien avant
+  l'apparition d'Unicode <a class="cite" href="#ref-ascii1963">[5]</a>.</p>
+</div>
+
+<table class="mini-table">
+  <thead><tr><th>Caractère</th><th>Code décimal</th><th>Code binaire (7 bits)</th></tr></thead>
+  <tbody>
+    <tr><td><code>' '</code> (espace)</td><td>32</td><td><span class="bitgrid">010 0000</span></td></tr>
+    <tr><td><code>'0'</code></td><td>48</td><td><span class="bitgrid">011 0000</span></td></tr>
+    <tr><td><code>'A'</code></td><td>65</td><td><span class="bitgrid">100 0001</span></td></tr>
+    <tr><td><code>'a'</code></td><td>97</td><td><span class="bitgrid">110 0001</span></td></tr>
+  </tbody>
+</table>
+<p>On remarque que <code>'a'</code> et <code>'A'</code> diffèrent d'un seul bit
+(\(97 - 65 = 32 = 2^5\)) : ce choix délibéré simplifie le passage majuscule/minuscule à une seule
+opération bit à bit.</p>
+
+<div class="keypoints">
+  <h3>À retenir</h3>
+  <ul>
+    <li>Une machine de Von&nbsp;Neumann stocke programme et données dans la même mémoire, adressée
+    de façon uniforme.</li>
+    <li>Mémoire vive (rapide, volatile), mémoire de masse (lente, persistante), unité centrale et
+    périphériques jouent des rôles complémentaires et distincts.</li>
+    <li>Binaire et hexadécimal représentent la même valeur ; le complément à deux permet de coder
+    les entiers négatifs sans circuit de soustraction dédié.</li>
+    <li>La virgule flottante (IEEE&nbsp;754) offre une précision relative constante, au prix d'une
+    précision absolue qui se dégrade pour les grands nombres — d'où l'erreur d'arrondi.</li>
+    <li>L'ASCII code le texte en entiers sur 7 bits ; sa structure n'est pas arbitraire (ex. :
+    majuscule/minuscule = un seul bit).</li>
+  </ul>
+</div>
+
+<h2>Références</h2>
+<ol class="reflist">
+  <li id="ref-vonneumann1945">Von Neumann, J. (1945). <em>First Draft of a Report on the EDVAC</em>.
+    Moore School of Electrical Engineering, University of Pennsylvania.
+    <a href="https://library.si.edu/digital-library/book/firstdraftofrepo00vonn">https://library.si.edu/digital-library/book/firstdraftofrepo00vonn</a></li>
+  <li id="ref-leibniz1703">Leibniz, G. W. (1703). Explication de l'arithmétique binaire, qui se
+    sert des seuls caractères 0 et 1. <em>Mémoires de mathématique et de physique de l'Académie
+    royale des sciences</em>, 85–89.
+    <a href="https://hal.science/ads-00104781v1">https://hal.science/ads-00104781v1</a></li>
+  <li id="ref-ieee754-2019">IEEE (2019). <em>754-2019 — IEEE Standard for Floating-Point
+    Arithmetic</em>. DOI : 10.1109/IEEESTD.2019.8766229
+    <a href="https://doi.org/10.1109/IEEESTD.2019.8766229">https://doi.org/10.1109/IEEESTD.2019.8766229</a></li>
+  <li id="ref-goldberg1991">Goldberg, D. (1991). What every computer scientist should know about
+    floating-point arithmetic. <em>ACM Computing Surveys</em>, 23(1), 5–48.
+    DOI : 10.1145/103162.103163
+    <a href="https://doi.org/10.1145/103162.103163">https://doi.org/10.1145/103162.103163</a></li>
+  <li id="ref-ascii1963">American Standards Association (1963). <em>American Standard Code for
+    Information Interchange</em>, ASA X3.4-1963.
+    <a href="https://ethw.org/Milestones:American_Standard_Code_for_Information_Interchange_ASCII,_1963">https://ethw.org/Milestones:American_Standard_Code_for_Information_Interchange_ASCII,_1963</a></li>
+  <li id="ref-patterson2020">Patterson, D. A., &amp; Hennessy, J. L. (2020). <em>Computer
+    Organization and Design, RISC-V Edition</em> (2nd ed.). Morgan Kaufmann. ISBN 978-0-12-820331-6.
+    <a href="https://shop.elsevier.com/books/computer-organization-and-design-risc-v-edition/patterson/978-0-12-820331-6">https://shop.elsevier.com/books/computer-organization-and-design-risc-v-edition/patterson/978-0-12-820331-6</a></li>
+</ol>
+
+</main>
+
+<nav class="lesson-nav">
+  <a href="#top">&#8593; Haut de page</a>
+  <a href="exercices-architecture-representation-nombres.html">Fiche d'exercices &#8594;</a>
+</nav>
+
+<footer class="site-footer"><div class="container">Leçon 1-1 — Architecture des ordinateurs et représentation des nombres.</div></footer>
+
+<script>
+(function(){
+  function cssv(n, fb){ var v = getComputedStyle(document.documentElement).getPropertyValue(n); return (v && v.trim()) || fb; }
+  var PAL = {
+    text:  function(){ return cssv('--color-text','#1f2937'); },
+    muted: function(){ return cssv('--color-muted','#6b7280'); },
+    axis:  function(){ return cssv('--viz-axis','#94a3b8'); },
+    ref:   function(){ return cssv('--viz-ref','#026573'); },
+    ok:    function(){ return cssv('--viz-ok','#16a34a'); },
+    cmp:   function(){ return cssv('--viz-cmp','#f59e0b'); },
+    bad:   function(){ return cssv('--viz-bad','#dc2626'); },
+    alt:   function(){ return cssv('--viz-alt','#7c3aed'); },
+    blue:  function(){ return cssv('--viz-blue','#2563eb'); },
+    bg:    function(){ return cssv('--viz-bg','#fbfdfd'); }
+  };
+  var BOARDS = [];
+
+  function ready(cb){
+    var tries = 0;
+    (function poll(){
+      if (window.JXG && window.JXG.JSXGraph) { cb(); return; }
+      tries++;
+      if (tries > 100) {
+        ['board-conv','board-twoscomp','board-floats'].forEach(function(id){
+          var el = document.getElementById(id);
+          if (el) el.innerHTML = '<p style="color:'+PAL.muted()+';font-size:.9rem;padding:12px;">Figure interactive indisponible.</p>';
+        });
+        return;
+      }
+      setTimeout(poll, 100);
+    })();
+  }
+
+  function buildConverter(){
+    var board = JXG.JSXGraph.initBoard('board-conv', {
+      boundingbox: [-1, 6, 11, -2], axis:false, showCopyright:false, showNavigation:false,
+      keepAspectRatio:false
+    });
+    BOARDS.push(board);
+    var slider = board.create('slider', [[0,5],[10,5],[0,173,255]], {
+      name:'n', snapWidth:1, size:5,
+      strokeColor:function(){return PAL.ref();}, fillColor:function(){return PAL.ref();}
+    });
+
+    var bitTexts = [];
+    for (var i=0;i<8;i++){
+      bitTexts.push(board.create('text', [0.6*i, 3, ''], {
+        fontSize:16, anchorX:'left', color: function(){return PAL.text();}
+      }));
+    }
+    var decText = board.create('text', [0.5, 1.6, function(){
+      return 'décimal : ' + Math.round(slider.Value());
+    }], {fontSize:15, color:function(){return PAL.text();}});
+    var hexText = board.create('text', [0.5, 0.6, function(){
+      return 'hexadécimal : ' + Math.round(slider.Value()).toString(16).toUpperCase();
+    }], {fontSize:15, color:function(){return PAL.ref();}});
+
+    function update(){
+      var n = Math.round(slider.Value());
+      var bits = n.toString(2).padStart(8,'0');
+      for (var i=0;i<8;i++){
+        bitTexts[i].setText(bits[i]);
+        bitTexts[i].setAttribute({strokeColor: bits[i]==='1' ? PAL.ref() : PAL.muted()});
+      }
+      var status = document.getElementById('conv-status');
+      if (status) status.textContent = n + ' en base 10 = ' + bits + ' en base 2 = ' + n.toString(16).toUpperCase() + ' en base 16.';
+      board.update();
+    }
+    slider.on('drag', update);
+    slider.on('up', update);
+    update();
+  }
+
+  function buildTwosComplement(){
+    var board = JXG.JSXGraph.initBoard('board-twoscomp', {
+      boundingbox: [-3.6, 3.2, 3.6, -3.2], axis:false, showCopyright:false, showNavigation:false,
+      keepAspectRatio:true
+    });
+    BOARDS.push(board);
+    var R = 2.4;
+    board.create('circle', [[0,0], R], {strokeColor:function(){return PAL.axis();}, fillColor:'none', strokeWidth:2});
+
+    // couture 127 / -128 à l'angle correspondant à k=128 (theta = 2*pi*128/256 = pi)
+    var seamAngle = Math.PI; // k = 128
+    board.create('line', [[0,0], [R*1.15*Math.cos(seamAngle), R*1.15*Math.sin(seamAngle)]], {
+      strokeColor:function(){return PAL.bad();}, strokeWidth:2, straightFirst:false, straightLast:false, dash:2
+    });
+    board.create('line', [[0,0], [R*1.15, 0]], {
+      strokeColor:function(){return PAL.axis();}, strokeWidth:1, straightFirst:false, straightLast:false, dash:2
+    });
+
+    var slider = board.create('slider', [[-3.4,-2.7],[3.4,-2.7],[0,45,255]], {
+      name:'k', snapWidth:1, size:5,
+      strokeColor:function(){return PAL.ref();}, fillColor:function(){return PAL.ref();}
+    });
+
+    var pt = board.create('point', [
+      function(){ var k = slider.Value(); var a = 2*Math.PI*k/256; return R*Math.cos(a); },
+      function(){ var k = slider.Value(); var a = 2*Math.PI*k/256; return R*Math.sin(a); }
+    ], {size:4, color:function(){return PAL.cmp();}, name:'', fixed:true});
+
+    board.create('text', [-3.3, 3.0, function(){
+      var k = Math.round(slider.Value());
+      var signed = k < 128 ? k : k - 256;
+      return 'motif = ' + k.toString(2).padStart(8,'0') + '   |   non signé = ' + k + '   |   signé (C2) = ' + signed;
+    }], {fontSize:13, color:function(){return PAL.text();}});
+
+    function update(){
+      var k = Math.round(slider.Value());
+      var signed = k < 128 ? k : k - 256;
+      var status = document.getElementById('twoscomp-status');
+      if (status) status.textContent = 'k = ' + k + ' → interprétation non signée : ' + k + ' · interprétation signée (complément à deux) : ' + signed + '.';
+      board.update();
+    }
+    slider.on('drag', update);
+    slider.on('up', update);
+    update();
+  }
+
+  function buildFloatSpacing(){
+    var board = JXG.JSXGraph.initBoard('board-floats', {
+      boundingbox: [-0.5, 2, 9.5, -2], axis:false, showCopyright:false, showNavigation:false,
+      keepAspectRatio:false
+    });
+    BOARDS.push(board);
+    var p = 4;
+    var slider = board.create('slider', [[0,1.4],[9,1.4],[-2,0,3]], {
+      name:'e', snapWidth:1, size:5,
+      strokeColor:function(){return PAL.ref();}, fillColor:function(){return PAL.ref();}
+    });
+    board.create('line', [[0,0],[9,0]], {strokeColor:function(){return PAL.axis();}, strokeWidth:1.5, straightFirst:false, straightLast:false});
+
+    var ticks = [];
+    var infoText = board.create('text', [0.2, -1.3, function(){
+      var e = Math.round(slider.Value());
+      var lo = Math.pow(2,e), hi = Math.pow(2,e+1), gap = Math.pow(2, e-p);
+      return 'intervalle [' + lo.toFixed(3) + ', ' + hi.toFixed(3) + '[ · écart entre deux flottants = 2^(' + e + '-' + p + ') = ' + gap.toFixed(5);
+    }], {fontSize:13, color:function(){return PAL.text();}});
+
+    function redraw(){
+      ticks.forEach(function(t){ board.removeObject(t); });
+      ticks = [];
+      var e = Math.round(slider.Value());
+      var lo = Math.pow(2,e), gap = Math.pow(2, e-p);
+      var span = Math.pow(2,e+1) - lo;
+      var scale = 9 / (span * 1.05);
+      var n = Math.pow(2,p);
+      for (var i=0;i<=n;i++){
+        var val = lo + i*gap;
+        var x = (val - lo) * scale + 0.3;
+        var seg = board.create('segment', [[x,-0.15],[x,0.15]], {strokeColor:function(){return PAL.cmp();}, strokeWidth:2});
+        ticks.push(seg);
+      }
+      var status = document.getElementById('floats-status');
+      if (status) status.textContent = 'e = ' + e + ' → ' + (n+1) + ' flottants représentables entre ' + lo.toFixed(3) + ' et ' + Math.pow(2,e+1).toFixed(3) + ', espacés de ' + gap.toFixed(5) + '.';
+      board.update();
+    }
+    slider.on('drag', redraw);
+    slider.on('up', redraw);
+    redraw();
+  }
+
+  ready(function(){
+    buildConverter();
+    buildTwosComplement();
+    buildFloatSpacing();
+    new MutationObserver(function(){ BOARDS.forEach(function(b){ b.fullUpdate(); }); })
+      .observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+  });
+})();
+</script>
+
+</body>
+</html>
